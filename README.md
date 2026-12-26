@@ -1,10 +1,8 @@
 # SanGui Family Games
 
-Juegos familiares para compartir una pantalla: ¿Quién soy? (clásico y en la frente) e Impostor.
+Juegos familiares para una pantalla: ¿Quién soy? e Impostor.
 
 ## Desarrollo local
-
-Aplicación estática con HTML, CSS y JavaScript, sin dependencias ni servidor de backend.
 
 ```bash
 git clone https://github.com/AleSanGui28/sangui-family-games.git
@@ -12,20 +10,21 @@ cd sangui-family-games
 python -m http.server 8000
 ```
 
-Abre http://localhost:8000 en el navegador. Para editar, abre la carpeta en VS Code (`code .`).
+Abre http://localhost:8000. Para editar en VS Code: `code .`.
 
-## Archivos
+## Datos compartidos
 
-- `index.html`: interfaz, reglas, categorías y lógica de juego.
-- `assets/`: logos originales.
-- `.nojekyll`: publicación estática mediante GitHub Pages.
+- El frontend estático utiliza Supabase Auth y PostgreSQL.
+- Inicia sesión, crea una familia o únete con un código de invitación.
+- Los perfiles, categorías, palabras, reglas e historial se comparten dentro de la familia.
+- El modo local sigue disponible. Importa datos del navegador desde Familia y datos.
+- Las políticas RLS limitan el acceso a miembros; nunca coloques claves privadas en el frontend.
+- `family_data_access.sql` contiene la migración del esquema.
+- El registro por correo depende de la configuración de correo de Supabase.
 
 ## Publicación
 
-GitHub Pages: https://alesangui28.github.io/sangui-family-games/
+- GitHub Pages: https://alesangui28.github.io/sangui-family-games/
+- ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
 
-ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
-
-Los perfiles y palabras personalizadas se guardan en el almacenamiento local del navegador; no se transfieren entre dispositivos ni entre dominios. Los sensores de inclinación requieren HTTPS en móviles y permiso del navegador.
-
-Los cambios en la rama de publicación de GitHub Pages se despliegan automáticamente allí. ChatGPT Sites es una publicación separada; los cambios deben sincronizarse y publicarse también en esa plataforma.
+Ambos frontends apuntan a la misma base de datos. GitHub Pages se despliega desde main; ChatGPT Sites requiere publicación separada. Los sensores de inclinación requieren HTTPS y permisos del navegador.
