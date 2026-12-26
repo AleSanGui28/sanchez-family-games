@@ -103,6 +103,21 @@
 @media(orientation:landscape) and (max-height:300px){.forehead-play{gap:4px}.forehead-play .game-card{padding:6px}.forehead-play .actions button{min-height:27px;padding:5px}.forehead-play .compact{padding:4px;font-size:11px}.forehead-play .motion-status{font-size:10px}.forehead-play .forehead-controls{gap:3px}.forehead-ready{gap:4px}}
 
 .cloud-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin:0 0 22px}.cloud-card p{margin:5px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.cloud-card button{flex:0 0 auto;width:auto;padding:10px 15px;font-size:14px}.cloud-section{display:grid;gap:12px;margin:14px 0}.cloud-section h2,.cloud-section h3,.cloud-section p{margin:0}.cloud-section form{display:grid;gap:10px;margin:5px 0}.cloud-section label{display:grid;gap:6px;font-weight:750}.cloud-section input{width:100%;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px}.cloud-info{color:var(--muted);line-height:1.5}.cloud-status-panel{padding:12px;margin-top:16px;border-radius:12px;background:var(--panel);color:var(--lime);overflow-wrap:anywhere}.cloud-code{overflow-wrap:anywhere;color:var(--lime);font-weight:750;user-select:all}.cloud-match{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:5px}.cloud-match p{overflow-wrap:anywhere}
+
+.mime-art,.mime-emblem,.mime-mini{background:#92e5dc;color:#153b42}
+.mime-emblem{float:right;display:grid;place-items:center;width:86px;height:86px;border-radius:22px;font-size:54px;margin-left:12px}
+.mime-mini{height:58px;width:58px;display:grid;place-items:center;border-radius:13px;font-size:34px;transform:rotate(7deg);box-shadow:0 4px 12px #23144530}
+.mime-menu .menu-play,.mime-menu .menu-meta{color:#92e5dc}
+.mime-hero{background:linear-gradient(135deg,#beece1,#6fccc5);color:#153b42;min-height:150px;padding:24px;border-radius:24px}
+.mime-hero h1{font-size:clamp(38px,8vw,60px);margin:0;letter-spacing:-.045em}
+.mime-hero p{color:#153b42;font-weight:700;max-width:280px}
+.mime-primary{background:#92e5dc;color:#153b42;box-shadow:0 5px 0 #53aca5}
+.mime-word-card{background:linear-gradient(145deg,#b8eee5,#79d1ca);color:#153b42}
+.mime-word-card .small{color:#234e51}
+.mime-team-tag{font-size:14px;font-weight:700;color:#92e5dc;padding:4px 0}
+.mime-play .word{overflow-wrap:anywhere}
+@media(min-width:760px){.mime-mini{width:90px;height:90px;border-radius:20px;font-size:48px}}
+@media(orientation:landscape) and (max-height:600px){.mime-play{gap:6px}.mime-play .game-card{min-height:100px;padding:10px}.mime-play .word{font-size:clamp(26px,7vh,60px)}.mime-play button{padding:8px}.mime-play .game-head .timer{font-size:28px}}
 </style></head><body><main id="app"></main><script>
 "use strict";
 const bank={
@@ -553,7 +568,7 @@ function bindGameHelp(){
   dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
   dialog.addEventListener("close",()=>trigger.focus());
 }
-function renderSetup(){if(activeGame==="impostor"){renderImpostorSetup();return}activeGame="who";clearInterval(clock);state=null;syncTeamAssignments();app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button id="home-menu" class="home-link">Menú de juegos</button></div><section class="hero who-hero"><h1 class="visually-hidden">¿Quién soy?</h1><img class="who-hero-logo" src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><p>Adivina, da pistas y reta a tus amigos.</p></section>${gameHelpMarkup("who")}<h2>Modalidad</h2><div class="mode-grid"><button class="choice" data-mode="classic" aria-pressed="${mode==="classic"}"><span class="emoji">🤔</span><strong>Clásico</strong><span class="small">Preguntas de sí o no.</span></button><button class="choice" data-mode="forehead" aria-pressed="${mode==="forehead"}"><span class="emoji">📱</span><strong>En la frente</strong><span class="small">Pistas contrarreloj.</span></button></div><section id="word-source-section" ${mode!=="classic"?"hidden":""}><h2>Palabras del clásico</h2><div class="mode-grid"><button type="button" class="choice" data-word-source="random" aria-pressed="${wordSource==="random"}"><span class="emoji">🎲</span><strong>Aleatorias</strong><span class="small">El juego elige la palabra.</span></button><button type="button" class="choice" data-word-source="custom" aria-pressed="${wordSource==="custom"}"><span class="emoji">✍️</span><strong>Personalizadas</strong><span class="small">Los demás escriben la palabra secreta.</span></button></div></section><section id="category-section" ${customWordMode()?"hidden":""}><h2>Categorías <span class="small" id="category-count">· ${categories.size} de ${Object.keys(bank).length}</span></h2><div class="category-tools"><button id="select-all" type="button">Seleccionar todas</button><button id="clear-all" type="button">Limpiar</button></div><div class="notice" id="category-error" role="alert"></div><div class="category-grid">${Object.entries(bank).map(([key,value])=>`<button class="choice" data-category="${escapeHtml(key)}" aria-pressed="${categories.has(key)}" ${categoryHasWords(key)?"":"disabled"}><span class="emoji">${value.icon}</span><span class="category-name"><strong>${escapeHtml(key)}</strong><span class="small">${value.easy.length+value.hard.length} palabras</span></span></button>`).join("")}</div></section>${groupOptions()}<h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teamSetup()}${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida: ${escapeHtml(name||"Jugador "+(i+1))}" title="Quitar jugador de la partida">✕</button></div>${playerTeamSelect(i)}</div>`).join("")}<button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<2?"Necesitas al menos 2 jugadores para empezar.":""}</div>${profilePanel()}</div><h2>Reglas</h2><div class="panel settings"><label id="duration-label" ${!timeLimited?"hidden":""}>Tiempo por turno<select id="duration">${[30,45,60,90,120].map(n=>`<option value="${n}" ${duration===n?"selected":""}>${n} segundos</option>`).join("")}</select></label><label id="rounds-label" ${winTarget>0?"hidden":""}>Rondas por ${competition==="teams"?"equipo":"jugador"}<select id="rounds">${[1,2,3,5,10].map(n=>`<option value="${n}" ${rounds===n?"selected":""}>${n}</option>`).join("")}</select></label><label id="difficulty-label" ${customWordMode()?"hidden":""}>Dificultad<select id="difficulty"><option value="mixed" ${difficulty==="mixed"?"selected":""}>Mixta</option><option value="easy" ${difficulty==="easy"?"selected":""}>Fácil</option><option value="hard" ${difficulty==="hard"?"selected":""}>Difícil</option></select></label></div><h2>Reglas adicionales</h2><div class="advanced-rules">${advancedRules()}</div><div class="sticky"><button class="primary" id="start">Empezar partida</button></div><div class="notice" id="error" role="alert"></div>`;
+function renderSetup(){if(activeGame==="mime"){renderMimeSetup();return}if(activeGame==="impostor"){renderImpostorSetup();return}activeGame="who";clearInterval(clock);state=null;syncTeamAssignments();app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button id="home-menu" class="home-link">Menú de juegos</button></div><section class="hero who-hero"><h1 class="visually-hidden">¿Quién soy?</h1><img class="who-hero-logo" src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><p>Adivina, da pistas y reta a tus amigos.</p></section>${gameHelpMarkup("who")}<h2>Modalidad</h2><div class="mode-grid"><button class="choice" data-mode="classic" aria-pressed="${mode==="classic"}"><span class="emoji">🤔</span><strong>Clásico</strong><span class="small">Preguntas de sí o no.</span></button><button class="choice" data-mode="forehead" aria-pressed="${mode==="forehead"}"><span class="emoji">📱</span><strong>En la frente</strong><span class="small">Pistas contrarreloj.</span></button></div><section id="word-source-section" ${mode!=="classic"?"hidden":""}><h2>Palabras del clásico</h2><div class="mode-grid"><button type="button" class="choice" data-word-source="random" aria-pressed="${wordSource==="random"}"><span class="emoji">🎲</span><strong>Aleatorias</strong><span class="small">El juego elige la palabra.</span></button><button type="button" class="choice" data-word-source="custom" aria-pressed="${wordSource==="custom"}"><span class="emoji">✍️</span><strong>Personalizadas</strong><span class="small">Los demás escriben la palabra secreta.</span></button></div></section><section id="category-section" ${customWordMode()?"hidden":""}><h2>Categorías <span class="small" id="category-count">· ${categories.size} de ${Object.keys(bank).length}</span></h2><div class="category-tools"><button id="select-all" type="button">Seleccionar todas</button><button id="clear-all" type="button">Limpiar</button></div><div class="notice" id="category-error" role="alert"></div><div class="category-grid">${Object.entries(bank).map(([key,value])=>`<button class="choice" data-category="${escapeHtml(key)}" aria-pressed="${categories.has(key)}" ${categoryHasWords(key)?"":"disabled"}><span class="emoji">${value.icon}</span><span class="category-name"><strong>${escapeHtml(key)}</strong><span class="small">${value.easy.length+value.hard.length} palabras</span></span></button>`).join("")}</div></section>${groupOptions()}<h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teamSetup()}${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida: ${escapeHtml(name||"Jugador "+(i+1))}" title="Quitar jugador de la partida">✕</button></div>${playerTeamSelect(i)}</div>`).join("")}<button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<2?"Necesitas al menos 2 jugadores para empezar.":""}</div>${profilePanel()}</div><h2>Reglas</h2><div class="panel settings"><label id="duration-label" ${!timeLimited?"hidden":""}>Tiempo por turno<select id="duration">${[30,45,60,90,120].map(n=>`<option value="${n}" ${duration===n?"selected":""}>${n} segundos</option>`).join("")}</select></label><label id="rounds-label" ${winTarget>0?"hidden":""}>Rondas por ${competition==="teams"?"equipo":"jugador"}<select id="rounds">${[1,2,3,5,10].map(n=>`<option value="${n}" ${rounds===n?"selected":""}>${n}</option>`).join("")}</select></label><label id="difficulty-label" ${customWordMode()?"hidden":""}>Dificultad<select id="difficulty"><option value="mixed" ${difficulty==="mixed"?"selected":""}>Mixta</option><option value="easy" ${difficulty==="easy"?"selected":""}>Fácil</option><option value="hard" ${difficulty==="hard"?"selected":""}>Difícil</option></select></label></div><h2>Reglas adicionales</h2><div class="advanced-rules">${advancedRules()}</div><div class="sticky"><button class="primary" id="start">Empezar partida</button></div><div class="notice" id="error" role="alert"></div>`;
 app.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>{mode=button.dataset.mode;app.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b===button));updateWordSourceUI()});
 app.querySelectorAll("[data-word-source]").forEach(button=>button.onclick=()=>{wordSource=button.dataset.wordSource;updateWordSourceUI()});
 function updateCategories(){app.querySelectorAll("[data-category]").forEach(button=>button.setAttribute("aria-pressed",categories.has(button.dataset.category)));document.getElementById("category-count").textContent="· "+categories.size+" de "+Object.keys(bank).length;}
@@ -813,18 +828,155 @@ function endGame(winnerIndices=null){
 }
 function bindQuit(){document.getElementById("quit").onclick=()=>{if(confirm("¿Quieres terminar la partida y ver el marcador?"))endGame()}}
 let activeGame=null;
+const mimeDefaults={style:"individual",seconds:60,rounds:3,category:"Acciones",difficulty:"mixed",penalty:0,bonus:0};
+let mimeSettings={...mimeDefaults},mimeGame=null,mimeClock=null;
+gameGuides.mime={
+  title:"Cómo jugar Mímica",intro:"Representa palabras sin hablar, escribir ni hacer sonidos. Los demás intentan adivinar lo que estás actuando.",
+  sections:[
+    {title:"1. Prepara la partida",steps:[["Elige jugadores","Agrega entre 2 y 12 personas o usa sus perfiles guardados."],["Selecciona la modalidad","En individual cada actor acumula sus puntos. En equipos se forman dos grupos alternando la lista de jugadores; coloca los nombres en el orden deseado."],["Personaliza las reglas","Elige categoría, dificultad, duración, rondas y, si quieres, penalización por pasar o segundos extra por acierto."]]},
+    {title:"2. Actúa y adivina",steps:[["Entrega el dispositivo al actor","Solo el actor debe mirar la pantalla. Pulsa Iniciar turno para revelar la palabra y arrancar el reloj."],["Haz mímica","Usa únicamente gestos y movimientos. En equipos solo adivinan tus compañeros; en individual los demás pueden adivinar."],["Marca el resultado","Pulsa Acierto cuando alguien adivine o Pasar si quieres saltar una palabra. Puedes pausar y reanudar."]]},
+    {title:"3. Gana la partida",text:"Cada acierto vale un punto. Al acabar el turno se muestran los resultados y pasa el siguiente actor. En equipos el actor rota entre sus integrantes. Al completar las rondas, gana quien tenga más puntos; si hay empate, se declaran ganadores compartidos."},
+    {title:"Controles",items:[["Celular","Usa los botones de la pantalla."],["Laptop","Flecha arriba: acierto. Flecha abajo: pasar. P: pausa o reanudación."]]}
+  ]
+};
+function mimeCategoryOptions(){
+  return Object.entries(bank).filter(([key])=>categoryHasWords(key)).map(([key,value])=>'<option value="'+escapeHtml(key)+'" '+(mimeSettings.category===key?'selected':'')+'>'+value.icon+' '+escapeHtml(key)+'</option>').join("");
+}
+function mimeOptions(values,current,format){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+format(v)+'</option>').join("")}
+function renderMimeSetup(){
+  activeGame="mime";clearInterval(mimeClock);mimeGame=null;state=null;impostorGame=null;
+  if(mimeSettings.category&&!categoryHasWords(mimeSettings.category))mimeSettings.category="";
+  const teams=mimeSettings.style==="teams";
+  app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button class="home-link" id="home-menu">Menú de juegos</button></div>
+  <section class="hero mime-hero"><div class="mime-emblem" aria-hidden="true">🎭</div><h1>Mímica</h1><p>¡Sin palabras! Actúa, adivina y gana puntos.</p></section>${gameHelpMarkup("mime")}
+  <h2>Forma de jugar</h2><div class="mode-grid"><button class="choice" data-mime-style="individual" aria-pressed="${!teams}"><span class="emoji">👤</span><strong>Individual</strong><span class="small">Cada actor suma sus puntos.</span></button><button class="choice" data-mime-style="teams" aria-pressed="${teams}"><span class="emoji">👥</span><strong>Dos equipos</strong><span class="small">Los compañeros adivinan.</span></button></div>
+  <h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teams?'<p class="small">Se reparten alternadamente entre Equipo 1 y Equipo 2. Agrega al menos 4 jugadores, dos por equipo.</p>':""}
+  ${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida">✕</button></div>${teams?'<span class="mime-team-tag">Equipo '+(i%2+1)+'</span>':""}</div>`).join("")}
+  <button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert"></div>${profilePanel()}</div>
+  <h2>Configuración</h2><div class="panel imp-settings">
+  <label>Categoría<select id="mime-category"><option value="" ${!mimeSettings.category?"selected":""}>Todas las categorías</option>${mimeCategoryOptions()}</select></label>
+  <label>Dificultad<select id="mime-difficulty">${mimeOptions(["mixed","easy","hard"],mimeSettings.difficulty,v=>({mixed:"Mixta",easy:"Fácil",hard:"Difícil"})[v])}</select></label>
+  <label>Tiempo por turno<select id="mime-seconds">${mimeOptions([0,30,45,60,90,120],mimeSettings.seconds,v=>v?v+" segundos":"Sin límite")}</select></label>
+  <label>Rondas por ${teams?"equipo":"jugador"}<select id="mime-rounds">${mimeOptions([1,2,3,5,10],mimeSettings.rounds,v=>v)}</select></label>
+  <label>Penalización al pasar<select id="mime-penalty">${mimeOptions([0,1,2,3],mimeSettings.penalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
+  <label>Tiempo extra por acierto<select id="mime-bonus" ${mimeSettings.seconds===0?"disabled":""}>${mimeOptions([0,5,10,15],mimeSettings.bonus,v=>v?"+"+v+" segundos":"Sin tiempo extra")}</select></label>
+  </div><div class="notice" id="mime-error" role="alert"></div><div class="sticky"><button class="primary mime-primary" id="mime-start">Empezar Mímica</button></div>`;
+  bindHome();bindProfiles();bindGameHelp();
+  app.querySelectorAll("[data-mime-style]").forEach(b=>b.onclick=()=>{mimeSettings.style=b.dataset.mimeStyle;renderMimeSetup()});
+  app.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>names[Number(x.dataset.name)]=x.value);
+  app.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removePlayer(Number(b.dataset.remove)));
+  document.getElementById("add").onclick=addRosterPlayer;
+  for(const field of ["category","difficulty","seconds","rounds","penalty","bonus"]){
+    document.getElementById("mime-"+field).onchange=e=>{mimeSettings[field]=["category","difficulty"].includes(field)?e.target.value:Number(e.target.value);if(field==="seconds")document.getElementById("mime-bonus").disabled=mimeSettings.seconds===0};
+  }
+  document.getElementById("mime-start").onclick=startMime;
+}
+function makeMimeDeck(){
+  const keys=mimeSettings.category?[mimeSettings.category]:Object.keys(bank).filter(categoryHasWords);
+  const cards=[],seen=new Set();
+  for(const key of keys){const group=bank[key];if(!group)continue;
+    const words=mimeSettings.difficulty==="mixed"?[...group.easy,...group.hard]:group[mimeSettings.difficulty];
+    for(const word of words){const normalized=normalizeWord(word);if(seen.has(normalized))continue;seen.add(normalized);cards.push({word,category:key,icon:group.icon})}
+  }return shuffle(cards);
+}
+function startMime(){
+  const cleaned=names.map((n,i)=>n.trim()||"Jugador "+(i+1));
+  const teams=mimeSettings.style==="teams",minimum=teams?4:2;
+  const problem=cleaned.length<minimum?"Se necesitan al menos "+minimum+" jugadores.":new Set(cleaned.map(normalizeProfileName)).size!==cleaned.length?"Usa nombres diferentes para cada jugador.":"";
+  if(problem){const e=document.getElementById("player-error");if(e)e.textContent=problem;return}
+  const deck=makeMimeDeck();if(!deck.length){const e=document.getElementById("mime-error");if(e)e.textContent="No hay palabras en esa categoría y dificultad.";return}
+  names=cleaned;cloudSaveSettings("mime");clearInterval(mimeClock);
+  const entries=teams?[{name:"Equipo 1",members:cleaned.filter((_,i)=>i%2===0),score:0},{name:"Equipo 2",members:cleaned.filter((_,i)=>i%2===1),score:0}]:cleaned.map(name=>({name,members:[name],score:0}));
+  mimeGame={entries,settings:{...mimeSettings},deck,round:0,index:0,phase:"ready",historySaved:false,card:null,turn:[],lastWord:null};
+  renderMimeReady();
+}
+function mimeEntry(){return mimeGame.entries[mimeGame.index]}
+function mimeActor(){const members=mimeEntry().members;return members[mimeGame.round%members.length]}
+function mimeScores(){return mimeGame.entries.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+' pts</strong></div>').join("")}
+function renderMimeReady(){
+  const g=mimeGame;g.phase="ready";clearInterval(mimeClock);g.turn=[];g.card=null;
+  app.innerHTML=`<section class="stage mime-stage"><div class="tag">Ronda ${g.round+1} de ${g.settings.rounds}</div><div class="bigemoji">🎭</div><h1>Turno de ${escapeHtml(mimeActor())}</h1><p>${g.settings.style==="teams"?escapeHtml(mimeEntry().name)+" · ":""}Solo el actor puede mirar la pantalla. ¡Los demás, prepárense para adivinar!</p><div class="panel alive-list">${mimeScores()}</div><button class="primary mime-primary" id="mime-go">Iniciar turno</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
+  document.getElementById("mime-go").onclick=beginMimeTurn;bindMimeQuit();window.scrollTo(0,0);
+}
+function nextMimeCard(){
+  const g=mimeGame;
+  if(!g.deck.length){g.deck=makeMimeDeck();if(g.deck.length>1&&g.deck[0].word===g.lastWord)g.deck.push(g.deck.shift())}
+  g.card=g.deck.shift()||null;if(g.card)g.lastWord=g.card.word;
+}
+function beginMimeTurn(){
+  const g=mimeGame;if(!g||g.phase!=="ready")return;
+  nextMimeCard();g.remaining=g.settings.seconds*1000;g.deadline=Date.now()+g.remaining;g.phase="playing";renderMimePlay();startMimeClock();
+}
+function mimeTime(){const g=mimeGame;return g.settings.seconds?Math.max(0,Math.ceil((g.phase==="playing"?g.deadline-Date.now():g.remaining)/1000)):"∞"}
+function startMimeClock(){
+  clearInterval(mimeClock);if(!mimeGame.settings.seconds)return;
+  mimeClock=setInterval(()=>{
+    if(!mimeGame||mimeGame.phase!=="playing")return;
+    const left=mimeTime(),el=document.getElementById("mime-timer");if(el)el.textContent=left+" s";
+    if(left<=0)finishMimeTurn();
+  },150);
+}
+function renderMimePlay(){
+  const g=mimeGame,paused=g.phase==="paused",card=g.card;
+  app.innerHTML=`<section class="game-area mime-play"><div class="game-head"><div><div class="small">Ronda ${g.round+1} de ${g.settings.rounds}</div><h3>${escapeHtml(mimeActor())}</h3><div class="small">${g.settings.style==="teams"?escapeHtml(mimeEntry().name):"Actor"}</div></div><div class="timer" id="mime-timer">${mimeTime()}${g.settings.seconds?" s":""}</div><div class="tag">★ ${mimeEntry().score} pts</div></div>
+  <div class="game-card mime-word-card"><div class="category">${paused?"Temporizador detenido":card.icon+" "+escapeHtml(card.category)}</div><div class="word">${paused?"En pausa":escapeHtml(card.word)}</div><div class="small">${paused?"La palabra está oculta.":"Solo para el actor · ¡sin hablar!"}</div></div>
+  ${paused?'<button class="primary mime-primary" id="mime-pause">Reanudar</button>':'<div class="actions"><button class="secondary" id="mime-pass">Pasar ↓</button><button class="primary mime-primary" id="mime-correct">¡Acierto! ↑</button></div><button class="secondary" id="mime-pause">Pausar</button>'}
+  <button class="secondary" id="mime-end-turn">Finalizar turno</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
+  document.getElementById("mime-pause").onclick=toggleMimePause;
+  if(!paused){document.getElementById("mime-correct").onclick=()=>mimeAnswer(true);document.getElementById("mime-pass").onclick=()=>mimeAnswer(false)}
+  document.getElementById("mime-end-turn").onclick=finishMimeTurn;bindMimeQuit();
+}
+function mimeAnswer(correct){
+  const g=mimeGame;if(!g||g.phase!=="playing")return;
+  if(g.settings.seconds&&Date.now()>=g.deadline){finishMimeTurn();return}
+  const points=correct?1:-g.settings.penalty;mimeEntry().score+=points;
+  g.turn.push({word:g.card.word,correct,points});
+  if(correct&&g.settings.seconds)g.deadline+=g.settings.bonus*1000;
+  nextMimeCard();renderMimePlay();
+}
+function toggleMimePause(){
+  const g=mimeGame;if(!g)return;
+  if(g.phase==="playing"){
+    if(g.settings.seconds&&Date.now()>=g.deadline){finishMimeTurn();return}
+    g.remaining=Math.max(0,g.deadline-Date.now());g.phase="paused";clearInterval(mimeClock);renderMimePlay();
+  }else if(g.phase==="paused"){g.deadline=Date.now()+g.remaining;g.phase="playing";renderMimePlay();startMimeClock()}
+}
+function finishMimeTurn(){
+  const g=mimeGame;if(!g||!["playing","paused"].includes(g.phase))return;
+  clearInterval(mimeClock);g.phase="summary";
+  const correct=g.turn.filter(x=>x.correct).length,passed=g.turn.length-correct;
+  app.innerHTML=`<section class="stage mime-stage"><div class="bigemoji">🎉</div><h1>¡Turno terminado!</h1><p>${escapeHtml(mimeActor())} · ${correct} aciertos · ${passed} pasadas</p><div class="panel alive-list">${g.turn.length?g.turn.map(x=>'<div class="alive-row"><span>'+escapeHtml(x.word)+'</span><strong>'+(x.correct?"+1":x.points)+" pts</strong></div>").join(""):"<p>No se marcaron palabras en este turno.</p>"}</div><div class="panel alive-list">${mimeScores()}</div><button class="primary mime-primary" id="mime-next">${g.round+1===g.settings.rounds&&g.index===g.entries.length-1?"Ver resultado final":"Siguiente turno"}</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
+  document.getElementById("mime-next").onclick=()=>{if(g.phase!=="summary")return;g.index++;if(g.index>=g.entries.length){g.index=0;g.round++}if(g.round>=g.settings.rounds)endMime();else renderMimeReady()};bindMimeQuit();
+}
+function bindMimeQuit(){document.getElementById("mime-quit").onclick=()=>{if(confirm("¿Terminar la partida y ver el marcador?"))endMime()}}
+function endMime(){
+  const g=mimeGame;if(!g||g.phase==="finished")return;clearInterval(mimeClock);g.phase="finished";
+  const ranked=[...g.entries].sort((a,b)=>b.score-a.score),winners=ranked.filter(e=>e.score===ranked[0].score);
+  if(!g.historySaved){g.historySaved=true;cloudRecordHistory("mime",winners.map(e=>e.name),ranked.map(e=>({name:e.name,score:e.score})),{style:g.settings.style})}
+  app.innerHTML=`<section class="stage mime-stage"><div class="bigemoji">🏆</div><h1>${winners.length>1?"¡Empate!":"¡Tenemos ganador!"}</h1><p>${winners.map(e=>escapeHtml(e.name)).join(" y ")} · ${ranked[0].score} pts</p><div class="panel alive-list">${ranked.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+" pts</strong></div>").join("")}</div><button class="primary mime-primary" id="mime-again">Jugar otra vez</button><button class="secondary" id="mime-setup">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></section>`;
+  document.getElementById("mime-again").onclick=startMime;document.getElementById("mime-setup").onclick=renderMimeSetup;bindHome();
+}
+function handleMimeKey(event){
+  if(activeGame!=="mime"||!mimeGame||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(event.target?.tagName))return;
+  if(!["playing","paused"].includes(mimeGame.phase))return;
+  if(event.key.toLowerCase()==="p"){event.preventDefault();toggleMimePause()}
+  else if(mimeGame.phase==="playing"&&["ArrowUp","ArrowDown"].includes(event.key)){event.preventDefault();mimeAnswer(event.key==="ArrowUp")}
+}
+document.addEventListener("keydown",handleMimeKey);
+
 let impostorSettings={count:1,category:"",seconds:90,hint:false};
 let impostorGame=null,impostorClock=null;
 function renderHome(){
-  activeGame=null;clearInterval(clock);clearInterval(impostorClock);clearTimeout(motionTimeout);tiltDetector.reset();state=null;impostorGame=null;
+  activeGame=null;clearInterval(mimeClock);mimeGame=null;clearInterval(clock);clearInterval(impostorClock);clearTimeout(motionTimeout);tiltDetector.reset();state=null;impostorGame=null;
   app.innerHTML=`<div class="top home-top"><div class="brand app-brand">SanGui <span>Family Games</span></div><div class="home-actions"><span class="tag">Juegos en grupo</span><button class="fullscreen-button" id="fullscreen-toggle">Pantalla completa</button></div></div>
-  <section class="home-hero"><div class="home-orbit" aria-hidden="true">✦</div><div class="home-kicker">JUEGUEN JUNTOS</div><h1>Que empiece<br>la fiesta.</h1><p>Una pantalla. Muchas risas.</p><div class="home-decor" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"></div></section>
+  <section class="home-hero"><div class="home-orbit" aria-hidden="true">✦</div><div class="home-kicker">JUEGUEN JUNTOS</div><h1>Que empiece<br>la fiesta.</h1><p>Una pantalla. Muchas risas.</p><div class="home-decor" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"><span class="mime-mini">🎭</span></div></section>
   ${cloudHomeCard()}<h2>Elige un juego</h2><div class="game-menu">
   <button class="game-menu-card guess-menu" id="open-who"><div class="menu-art logo-art" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"></div><div class="menu-info"><h3>¿Quién soy?</h3><p>Clásico o en la frente. Adivina palabras y compite por puntos.</p><span class="menu-meta">2–12 jugadores</span></div><span class="menu-play">Jugar</span></button>
   <button class="game-menu-card impostor-menu" id="open-impostor"><div class="menu-art spy-art logo-art" aria-hidden="true"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"></div><div class="menu-info"><h3>Impostor</h3><p>Todos conocen la palabra secreta, excepto alguien. ¿Puedes descubrirlo?</p><span class="menu-meta">3–12 jugadores</span></div><span class="menu-play">Jugar</span></button>
+  <button class="game-menu-card mime-menu" id="open-mime"><div class="menu-art mime-art" aria-hidden="true">🎭</div><div class="menu-info"><h3>Mímica</h3><p>Actúa sin hablar y consigue que los demás adivinen la palabra.</p><span class="menu-meta">2–12 jugadores · Individual o equipos</span></div><span class="menu-play">Jugar</span></button>
   </div>`;
   document.getElementById("open-who").onclick=()=>cloudOpenGame("who");bindCloudHome();
-  bindFullscreen();document.getElementById("open-impostor").onclick=()=>cloudOpenGame("impostor");
+  bindFullscreen();document.getElementById("open-impostor").onclick=()=>cloudOpenGame("impostor");document.getElementById("open-mime").onclick=()=>cloudOpenGame("mime");
   window.scrollTo(0,0);
 }
 function bindHome(){const button=document.getElementById("home-menu");if(button)button.onclick=renderHome}
@@ -1028,7 +1180,7 @@ async function cloudRequest(path,{method="GET",body,headers={},auth=true,retry=t
   if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||"Error de conexión ("+response.status+")");
   return data;
 }
-const localDefaultSettings=JSON.parse(JSON.stringify([cloudGetSettings("who"),cloudGetSettings("impostor")]));
+const localDefaultSettings=JSON.parse(JSON.stringify([cloudGetSettings("who"),cloudGetSettings("impostor"),cloudGetSettings("mime")]));
 let cloudRefreshPromise=null;
 async function cloudRefreshToken(){
   if(cloudRefreshPromise)return cloudRefreshPromise;
@@ -1115,10 +1267,16 @@ function applyLibraryData(data){
   cloud.history=Array.isArray(data.history)?data.history:[];
 }
 function cloudGetSettings(game){
+  if(game==="mime")return {id:"mime",...mimeSettings};
   if(game==="impostor")return {id:"impostor",...impostorSettings};
   return {id:"who",mode,wordSource,competition,teamNames,teamAssignments,categories:[...categories],duration,rounds,difficulty,timeLimited,attemptLimit,bonusSeconds,passPenalty,recoverEnabled,tieEnabled,winTarget};
 }
 function cloudApplySettings(settings){
+  const mime=settings.find(x=>x?.id==="mime");
+  if(mime){
+    for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15]}))if(allowed.includes(mime[key]))mimeSettings[key]=mime[key];
+    if(typeof mime.category==="string"&&(!mime.category||categoryHasWords(mime.category)))mimeSettings.category=mime.category;
+  }
   const who=settings.find(x=>x?.id==="who"),imp=settings.find(x=>x?.id==="impostor");
   if(who){
     if(["classic","forehead"].includes(who.mode))mode=who.mode;
@@ -1239,9 +1397,9 @@ async function cloudAction(action){
 }
 function renderCloudHistory(){
   const history=cloud.history.filter(x=>x&&typeof x.date==="string"&&Array.isArray(x.players)&&Array.isArray(x.winners)).sort((a,b)=>b.date.localeCompare(a.date));
-  const who=history.filter(x=>x.game==="who");const imp=history.filter(x=>x.game==="impostor");
+  const who=history.filter(x=>x.game==="who");const imp=history.filter(x=>x.game==="impostor");const mime=history.filter(x=>x.game==="mime");
   const counts=new Map();for(const match of history)for(const name of match.winners)if(typeof name==="string")counts.set(name,(counts.get(name)||0)+1);
-  app.innerHTML='<div class="top"><div class="brand">Historial</div><button class="home-link" id="history-back">Volver</button></div><section class="panel cloud-section"><h2>Estadísticas</h2><p>¿Quién soy?: '+who.length+' partidas · Impostor: '+imp.length+' partidas</p><h3>Victorias</h3>'+([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,count])=>'<div class="alive-row"><span>'+escapeHtml(name)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="small">Todavía no hay partidas.</p>')+'</section><section class="panel cloud-section"><h2>Partidas recientes</h2>'+history.slice(0,100).map(x=>'<div class="cloud-match"><strong>'+(x.game==="who"?"¿Quién soy?":"Impostor")+'</strong><span class="small">'+escapeHtml(new Date(x.date).toLocaleString("es-CR"))+'</span><p>Ganadores: '+x.winners.map(escapeHtml).join(", ")+'</p><p class="small">'+x.players.map(p=>escapeHtml(p?.name||"")+(Number.isFinite(p?.score)?" · "+p.score+" pts":"")).join(", ")+'</p></div>').join("")+'</section>';
+  app.innerHTML='<div class="top"><div class="brand">Historial</div><button class="home-link" id="history-back">Volver</button></div><section class="panel cloud-section"><h2>Estadísticas</h2><p>¿Quién soy?: '+who.length+' partidas · Impostor: '+imp.length+' partidas · Mímica: '+mime.length+' partidas</p><h3>Victorias</h3>'+([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,count])=>'<div class="alive-row"><span>'+escapeHtml(name)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="small">Todavía no hay partidas.</p>')+'</section><section class="panel cloud-section"><h2>Partidas recientes</h2>'+history.slice(0,100).map(x=>'<div class="cloud-match"><strong>'+(x.game==="who"?"¿Quién soy?":x.game==="mime"?"Mímica":"Impostor")+'</strong><span class="small">'+escapeHtml(new Date(x.date).toLocaleString("es-CR"))+'</span><p>Ganadores: '+x.winners.map(escapeHtml).join(", ")+'</p><p class="small">'+x.players.map(p=>escapeHtml(p?.name||"")+(Number.isFinite(p?.score)?" · "+p.score+" pts":"")).join(", ")+'</p></div>').join("")+'</section>';
   document.getElementById("history-back").onclick=renderCloudPanel;
 }
 async function cloudInit(){
@@ -1260,7 +1418,7 @@ async function cloudInit(){
 }
 function cloudOpenGame(game){
   if(cloud.busy)return;
-  const go=()=>{activeGame=game;cloud.panel=false;if(game==="who")renderSetup();else{if(names.length===2&&names.every(isPlaceholder))names.push("Jugador 3");renderImpostorSetup()}window.scrollTo(0,0)};
+  const go=()=>{activeGame=game;cloud.panel=false;if(game==="who")renderSetup();else if(game==="mime")renderMimeSetup();else{if(names.length===2&&names.every(isPlaceholder))names.push("Jugador 3");renderImpostorSetup()}window.scrollTo(0,0)};
   if(!cloud.group){go();return}
   cloud.busy=true;
   cloudLoadGroup(cloud.group,true).then(go).catch(error=>{cloud.error=error.message;cloudUpdateStatus();alert("No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.")}).finally(()=>cloud.busy=false);
