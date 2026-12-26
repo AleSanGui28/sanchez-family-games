@@ -1548,7 +1548,7 @@ function renderCloudPanel(){
     const submit=async(signup)=>cloudAction(async()=>{
       const email=document.getElementById("cloud-email").value.trim(),password=document.getElementById("cloud-password").value;
       if(!email||password.length<8)throw new Error("Escribe un correo y una contraseña de al menos 8 caracteres.");
-      const data=await cloudRequest(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent("https://alesangui28.github.io/sangui-family-games/"):"/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});
+      const data=await cloudRequest(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent("https://alesangui28.github.io/sanchez-family-games/"):"/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});
       if(!data.access_token){cloud.error="Revisa tu correo para confirmar la cuenta. Después inicia sesión aquí.";return}
       cloudSaveSession(data);await cloudGetUser();await cloudLoadFamilies();
       const id=localStorage.getItem(CLOUD_GROUP_KEY);if(cloud.families.some(f=>f.id===id))await cloudSelectGroup(id);cloud.error="";

@@ -5,8 +5,8 @@ Juegos familiares para una pantalla: ¿Quién soy?, Impostor, Mímica y Tabú.
 ## Desarrollo local
 
 ```bash
-git clone https://github.com/AleSanGui28/sangui-family-games.git
-cd sangui-family-games
+git clone https://github.com/AleSanGui28/sanchez-family-games.git
+cd sanchez-family-games
 python -m http.server 8000
 ```
 
@@ -24,8 +24,7 @@ Abre http://localhost:8000. Para editar en VS Code: `code .`.
 
 ## Publicación
 
-- GitHub Pages: https://alesangui28.github.io/sangui-family-games/
+- GitHub Pages: https://alesangui28.github.io/sanchez-family-games/
 - ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
 
 Ambos frontends apuntan a la misma base de datos. GitHub Pages se despliega desde main; ChatGPT Sites requiere publicación separada. Los sensores de inclinación requieren HTTPS y permisos del navegador.
-
