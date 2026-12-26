@@ -118,6 +118,26 @@
 .mime-play .word{overflow-wrap:anywhere}
 @media(min-width:760px){.mime-mini{width:90px;height:90px;border-radius:20px;font-size:48px}}
 @media(orientation:landscape) and (max-height:600px){.mime-play{gap:6px}.mime-play .game-card{min-height:100px;padding:10px}.mime-play .word{font-size:clamp(26px,7vh,60px)}.mime-play button{padding:8px}.mime-play .game-head .timer{font-size:28px}}
+
+.taboo-art,.taboo-emblem,.taboo-mini{background:#ffcf81;color:#432813}
+.taboo-emblem{float:right;display:grid;place-items:center;width:86px;height:86px;border-radius:22px;font-size:54px;margin-left:12px}
+.taboo-mini{height:58px;width:58px;display:grid;place-items:center;border-radius:13px;font-size:34px;transform:rotate(7deg);box-shadow:0 4px 12px #23144530}
+.taboo-menu .menu-play,.taboo-menu .menu-meta{color:#ffcf81}
+.taboo-hero{background:linear-gradient(135deg,#ffe7ae,#f4b85f);color:#432813;min-height:150px;padding:24px;border-radius:24px}
+.taboo-hero h1{font-size:clamp(38px,8vw,60px);margin:0;letter-spacing:-.045em}
+.taboo-hero p{color:#432813;font-weight:700;max-width:280px}
+.taboo-primary{background:#ffcf81;color:#432813;box-shadow:0 5px 0 #d39443}
+.taboo-word-card{background:linear-gradient(145deg,#ffe7ae,#f4b85f);color:#432813}
+.taboo-word-card .small{color:#61401f}
+.taboo-word-card .word{overflow-wrap:anywhere;font-size:clamp(30px,6vw,64px)}
+.taboo-team-tag{font-size:14px;font-weight:700;color:#ffcf81;padding:4px 0}
+.taboo-forbidden{display:grid;gap:10px;max-width:100%;padding:12px;border-radius:16px;background:#703728;color:#fff8f4}
+.taboo-forbidden>strong{font-size:14px;letter-spacing:.06em}
+.taboo-terms{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.taboo-terms span{font-size:clamp(17px,3.4vw,24px);font-weight:800;background:#a7533a;border-radius:9px;padding:6px 12px;overflow-wrap:anywhere}
+.taboo-violation{background:#a52d3d;color:white;border:1px solid #da626e;font-weight:800;padding:12px;border-radius:12px}
+@media(min-width:760px){.taboo-mini{width:90px;height:90px;border-radius:20px;font-size:48px}.home-decor img{width:90px;height:90px}.home-decor{gap:8px}}
+@media(orientation:landscape) and (max-height:600px){.taboo-play{gap:6px}.taboo-play .game-card{min-height:100px;padding:10px}.taboo-play .word{font-size:clamp(24px,6vh,54px)}.taboo-play button{padding:8px}.taboo-play .game-head .timer{font-size:28px}.taboo-forbidden{padding:6px;gap:4px}.taboo-terms span{font-size:16px;padding:3px 7px}}
 </style></head><body><main id="app"></main><script>
 "use strict";
 const bank={
@@ -568,7 +588,7 @@ function bindGameHelp(){
   dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
   dialog.addEventListener("close",()=>trigger.focus());
 }
-function renderSetup(){if(activeGame==="mime"){renderMimeSetup();return}if(activeGame==="impostor"){renderImpostorSetup();return}activeGame="who";clearInterval(clock);state=null;syncTeamAssignments();app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button id="home-menu" class="home-link">Menú de juegos</button></div><section class="hero who-hero"><h1 class="visually-hidden">¿Quién soy?</h1><img class="who-hero-logo" src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><p>Adivina, da pistas y reta a tus amigos.</p></section>${gameHelpMarkup("who")}<h2>Modalidad</h2><div class="mode-grid"><button class="choice" data-mode="classic" aria-pressed="${mode==="classic"}"><span class="emoji">🤔</span><strong>Clásico</strong><span class="small">Preguntas de sí o no.</span></button><button class="choice" data-mode="forehead" aria-pressed="${mode==="forehead"}"><span class="emoji">📱</span><strong>En la frente</strong><span class="small">Pistas contrarreloj.</span></button></div><section id="word-source-section" ${mode!=="classic"?"hidden":""}><h2>Palabras del clásico</h2><div class="mode-grid"><button type="button" class="choice" data-word-source="random" aria-pressed="${wordSource==="random"}"><span class="emoji">🎲</span><strong>Aleatorias</strong><span class="small">El juego elige la palabra.</span></button><button type="button" class="choice" data-word-source="custom" aria-pressed="${wordSource==="custom"}"><span class="emoji">✍️</span><strong>Personalizadas</strong><span class="small">Los demás escriben la palabra secreta.</span></button></div></section><section id="category-section" ${customWordMode()?"hidden":""}><h2>Categorías <span class="small" id="category-count">· ${categories.size} de ${Object.keys(bank).length}</span></h2><div class="category-tools"><button id="select-all" type="button">Seleccionar todas</button><button id="clear-all" type="button">Limpiar</button></div><div class="notice" id="category-error" role="alert"></div><div class="category-grid">${Object.entries(bank).map(([key,value])=>`<button class="choice" data-category="${escapeHtml(key)}" aria-pressed="${categories.has(key)}" ${categoryHasWords(key)?"":"disabled"}><span class="emoji">${value.icon}</span><span class="category-name"><strong>${escapeHtml(key)}</strong><span class="small">${value.easy.length+value.hard.length} palabras</span></span></button>`).join("")}</div></section>${groupOptions()}<h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teamSetup()}${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida: ${escapeHtml(name||"Jugador "+(i+1))}" title="Quitar jugador de la partida">✕</button></div>${playerTeamSelect(i)}</div>`).join("")}<button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<2?"Necesitas al menos 2 jugadores para empezar.":""}</div>${profilePanel()}</div><h2>Reglas</h2><div class="panel settings"><label id="duration-label" ${!timeLimited?"hidden":""}>Tiempo por turno<select id="duration">${[30,45,60,90,120].map(n=>`<option value="${n}" ${duration===n?"selected":""}>${n} segundos</option>`).join("")}</select></label><label id="rounds-label" ${winTarget>0?"hidden":""}>Rondas por ${competition==="teams"?"equipo":"jugador"}<select id="rounds">${[1,2,3,5,10].map(n=>`<option value="${n}" ${rounds===n?"selected":""}>${n}</option>`).join("")}</select></label><label id="difficulty-label" ${customWordMode()?"hidden":""}>Dificultad<select id="difficulty"><option value="mixed" ${difficulty==="mixed"?"selected":""}>Mixta</option><option value="easy" ${difficulty==="easy"?"selected":""}>Fácil</option><option value="hard" ${difficulty==="hard"?"selected":""}>Difícil</option></select></label></div><h2>Reglas adicionales</h2><div class="advanced-rules">${advancedRules()}</div><div class="sticky"><button class="primary" id="start">Empezar partida</button></div><div class="notice" id="error" role="alert"></div>`;
+function renderSetup(){if(activeGame==="taboo"){renderTabooSetup();return}if(activeGame==="mime"){renderMimeSetup();return}if(activeGame==="impostor"){renderImpostorSetup();return}activeGame="who";clearInterval(clock);state=null;syncTeamAssignments();app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button id="home-menu" class="home-link">Menú de juegos</button></div><section class="hero who-hero"><h1 class="visually-hidden">¿Quién soy?</h1><img class="who-hero-logo" src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><p>Adivina, da pistas y reta a tus amigos.</p></section>${gameHelpMarkup("who")}<h2>Modalidad</h2><div class="mode-grid"><button class="choice" data-mode="classic" aria-pressed="${mode==="classic"}"><span class="emoji">🤔</span><strong>Clásico</strong><span class="small">Preguntas de sí o no.</span></button><button class="choice" data-mode="forehead" aria-pressed="${mode==="forehead"}"><span class="emoji">📱</span><strong>En la frente</strong><span class="small">Pistas contrarreloj.</span></button></div><section id="word-source-section" ${mode!=="classic"?"hidden":""}><h2>Palabras del clásico</h2><div class="mode-grid"><button type="button" class="choice" data-word-source="random" aria-pressed="${wordSource==="random"}"><span class="emoji">🎲</span><strong>Aleatorias</strong><span class="small">El juego elige la palabra.</span></button><button type="button" class="choice" data-word-source="custom" aria-pressed="${wordSource==="custom"}"><span class="emoji">✍️</span><strong>Personalizadas</strong><span class="small">Los demás escriben la palabra secreta.</span></button></div></section><section id="category-section" ${customWordMode()?"hidden":""}><h2>Categorías <span class="small" id="category-count">· ${categories.size} de ${Object.keys(bank).length}</span></h2><div class="category-tools"><button id="select-all" type="button">Seleccionar todas</button><button id="clear-all" type="button">Limpiar</button></div><div class="notice" id="category-error" role="alert"></div><div class="category-grid">${Object.entries(bank).map(([key,value])=>`<button class="choice" data-category="${escapeHtml(key)}" aria-pressed="${categories.has(key)}" ${categoryHasWords(key)?"":"disabled"}><span class="emoji">${value.icon}</span><span class="category-name"><strong>${escapeHtml(key)}</strong><span class="small">${value.easy.length+value.hard.length} palabras</span></span></button>`).join("")}</div></section>${groupOptions()}<h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teamSetup()}${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida: ${escapeHtml(name||"Jugador "+(i+1))}" title="Quitar jugador de la partida">✕</button></div>${playerTeamSelect(i)}</div>`).join("")}<button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<2?"Necesitas al menos 2 jugadores para empezar.":""}</div>${profilePanel()}</div><h2>Reglas</h2><div class="panel settings"><label id="duration-label" ${!timeLimited?"hidden":""}>Tiempo por turno<select id="duration">${[30,45,60,90,120].map(n=>`<option value="${n}" ${duration===n?"selected":""}>${n} segundos</option>`).join("")}</select></label><label id="rounds-label" ${winTarget>0?"hidden":""}>Rondas por ${competition==="teams"?"equipo":"jugador"}<select id="rounds">${[1,2,3,5,10].map(n=>`<option value="${n}" ${rounds===n?"selected":""}>${n}</option>`).join("")}</select></label><label id="difficulty-label" ${customWordMode()?"hidden":""}>Dificultad<select id="difficulty"><option value="mixed" ${difficulty==="mixed"?"selected":""}>Mixta</option><option value="easy" ${difficulty==="easy"?"selected":""}>Fácil</option><option value="hard" ${difficulty==="hard"?"selected":""}>Difícil</option></select></label></div><h2>Reglas adicionales</h2><div class="advanced-rules">${advancedRules()}</div><div class="sticky"><button class="primary" id="start">Empezar partida</button></div><div class="notice" id="error" role="alert"></div>`;
 app.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>{mode=button.dataset.mode;app.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b===button));updateWordSourceUI()});
 app.querySelectorAll("[data-word-source]").forEach(button=>button.onclick=()=>{wordSource=button.dataset.wordSource;updateWordSourceUI()});
 function updateCategories(){app.querySelectorAll("[data-category]").forEach(button=>button.setAttribute("aria-pressed",categories.has(button.dataset.category)));document.getElementById("category-count").textContent="· "+categories.size+" de "+Object.keys(bank).length;}
@@ -964,19 +984,163 @@ function handleMimeKey(event){
 }
 document.addEventListener("keydown",handleMimeKey);
 
+const tabooDefaults={style:"individual",seconds:60,rounds:3,category:"",difficulty:"mixed",penalty:0,bonus:0,violationPenalty:1};
+let tabooSettings={...tabooDefaults},tabooGame=null,tabooClock=null;
+const tabooCards={"Animales":[["Perro","ladrido","mascota","hueso","gato","cola"],["Elefante","trompa","grande","colmillos","gris","África"],["Jirafa","cuello","alta","manchas","sabana","árbol"],["Pingüino","hielo","ave","Antártida","negro","nadar"],["Tortuga","caparazón","lenta","reptil","mar","concha"],["Mono","plátano","árbol","selva","primate","trepar"],["Delfín","mar","inteligente","mamífero","salto","aleta"],["Abeja","miel","flor","picadura","colmena","amarillo"],["Pulpo","tentáculos","ocho","mar","tinta","ventosas"],["Camaleón","color","reptil","camuflaje","lengua","ojos"],["Murciélago","noche","alas","cueva","vampiro","volar"],["Perezoso","lento","árbol","dormir","Costa Rica","garras"]],"Comidas":[["Pizza","queso","masa","horno","tomate","Italia"],["Hamburguesa","carne","pan","papas","rápida","lechuga"],["Helado","frío","postre","cono","sabores","derretir"],["Gallo pinto","arroz","frijoles","desayuno","Costa Rica","salsa"],["Tamal","hoja","masa","Navidad","maíz","vapor"],["Sushi","arroz","pescado","Japón","alga","rollo"],["Espagueti","pasta","fideos","Italia","salsa","tenedor"],["Ensalada","verduras","lechuga","tomate","saludable","aderezo"],["Palomitas","maíz","cine","mantequilla","explotar","sal"],["Ceviche","pescado","limón","cebolla","mariscos","crudo"],["Panqueque","desayuno","masa","miel","sartén","redondo"],["Croqueta","frito","empanizado","relleno","bolita","crujiente"]],"Objetos":[["Paraguas","lluvia","agua","mojar","abrir","techo"],["Cepillo de dientes","boca","pasta","limpiar","dental","baño"],["Reloj","hora","tiempo","muñeca","minuto","segundo"],["Tijeras","cortar","papel","dos","filo","manualidades"],["Espejo","reflejo","cara","vidrio","mirar","baño"],["Maleta","viaje","ropa","ruedas","equipaje","avión"],["Linterna","luz","oscuridad","pilas","encender","mano"],["Almohada","cama","cabeza","dormir","suave","funda"],["Brújula","norte","dirección","aguja","mapa","orientar"],["Cerradura","llave","puerta","seguridad","abrir","metal"],["Termómetro","temperatura","fiebre","grados","calor","medir"],["Colador","agujeros","cocina","escurrir","pasta","agua"]],"Profesiones":[["Bombero","fuego","manguera","incendio","camión","rescate"],["Veterinario","animal","mascota","perro","médico","clínica"],["Cocinero","comida","cocina","receta","restaurante","chef"],["Piloto","avión","volar","cabina","aeropuerto","viajar"],["Docente","escuela","alumno","clase","enseñar","pizarra"],["Dentista","dientes","boca","caries","consulta","cepillo"],["Carpintero","madera","muebles","martillo","serrucho","taller"],["Fotógrafo","cámara","foto","imagen","lente","flash"],["Jardinero","plantas","flores","césped","riego","podar"],["Arquitecto","edificio","planos","diseño","construcción","casa"],["Astronauta","espacio","cohete","Luna","traje","planeta"],["Traductor","idioma","palabras","texto","inglés","lenguaje"]],"Acciones":[["Bostezar","sueño","boca","cansancio","dormir","abrir"],["Nadar","agua","piscina","brazos","mar","flotar"],["Estornudar","nariz","salud","polvo","pañuelo","gripe"],["Bailar","música","ritmo","mover","fiesta","pasos"],["Barrer","escoba","suelo","polvo","limpiar","basura"],["Silbar","boca","sonido","labios","aire","melodía"],["Aplaudir","manos","palmas","público","celebrar","sonido"],["Regatear","precio","dinero","negociar","comprar","descuento"],["Hornear","horno","calor","cocinar","pan","pastel"],["Remar","bote","remo","agua","brazo","lago"],["Malabarear","pelotas","circo","lanzar","manos","atrapar"],["Meditar","respirar","calma","mente","silencio","relajar"]],"Deportes":[["Fútbol","balón","gol","cancha","portero","equipo"],["Baloncesto","canasta","pelota","aro","bote","NBA"],["Tenis","raqueta","pelota","red","saque","cancha"],["Natación","piscina","agua","estilo","nadar","carril"],["Ciclismo","bicicleta","pedal","ruedas","casco","carretera"],["Voleibol","red","pelota","manos","saque","arena"],["Boxeo","guantes","golpe","ring","round","puño"],["Béisbol","bate","pelota","base","guante","carrera"],["Gimnasia","equilibrio","salto","flexibilidad","acrobacia","colchoneta"],["Esgrima","espada","máscara","duelo","toque","arma"],["Surf","tabla","olas","mar","equilibrio","playa"],["Boliche","bola","pinos","pista","derribar","zapatos"]],"Naturaleza":[["Volcán","lava","erupción","montaña","cráter","ceniza"],["Arcoíris","colores","lluvia","sol","cielo","siete"],["Cascada","agua","caída","río","altura","roca"],["Desierto","arena","calor","cactus","seco","dunas"],["Huracán","viento","tormenta","lluvia","ciclón","ojo"],["Bosque","árboles","naturaleza","verde","madera","sendero"],["Isla","agua","mar","tierra","rodeada","playa"],["Glaciar","hielo","frío","montaña","derretir","nieve"],["Geiser","agua","caliente","vapor","erupción","tierra"],["Constelación","estrellas","cielo","noche","figura","astronomía"],["Eclipse","Sol","Luna","sombra","ocultar","cielo"],["Coral","arrecife","mar","colores","océano","organismo"]],"Costa Rica":[["Guaria morada","flor","nacional","orquídea","morado","símbolo"],["Saprissa","morado","fútbol","estadio","equipo","monstruo"],["Pura vida","saludo","frase","tico","bien","Costa Rica"],["Volcán Poás","cráter","Alajuela","laguna","parque","volcán"],["Carreta típica","bueyes","ruedas","pintura","tradición","madera"],["Marimba","música","madera","instrumento","baquetas","teclas"],["Guanacaste","provincia","playa","calor","sabana","Liberia"],["Montezuma","playa","Puntarenas","cascada","pueblo","península"],["Romería","Cartago","peregrinación","Virgen","caminar","agosto"],["Teatro Nacional","San José","escenario","edificio","arte","espectáculo"],["Cimarrona","música","comparsa","fiesta","instrumentos","desfile"],["Puntarenas","provincia","puerto","mar","ferry","Churchill"]],"Tecnología":[["Teléfono","llamar","pantalla","mensaje","celular","móvil"],["Computadora","teclado","pantalla","mouse","programa","internet"],["Contraseña","clave","seguridad","cuenta","secreta","acceso"],["Robot","máquina","automático","metal","inteligencia","programar"],["Dron","volar","hélice","cámara","control","aire"],["Wi-Fi","internet","red","conexión","inalámbrico","router"],["Código QR","cuadrado","escanear","cámara","enlace","barras"],["Impresora","papel","tinta","documento","hoja","imprimir"],["Batería","energía","carga","electricidad","porcentaje","pila"],["Videollamada","cámara","pantalla","llamada","internet","video"],["GPS","mapa","ubicación","satélite","ruta","navegación"],["Proyector","imagen","pantalla","luz","presentación","pared"]],"Fiestas y celebraciones":[["Cumpleaños","pastel","velas","regalos","edad","fiesta"],["Navidad","árbol","regalos","diciembre","Santa","luces"],["Boda","novios","anillo","vestido","matrimonio","ceremonia"],["Graduación","diploma","birrete","estudios","título","universidad"],["Karaoke","cantar","micrófono","canción","letra","música"],["Piñata","dulces","golpear","papel","fiesta","venda"],["Carnaval","disfraz","desfile","música","comparsa","fiesta"],["Brindis","vaso","celebrar","salud","bebida","copas"],["Fotocabina","foto","cámara","accesorios","fiesta","retrato"],["Confeti","papel","colores","lanzar","fiesta","pedacitos"],["Disfraz","ropa","personaje","máscara","Halloween","vestir"],["Sorpresa","secreto","inesperado","regalo","emoción","ocultar"]]};
+gameGuides.taboo={
+  title:"Cómo jugar Tabú · Palabras prohibidas",
+  intro:"Describe una palabra para que los demás la adivinen, sin decir la palabra objetivo ni los términos prohibidos en la tarjeta. Las tarjetas de SanGui son originales.",
+  sections:[
+    {title:"1. Configura la partida",steps:[["Elige jugadores","Agrega entre 2 y 12 personas o usa tus perfiles guardados. En modo de equipos necesitas al menos 4."],["Selecciona la modalidad","En individual cada persona que da pistas acumula los puntos de su turno. En equipos, solo sus compañeros adivinan; el otro equipo vigila las infracciones."],["Elige tarjetas y reglas","Selecciona una categoría o todas. Fácil muestra 3 términos prohibidos; difícil muestra 5; mixta alterna ambos. Configura tiempo, rondas y penalizaciones."]]},
+    {title:"2. Da pistas",steps:[["Entrega la pantalla","Solo quien da pistas y quien supervisa pueden ver la tarjeta. Pulsa Iniciar turno para ver la palabra objetivo y los términos prohibidos."],["Describe con tus propias palabras","No digas la palabra objetivo, términos prohibidos, partes de esas palabras, traducciones directas ni sus derivados. No uses gestos, iniciales ni rimas para revelar la respuesta."],["Marca cada resultado","Acierto suma un punto. Pasar cambia de tarjeta con la penalización elegida. Infracción cambia de tarjeta y aplica la penalización específica si alguien escucha una palabra prohibida. El control se realiza manualmente."]]},
+    {title:"3. Gana por puntos",text:"Al acabar el tiempo, revisa aciertos, pasadas e infracciones, y pasa el turno. Puedes pausar y reanudar sin mostrar la tarjeta. Después de todas las rondas, gana quien tenga más puntos. Se permiten empates."},
+    {title:"Controles",items:[["Celular","Acierto, Pasar, Infracción y Pausa desde los botones."],["Laptop","↑ acierto, ↓ pasar, X infracción y P pausa o reanudación."]]}
+  ]
+};
+function tabooCategoryOptions(){
+  return Object.entries(tabooCards).map(([key,rows])=>'<option value="'+escapeHtml(key)+'" '+(tabooSettings.category===key?'selected':'')+'>'+ (bank[key]?.icon||"🗣️")+' '+escapeHtml(key)+' ('+rows.length+' tarjetas)</option>').join("");
+}
+function tabooOptions(values,current,format){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+format(v)+'</option>').join("")}
+function renderTabooSetup(){
+  activeGame="taboo";clearInterval(tabooClock);tabooGame=null;state=null;impostorGame=null;
+  if(tabooSettings.category&&!Object.hasOwn(tabooCards,tabooSettings.category))tabooSettings.category="";
+  const teams=tabooSettings.style==="teams";
+  app.innerHTML=`<div class="top"><div class="brand app-brand">SanGui <span>Family Games</span></div><button class="home-link" id="home-menu">Menú de juegos</button></div>
+  <section class="hero taboo-hero"><div class="taboo-emblem" aria-hidden="true">🤫</div><h1>Tabú</h1><p>Describe la palabra sin mencionar los términos prohibidos.</p></section>${gameHelpMarkup("taboo")}
+  <h2>Forma de jugar</h2><div class="mode-grid"><button class="choice" data-taboo-style="individual" aria-pressed="${!teams}"><span class="emoji">👤</span><strong>Individual</strong><span class="small">Cada persona suma sus puntos.</span></button><button class="choice" data-taboo-style="teams" aria-pressed="${teams}"><span class="emoji">👥</span><strong>Dos equipos</strong><span class="small">Los compañeros adivinan.</span></button></div>
+  <h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teams?'<p class="small">Se reparten alternadamente entre Equipo 1 y Equipo 2. Agrega al menos 4 jugadores, dos por equipo.</p>':""}
+  ${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida">✕</button></div>${teams?'<span class="taboo-team-tag">Equipo '+(i%2+1)+'</span>':""}</div>`).join("")}
+  <button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert"></div>${profilePanel()}</div>
+  <h2>Configuración</h2><div class="panel imp-settings">
+  <label>Categoría<select id="taboo-category"><option value="" ${!tabooSettings.category?"selected":""}>Todas las categorías</option>${tabooCategoryOptions()}</select></label>
+  <p class="small">120 tarjetas originales · 10 categorías. Las palabras personalizadas de otros juegos no tienen términos prohibidos asignados.</p><label>Dificultad<select id="taboo-difficulty">${tabooOptions(["mixed","easy","hard"],tabooSettings.difficulty,v=>({mixed:"Mixta (3 o 5 prohibidas)",easy:"Fácil (3 prohibidas)",hard:"Difícil (5 prohibidas)"})[v])}</select></label>
+  <label>Tiempo por turno<select id="taboo-seconds">${tabooOptions([0,30,45,60,90,120],tabooSettings.seconds,v=>v?v+" segundos":"Sin límite")}</select></label>
+  <label>Rondas por ${teams?"equipo":"jugador"}<select id="taboo-rounds">${tabooOptions([1,2,3,5,10],tabooSettings.rounds,v=>v)}</select></label>
+  <label>Penalización al pasar<select id="taboo-penalty">${tabooOptions([0,1,2,3],tabooSettings.penalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
+  <label>Penalización por infracción<select id="taboo-violationPenalty">${tabooOptions([0,1,2,3],tabooSettings.violationPenalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
+  <label>Tiempo extra por acierto<select id="taboo-bonus" ${tabooSettings.seconds===0?"disabled":""}>${tabooOptions([0,5,10,15],tabooSettings.bonus,v=>v?"+"+v+" segundos":"Sin tiempo extra")}</select></label>
+  </div><div class="notice" id="taboo-error" role="alert"></div><div class="sticky"><button class="primary taboo-primary" id="taboo-start">Empezar Tabú</button></div>`;
+  bindHome();bindProfiles();bindGameHelp();
+  app.querySelectorAll("[data-taboo-style]").forEach(b=>b.onclick=()=>{tabooSettings.style=b.dataset.tabooStyle;renderTabooSetup()});
+  app.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>names[Number(x.dataset.name)]=x.value);
+  app.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removePlayer(Number(b.dataset.remove)));
+  document.getElementById("add").onclick=addRosterPlayer;
+  for(const field of ["category","difficulty","seconds","rounds","penalty","bonus","violationPenalty"]){
+    document.getElementById("taboo-"+field).onchange=e=>{tabooSettings[field]=["category","difficulty"].includes(field)?e.target.value:Number(e.target.value);if(field==="seconds")document.getElementById("taboo-bonus").disabled=tabooSettings.seconds===0};
+  }
+  document.getElementById("taboo-start").onclick=startTaboo;
+}
+function makeTabooDeck(){
+  const keys=tabooSettings.category?[tabooSettings.category]:Object.keys(tabooCards);
+  const cards=[],seen=new Set();
+  for(const key of keys){const rows=tabooCards[key];if(!Array.isArray(rows))continue;
+    for(const [word,...terms] of rows){
+      const normalized=normalizeWord(word);if(seen.has(normalized))continue;seen.add(normalized);
+      const count=tabooSettings.difficulty==="easy"?3:tabooSettings.difficulty==="hard"?5:Math.random()<.5?3:5;
+      cards.push({word,category:key,icon:bank[key]?.icon||"🗣️",forbidden:shuffle([...terms]).slice(0,count)});
+    }
+  }return shuffle(cards);
+}
+function startTaboo(){
+  const cleaned=names.map((n,i)=>n.trim()||"Jugador "+(i+1));
+  const teams=tabooSettings.style==="teams",minimum=teams?4:2;
+  const problem=cleaned.length<minimum?"Se necesitan al menos "+minimum+" jugadores.":new Set(cleaned.map(normalizeProfileName)).size!==cleaned.length?"Usa nombres diferentes para cada jugador.":"";
+  if(problem){const e=document.getElementById("player-error");if(e)e.textContent=problem;return}
+  const deck=makeTabooDeck();if(!deck.length){const e=document.getElementById("taboo-error");if(e)e.textContent="No hay palabras en esa categoría y dificultad.";return}
+  names=cleaned;cloudSaveSettings("taboo");clearInterval(tabooClock);
+  const entries=teams?[{name:"Equipo 1",members:cleaned.filter((_,i)=>i%2===0),score:0},{name:"Equipo 2",members:cleaned.filter((_,i)=>i%2===1),score:0}]:cleaned.map(name=>({name,members:[name],score:0}));
+  tabooGame={entries,settings:{...tabooSettings},deck,round:0,index:0,phase:"ready",historySaved:false,card:null,turn:[],lastWord:null};
+  renderTabooReady();
+}
+function tabooEntry(){return tabooGame.entries[tabooGame.index]}
+function tabooActor(){const members=tabooEntry().members;return members[tabooGame.round%members.length]}
+function tabooScores(){return tabooGame.entries.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+' pts</strong></div>').join("")}
+function renderTabooReady(){
+  const g=tabooGame;g.phase="ready";clearInterval(tabooClock);g.turn=[];g.card=null;
+  app.innerHTML=`<section class="stage taboo-stage"><div class="tag">Ronda ${g.round+1} de ${g.settings.rounds}</div><div class="bigemoji">🤫</div><h1>Turno de ${escapeHtml(tabooActor())}</h1><p>${g.settings.style==="teams"?escapeHtml(tabooEntry().name)+" · ":""}Solo quien da pistas y quien supervisa pueden mirar la pantalla. ¡Los demás, prepárense para adivinar!</p><div class="panel alive-list">${tabooScores()}</div><button class="primary taboo-primary" id="taboo-go">Iniciar turno</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
+  document.getElementById("taboo-go").onclick=beginTabooTurn;bindTabooQuit();window.scrollTo(0,0);
+}
+function nextTabooCard(){
+  const g=tabooGame;
+  if(!g.deck.length){g.deck=makeTabooDeck();if(g.deck.length>1&&g.deck[0].word===g.lastWord)g.deck.push(g.deck.shift())}
+  g.card=g.deck.shift()||null;if(g.card)g.lastWord=g.card.word;
+}
+function beginTabooTurn(){
+  const g=tabooGame;if(!g||g.phase!=="ready")return;
+  nextTabooCard();g.remaining=g.settings.seconds*1000;g.deadline=Date.now()+g.remaining;g.phase="playing";renderTabooPlay();startTabooClock();
+}
+function tabooTime(){const g=tabooGame;return g.settings.seconds?Math.max(0,Math.ceil((g.phase==="playing"?g.deadline-Date.now():g.remaining)/1000)):"∞"}
+function startTabooClock(){
+  clearInterval(tabooClock);if(!tabooGame.settings.seconds)return;
+  tabooClock=setInterval(()=>{
+    if(!tabooGame||tabooGame.phase!=="playing")return;
+    const left=tabooTime(),el=document.getElementById("taboo-timer");if(el)el.textContent=left+" s";
+    if(left<=0)finishTabooTurn();
+  },150);
+}
+function renderTabooPlay(){
+  const g=tabooGame,paused=g.phase==="paused",card=g.card;
+  app.innerHTML=`<section class="game-area taboo-play"><div class="game-head"><div><div class="small">Ronda ${g.round+1} de ${g.settings.rounds}</div><h3>${escapeHtml(tabooActor())}</h3><div class="small">${g.settings.style==="teams"?escapeHtml(tabooEntry().name):"Da pistas"}</div></div><div class="timer" id="taboo-timer">${tabooTime()}${g.settings.seconds?" s":""}</div><div class="tag">★ ${tabooEntry().score} pts</div></div>
+  <div class="game-card taboo-word-card"><div class="category">${paused?"Temporizador detenido":card.icon+" "+escapeHtml(card.category)}</div><div class="word">${paused?"En pausa":escapeHtml(card.word)}</div>${paused?'<div class="small">La tarjeta está oculta.</div>':'<div class="taboo-forbidden"><strong>NO PUEDES DECIR</strong><div class="taboo-terms">'+card.forbidden.map(term=>'<span>'+escapeHtml(term)+'</span>').join("")+'</div></div>'}</div>
+  ${paused?'<button class="primary taboo-primary" id="taboo-pause">Reanudar</button>':'<div class="actions"><button class="secondary" id="taboo-pass">Pasar ↓</button><button class="primary taboo-primary" id="taboo-correct">¡Acierto! ↑</button></div><button class="taboo-violation" id="taboo-violation">Infracción · palabra prohibida (X)</button><button class="secondary" id="taboo-pause">Pausar</button>'}
+  <button class="secondary" id="taboo-end-turn">Finalizar turno</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
+  document.getElementById("taboo-pause").onclick=toggleTabooPause;
+  if(!paused){document.getElementById("taboo-correct").onclick=()=>tabooAnswer("correct");document.getElementById("taboo-pass").onclick=()=>tabooAnswer("pass");document.getElementById("taboo-violation").onclick=()=>tabooAnswer("violation")}
+  document.getElementById("taboo-end-turn").onclick=finishTabooTurn;bindTabooQuit();
+}
+function tabooAnswer(result){
+  if(!["correct","pass","violation"].includes(result))return;const correct=result==="correct";
+  const g=tabooGame;if(!g||g.phase!=="playing")return;
+  if(g.settings.seconds&&Date.now()>=g.deadline){finishTabooTurn();return}
+  const points=correct?1:result==="violation"?-g.settings.violationPenalty:-g.settings.penalty;tabooEntry().score+=points;
+  g.turn.push({word:g.card.word,correct,result,points});
+  if(correct&&g.settings.seconds)g.deadline+=g.settings.bonus*1000;
+  nextTabooCard();renderTabooPlay();
+}
+function toggleTabooPause(){
+  const g=tabooGame;if(!g)return;
+  if(g.phase==="playing"){
+    if(g.settings.seconds&&Date.now()>=g.deadline){finishTabooTurn();return}
+    g.remaining=Math.max(0,g.deadline-Date.now());g.phase="paused";clearInterval(tabooClock);renderTabooPlay();
+  }else if(g.phase==="paused"){g.deadline=Date.now()+g.remaining;g.phase="playing";renderTabooPlay();startTabooClock()}
+}
+function finishTabooTurn(){
+  const g=tabooGame;if(!g||!["playing","paused"].includes(g.phase))return;
+  clearInterval(tabooClock);g.phase="summary";
+  const correct=g.turn.filter(x=>x.correct).length,passed=g.turn.filter(x=>x.result==="pass").length,violations=g.turn.filter(x=>x.result==="violation").length;
+  app.innerHTML=`<section class="stage taboo-stage"><div class="bigemoji">🎉</div><h1>¡Turno terminado!</h1><p>${escapeHtml(tabooActor())} · ${correct} aciertos · ${passed} pasadas · ${violations} infracciones</p><div class="panel alive-list">${g.turn.length?g.turn.map(x=>'<div class="alive-row"><span>'+escapeHtml(x.word)+' <small>· '+({correct:'Acierto',pass:'Pasada',violation:'Infracción'})[x.result]+'</small></span><strong>'+(x.correct?"+1":x.points)+" pts</strong></div>").join(""):"<p>No se marcaron palabras en este turno.</p>"}</div><div class="panel alive-list">${tabooScores()}</div><button class="primary taboo-primary" id="taboo-next">${g.round+1===g.settings.rounds&&g.index===g.entries.length-1?"Ver resultado final":"Siguiente turno"}</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
+  document.getElementById("taboo-next").onclick=()=>{if(g.phase!=="summary")return;g.index++;if(g.index>=g.entries.length){g.index=0;g.round++}if(g.round>=g.settings.rounds)endTaboo();else renderTabooReady()};bindTabooQuit();
+}
+function bindTabooQuit(){document.getElementById("taboo-quit").onclick=()=>{if(confirm("¿Terminar la partida y ver el marcador?"))endTaboo()}}
+function endTaboo(){
+  const g=tabooGame;if(!g||g.phase==="finished")return;clearInterval(tabooClock);g.phase="finished";
+  const ranked=[...g.entries].sort((a,b)=>b.score-a.score),winners=ranked.filter(e=>e.score===ranked[0].score);
+  if(!g.historySaved){g.historySaved=true;cloudRecordHistory("taboo",winners.map(e=>e.name),ranked.map(e=>({name:e.name,score:e.score})),{style:g.settings.style})}
+  app.innerHTML=`<section class="stage taboo-stage"><div class="bigemoji">🏆</div><h1>${winners.length>1?"¡Empate!":"¡Tenemos ganador!"}</h1><p>${winners.map(e=>escapeHtml(e.name)).join(" y ")} · ${ranked[0].score} pts</p><div class="panel alive-list">${ranked.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+" pts</strong></div>").join("")}</div><button class="primary taboo-primary" id="taboo-again">Jugar otra vez</button><button class="secondary" id="taboo-setup">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></section>`;
+  document.getElementById("taboo-again").onclick=startTaboo;document.getElementById("taboo-setup").onclick=renderTabooSetup;bindHome();
+}
+function handleTabooKey(event){
+  if(activeGame!=="taboo"||!tabooGame||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(event.target?.tagName))return;
+  if(!["playing","paused"].includes(tabooGame.phase))return;
+  if(event.key.toLowerCase()==="p"){event.preventDefault();toggleTabooPause()}
+  else if(tabooGame.phase==="playing"&&["ArrowUp","ArrowDown","x","X"].includes(event.key)){event.preventDefault();tabooAnswer(event.key==="ArrowUp"?"correct":event.key==="ArrowDown"?"pass":"violation")}
+}
+document.addEventListener("keydown",handleTabooKey);
+
 let impostorSettings={count:1,category:"",seconds:90,hint:false};
 let impostorGame=null,impostorClock=null;
 function renderHome(){
-  activeGame=null;clearInterval(mimeClock);mimeGame=null;clearInterval(clock);clearInterval(impostorClock);clearTimeout(motionTimeout);tiltDetector.reset();state=null;impostorGame=null;
+  activeGame=null;clearInterval(tabooClock);tabooGame=null;clearInterval(mimeClock);mimeGame=null;clearInterval(clock);clearInterval(impostorClock);clearTimeout(motionTimeout);tiltDetector.reset();state=null;impostorGame=null;
   app.innerHTML=`<div class="top home-top"><div class="brand app-brand">SanGui <span>Family Games</span></div><div class="home-actions"><span class="tag">Juegos en grupo</span><button class="fullscreen-button" id="fullscreen-toggle">Pantalla completa</button></div></div>
-  <section class="home-hero"><div class="home-orbit" aria-hidden="true">✦</div><div class="home-kicker">JUEGUEN JUNTOS</div><h1>Que empiece<br>la fiesta.</h1><p>Una pantalla. Muchas risas.</p><div class="home-decor" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"><span class="mime-mini">🎭</span></div></section>
+  <section class="home-hero"><div class="home-orbit" aria-hidden="true">✦</div><div class="home-kicker">JUEGUEN JUNTOS</div><h1>Que empiece<br>la fiesta.</h1><p>Una pantalla. Muchas risas.</p><div class="home-decor" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"><span class="mime-mini">🎭</span><span class="taboo-mini">🤫</span></div></section>
   ${cloudHomeCard()}<h2>Elige un juego</h2><div class="game-menu">
   <button class="game-menu-card guess-menu" id="open-who"><div class="menu-art logo-art" aria-hidden="true"><img src="assets/quien-soy-logo.png" alt="" width="1254" height="1254"></div><div class="menu-info"><h3>¿Quién soy?</h3><p>Clásico o en la frente. Adivina palabras y compite por puntos.</p><span class="menu-meta">2–12 jugadores</span></div><span class="menu-play">Jugar</span></button>
   <button class="game-menu-card impostor-menu" id="open-impostor"><div class="menu-art spy-art logo-art" aria-hidden="true"><img src="assets/impostor-logo.png" alt="" width="1254" height="1254"></div><div class="menu-info"><h3>Impostor</h3><p>Todos conocen la palabra secreta, excepto alguien. ¿Puedes descubrirlo?</p><span class="menu-meta">3–12 jugadores</span></div><span class="menu-play">Jugar</span></button>
   <button class="game-menu-card mime-menu" id="open-mime"><div class="menu-art mime-art" aria-hidden="true">🎭</div><div class="menu-info"><h3>Mímica</h3><p>Actúa sin hablar y consigue que los demás adivinen la palabra.</p><span class="menu-meta">2–12 jugadores · Individual o equipos</span></div><span class="menu-play">Jugar</span></button>
+  <button class="game-menu-card taboo-menu" id="open-taboo"><div class="menu-art taboo-art" aria-hidden="true">🤫</div><div class="menu-info"><h3>Tabú</h3><p>Da pistas sin mencionar las palabras prohibidas de cada tarjeta.</p><span class="menu-meta">2–12 jugadores · Individual o equipos</span></div><span class="menu-play">Jugar</span></button>
   </div>`;
   document.getElementById("open-who").onclick=()=>cloudOpenGame("who");bindCloudHome();
-  bindFullscreen();document.getElementById("open-impostor").onclick=()=>cloudOpenGame("impostor");document.getElementById("open-mime").onclick=()=>cloudOpenGame("mime");
+  bindFullscreen();document.getElementById("open-impostor").onclick=()=>cloudOpenGame("impostor");document.getElementById("open-mime").onclick=()=>cloudOpenGame("mime");document.getElementById("open-taboo").onclick=()=>cloudOpenGame("taboo");
   window.scrollTo(0,0);
 }
 function bindHome(){const button=document.getElementById("home-menu");if(button)button.onclick=renderHome}
@@ -1180,7 +1344,7 @@ async function cloudRequest(path,{method="GET",body,headers={},auth=true,retry=t
   if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||"Error de conexión ("+response.status+")");
   return data;
 }
-const localDefaultSettings=JSON.parse(JSON.stringify([cloudGetSettings("who"),cloudGetSettings("impostor"),cloudGetSettings("mime")]));
+const localDefaultSettings=JSON.parse(JSON.stringify([cloudGetSettings("who"),cloudGetSettings("impostor"),cloudGetSettings("mime"),cloudGetSettings("taboo")]));
 let cloudRefreshPromise=null;
 async function cloudRefreshToken(){
   if(cloudRefreshPromise)return cloudRefreshPromise;
@@ -1267,11 +1431,17 @@ function applyLibraryData(data){
   cloud.history=Array.isArray(data.history)?data.history:[];
 }
 function cloudGetSettings(game){
+  if(game==="taboo")return {id:"taboo",...tabooSettings};
   if(game==="mime")return {id:"mime",...mimeSettings};
   if(game==="impostor")return {id:"impostor",...impostorSettings};
   return {id:"who",mode,wordSource,competition,teamNames,teamAssignments,categories:[...categories],duration,rounds,difficulty,timeLimited,attemptLimit,bonusSeconds,passPenalty,recoverEnabled,tieEnabled,winTarget};
 }
 function cloudApplySettings(settings){
+  const taboo=settings.find(x=>x?.id==="taboo");
+  if(taboo){
+    for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15],violationPenalty:[0,1,2,3]}))if(allowed.includes(taboo[key]))tabooSettings[key]=taboo[key];
+    if(typeof taboo.category==="string"&&(!taboo.category||Object.hasOwn(tabooCards,taboo.category)))tabooSettings.category=taboo.category;
+  }
   const mime=settings.find(x=>x?.id==="mime");
   if(mime){
     for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15]}))if(allowed.includes(mime[key]))mimeSettings[key]=mime[key];
@@ -1397,9 +1567,9 @@ async function cloudAction(action){
 }
 function renderCloudHistory(){
   const history=cloud.history.filter(x=>x&&typeof x.date==="string"&&Array.isArray(x.players)&&Array.isArray(x.winners)).sort((a,b)=>b.date.localeCompare(a.date));
-  const who=history.filter(x=>x.game==="who");const imp=history.filter(x=>x.game==="impostor");const mime=history.filter(x=>x.game==="mime");
+  const who=history.filter(x=>x.game==="who");const imp=history.filter(x=>x.game==="impostor");const mime=history.filter(x=>x.game==="mime");const taboo=history.filter(x=>x.game==="taboo");
   const counts=new Map();for(const match of history)for(const name of match.winners)if(typeof name==="string")counts.set(name,(counts.get(name)||0)+1);
-  app.innerHTML='<div class="top"><div class="brand">Historial</div><button class="home-link" id="history-back">Volver</button></div><section class="panel cloud-section"><h2>Estadísticas</h2><p>¿Quién soy?: '+who.length+' partidas · Impostor: '+imp.length+' partidas · Mímica: '+mime.length+' partidas</p><h3>Victorias</h3>'+([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,count])=>'<div class="alive-row"><span>'+escapeHtml(name)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="small">Todavía no hay partidas.</p>')+'</section><section class="panel cloud-section"><h2>Partidas recientes</h2>'+history.slice(0,100).map(x=>'<div class="cloud-match"><strong>'+(x.game==="who"?"¿Quién soy?":x.game==="mime"?"Mímica":"Impostor")+'</strong><span class="small">'+escapeHtml(new Date(x.date).toLocaleString("es-CR"))+'</span><p>Ganadores: '+x.winners.map(escapeHtml).join(", ")+'</p><p class="small">'+x.players.map(p=>escapeHtml(p?.name||"")+(Number.isFinite(p?.score)?" · "+p.score+" pts":"")).join(", ")+'</p></div>').join("")+'</section>';
+  app.innerHTML='<div class="top"><div class="brand">Historial</div><button class="home-link" id="history-back">Volver</button></div><section class="panel cloud-section"><h2>Estadísticas</h2><p>¿Quién soy?: '+who.length+' partidas · Impostor: '+imp.length+' partidas · Mímica: '+mime.length+' partidas · Tabú: '+taboo.length+' partidas</p><h3>Victorias</h3>'+([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,count])=>'<div class="alive-row"><span>'+escapeHtml(name)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="small">Todavía no hay partidas.</p>')+'</section><section class="panel cloud-section"><h2>Partidas recientes</h2>'+history.slice(0,100).map(x=>'<div class="cloud-match"><strong>'+(x.game==="who"?"¿Quién soy?":x.game==="mime"?"Mímica":x.game==="taboo"?"Tabú":"Impostor")+'</strong><span class="small">'+escapeHtml(new Date(x.date).toLocaleString("es-CR"))+'</span><p>Ganadores: '+x.winners.map(escapeHtml).join(", ")+'</p><p class="small">'+x.players.map(p=>escapeHtml(p?.name||"")+(Number.isFinite(p?.score)?" · "+p.score+" pts":"")).join(", ")+'</p></div>').join("")+'</section>';
   document.getElementById("history-back").onclick=renderCloudPanel;
 }
 async function cloudInit(){
@@ -1418,7 +1588,7 @@ async function cloudInit(){
 }
 function cloudOpenGame(game){
   if(cloud.busy)return;
-  const go=()=>{activeGame=game;cloud.panel=false;if(game==="who")renderSetup();else if(game==="mime")renderMimeSetup();else{if(names.length===2&&names.every(isPlaceholder))names.push("Jugador 3");renderImpostorSetup()}window.scrollTo(0,0)};
+  const go=()=>{activeGame=game;cloud.panel=false;if(game==="who")renderSetup();else if(game==="mime")renderMimeSetup();else if(game==="taboo")renderTabooSetup();else{if(names.length===2&&names.every(isPlaceholder))names.push("Jugador 3");renderImpostorSetup()}window.scrollTo(0,0)};
   if(!cloud.group){go();return}
   cloud.busy=true;
   cloudLoadGroup(cloud.group,true).then(go).catch(error=>{cloud.error=error.message;cloudUpdateStatus();alert("No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.")}).finally(()=>cloud.busy=false);
