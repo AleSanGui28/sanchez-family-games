@@ -1,6 +1,6 @@
-# SanGui Family Games
+# Sánchez Family Games
 
-Juegos familiares para una pantalla: ¿Quién soy? e Impostor.
+Juegos familiares para una pantalla: ¿Quién soy?, Impostor, Mímica y Tabú.
 
 ## Desarrollo local
 
@@ -28,3 +28,4 @@ Abre http://localhost:8000. Para editar en VS Code: `code .`.
 - ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
 
 Ambos frontends apuntan a la misma base de datos. GitHub Pages se despliega desde main; ChatGPT Sites requiere publicación separada. Los sensores de inclinación requieren HTTPS y permisos del navegador.
+
