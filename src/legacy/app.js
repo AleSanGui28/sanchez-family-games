@@ -1,3 +1,5 @@
+import { renderWhoSetup, renderWhoTurn, unmountWhoScreen } from "../features/who-am-i/mount-who-screen";
+import { getWordScore, getTurnProgress } from "../features/who-am-i/domain/turn-rules";
 import { gameLogos } from "../shared/game-logos";
 import { cleanWord, normalizeWord, validCategoryName } from "../shared/words/normalization";
 import { createTiltDetector } from "../features/who-am-i/domain/tilt-detector";
@@ -111,14 +113,25 @@ function addWordToCategory(value,category,level="easy"){
 const app=document.getElementById("app");
 let motionAvailable=false,motionRequested=false,motionSampled=false,motionTimeout=null,feedbackTimeout=null,tiltStatus="";
 const tiltDetector=createTiltDetector(direction=>gestureAnswer(direction==="up"));
-function setTiltStatus(message){tiltStatus=message;const e=document.getElementById("motion-status");if(e)e.textContent=message}
-function gestureAnswer(correct){
-  if(!state||state.phase!=="playing"||mode!=="forehead")return;
+let gestureFeedback = null;
+function setTiltStatus(message) {
+  if (tiltStatus === message) return;
+  tiltStatus = message;
+  if (state?.phase === "playing" && mode === "forehead") renderPlay();
+}
+function gestureAnswer(correct) {
+  if (!state || state.phase !== "playing" || mode !== "forehead") return;
   tiltDetector.reset();
+  gestureFeedback = correct ? "correct" : "pass";
   answer(correct);
-  if(navigator.vibrate)navigator.vibrate(correct?70:[40,30,40]);
-  const card=app.querySelector(".game-card");
-  if(card&&state.phase==="playing"){card.classList.add(correct?"flash-correct":"flash-pass");clearTimeout(feedbackTimeout);feedbackTimeout=setTimeout(()=>card.classList.remove("flash-correct","flash-pass"),350)}
+  if (navigator.vibrate) navigator.vibrate(correct ? 70 : [40, 30, 40]);
+  if (state.phase === "playing") {
+    clearTimeout(feedbackTimeout);
+    feedbackTimeout = setTimeout(() => {
+      gestureFeedback = null;
+      if (state?.phase === "playing") renderPlay();
+    }, 350);
+  }
 }
 function handleOrientation(event){
   if(!state||state.phase!=="playing"||mode!=="forehead"||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -142,16 +155,6 @@ async function enableMotion(){
     window.addEventListener("deviceorientation",handleOrientation,true);
     motionAvailable=true;
   }catch(error){motionAvailable=false}
-}
-function bindSwipe(){
-  const card=app.querySelector(".gesture-card");if(!card)return;
-  let start=null;
-  card.addEventListener("pointerdown",event=>{start={x:event.clientX,y:event.clientY};card.setPointerCapture(event.pointerId)});
-  card.addEventListener("pointercancel",()=>{start=null});
-  card.addEventListener("pointerup",event=>{
-    if(!start)return;const dx=event.clientX-start.x,dy=event.clientY-start.y;start=null;
-    if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.2)gestureAnswer(dy<0);
-  });
 }
 let timeLimited=true,attemptLimit=0,bonusSeconds=0,passPenalty=0,recoverEnabled=false,tieEnabled=false,winTarget=0;
 let mode="classic", wordSource="random", competition="individual", teamNames=["Equipo 1","Equipo 2"], teamAssignments=[0,1], categories=new Set(["Personajes","Videojuegos","Fútbol","Películas y series"]), names=["Jugador 1","Jugador 2"], duration=60, rounds=3, difficulty="mixed", state=null, clock=null;
@@ -245,93 +248,13 @@ function balanceTeams(){
   teamAssignments=names.map((_,index)=>index%teamNames.length);
 }
 function displayTeamName(index){return teamNames[index]?.trim()||"Equipo "+(index+1)}
-function groupOptions(){
-  return `<h2>Forma de jugar</h2><div class="mode-grid"><button type="button" class="choice" data-competition="individual" aria-pressed="${competition==="individual"}"><span class="emoji">👤</span><strong>Individual</strong><span class="small">Cada persona suma sus puntos.</span></button><button type="button" class="choice" data-competition="teams" aria-pressed="${competition==="teams"}"><span class="emoji">👥</span><strong>Por equipos</strong><span class="small">Los puntos se comparten con el equipo.</span></button></div>`;
-}
-function teamSetup(){
-  if(competition!=="teams")return "";
-  return `<section class="team-config"><div class="team-config-header"><h3>Equipos</h3><button class="profile-link" type="button" id="balance-teams">Repartir automáticamente</button></div><label class="team-count-label">Cantidad de equipos<select id="team-count">${[2,3,4].map(count=>`<option value="${count}" ${count===teamNames.length?"selected":""}>${count} equipos</option>`).join("")}</select></label><div class="team-name-grid">${teamNames.map((name,index)=>`<label class="team-name-field"><span class="team-dot" style="background:${teamColors[index]}"></span><input type="text" aria-label="Nombre del equipo ${index+1}" maxlength="24" value="${escapeHtml(name)}" data-team-name="${index}"></label>`).join("")}</div><p class="small">Cada equipo tiene un turno por ronda. La persona que adivina va rotando entre sus integrantes.</p></section>`;
-}
-function playerTeamSelect(index){
-  if(competition!=="teams")return "";
-  return `<label class="player-team-label">Equipo<select data-team-assignment="${index}" aria-label="Equipo del jugador ${index+1}">${teamNames.map((_,team)=>`<option value="${team}" ${teamAssignments[index]===team?"selected":""}>${escapeHtml(displayTeamName(team))}</option>`).join("")}</select></label>`;
-}
-function bindTeamControls(){
-  app.querySelectorAll("[data-competition]").forEach(button=>button.onclick=()=>{competition=button.dataset.competition;syncTeamAssignments();renderSetup()});
-  if(competition!=="teams")return;
-  document.getElementById("team-count").onchange=event=>{
-    const count=Number(event.target.value);
-    if(count<teamNames.length)teamNames=teamNames.slice(0,count);
-    while(teamNames.length<count)teamNames.push("Equipo "+(teamNames.length+1));
-    balanceTeams();renderSetup();
-  };
-  document.getElementById("balance-teams").onclick=()=>{balanceTeams();renderSetup()};
-  app.querySelectorAll("[data-team-name]").forEach(input=>input.oninput=()=>{
-    const index=Number(input.dataset.teamName);teamNames[index]=input.value;
-    app.querySelectorAll("[data-team-assignment]").forEach(select=>{
-      const option=select.options[index];if(option)option.textContent=displayTeamName(index);
-    });
-  });
-  app.querySelectorAll("[data-team-assignment]").forEach(select=>select.onchange=()=>{teamAssignments[Number(select.dataset.teamAssignment)]=Number(select.value)});
-}
 function removePlayer(index){
   if(!Number.isInteger(index)||index<0||index>=names.length)return;
   names.splice(index,1);
   teamAssignments.splice(index,1);
   renderSetup();
 }
-function canStartGame(){
-  if(names.length<2){
-    document.getElementById("player-error").textContent="Necesitas al menos 2 jugadores para empezar.";
-    document.getElementById("players-heading").scrollIntoView({behavior:"smooth",block:"start"});
-    return false;
-  }
-  if(competition==="teams"){
-    syncTeamAssignments();
-    if(teamNames.some((_,index)=>!teamAssignments.includes(index))){
-      document.getElementById("player-error").textContent="Cada equipo necesita al menos un jugador.";
-      document.getElementById("players-heading").scrollIntoView({behavior:"smooth",block:"start"});
-      return false;
-    }
-    const normalized=teamNames.map((_,index)=>normalizeProfileName(displayTeamName(index)));
-    if(new Set(normalized).size!==normalized.length){
-      document.getElementById("player-error").textContent="Los equipos deben tener nombres diferentes.";
-      document.getElementById("players-heading").scrollIntoView({behavior:"smooth",block:"start"});
-      return false;
-    }
-  }
-  return true;
-}
 function customWordMode(){return mode==="classic"&&wordSource==="custom"}
-function updateWordSourceUI(){
-  document.getElementById("word-source-section").hidden=mode!=="classic";
-  document.getElementById("category-section").hidden=customWordMode();
-  document.getElementById("difficulty-label").hidden=customWordMode();
-  app.querySelectorAll("[data-word-source]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.wordSource===wordSource));
-}
-function advancedRules(){
-  return `<div class="rule-card"><label class="rule-switch"><span>Tiempo limitado <small>Desactívalo para jugar sin reloj.</small></span><input id="time-limited" type="checkbox" ${timeLimited?"checked":""}></label></div>
-  <div class="rule-card"><label>Intentos por palabra<select id="attempt-limit">${[0,1,2,3,5].map(n=>`<option value="${n}" ${attemptLimit===n?"selected":""}>${n===0?"Sin límite":n+" intento(s)"}</option>`).join("")}</select></label><span class="small">Marca las respuestas incorrectas durante el turno.</span></div>
-  <div class="rule-card" id="bonus-rule" ${!timeLimited?"hidden":""}><label>Tiempo adicional por acierto<select id="time-bonus">${[0,5,10,15,20].map(n=>`<option value="${n}" ${bonusSeconds===n?"selected":""}>${n===0?"Desactivado":"+"+n+" segundos"}</option>`).join("")}</select></label><span class="small">En clásico se guarda para el siguiente turno del jugador o equipo.</span></div>
-  <div class="rule-card"><label>Penalización al pasar<select id="pass-penalty">${[0,1,2,3].map(n=>`<option value="${n}" ${passPenalty===n?"selected":""}>${n===0?"Sin penalización":"−"+n+" punto(s)"}</option>`).join("")}</select></label><span class="small">El marcador puede quedar negativo.</span></div>
-  <div class="rule-card"><label class="rule-switch"><span>Recuperar palabra <small>Una segunda oportunidad por palabra pasada.</small></span><input id="recover-words" type="checkbox" ${recoverEnabled?"checked":""}></label></div>
-  <div class="rule-card"><label class="rule-switch"><span>Desempate automático <small>Rondas extra solo para quienes empaten en primer lugar.</small></span><input id="auto-tie" type="checkbox" ${tieEnabled?"checked":""}></label></div>
-  <div class="rule-card"><label>Victoria por puntos<select id="win-target">${[0,3,5,10,15,20,30,50].map(n=>`<option value="${n}" ${winTarget===n?"selected":""}>${n===0?"Por rondas":"Primero en llegar a "+n}</option>`).join("")}</select></label><span class="small">Con una meta de puntos, las rondas continúan hasta alcanzar la meta.</span></div>`;
-}
-function updateRulesUI(){
-  document.getElementById("duration-label").hidden=!timeLimited;
-  document.getElementById("bonus-rule").hidden=!timeLimited;
-  document.getElementById("rounds-label").hidden=winTarget>0;
-}
-function bindAdvancedRules(){
-  document.getElementById("time-limited").onchange=event=>{timeLimited=event.target.checked;updateRulesUI()};
-  document.getElementById("attempt-limit").onchange=event=>attemptLimit=Number(event.target.value);
-  document.getElementById("time-bonus").onchange=event=>bonusSeconds=Number(event.target.value);
-  document.getElementById("pass-penalty").onchange=event=>passPenalty=Number(event.target.value);
-  document.getElementById("recover-words").onchange=event=>recoverEnabled=event.target.checked;
-  document.getElementById("auto-tie").onchange=event=>tieEnabled=event.target.checked;
-  document.getElementById("win-target").onchange=event=>{winTarget=Number(event.target.value);updateRulesUI()};
-}
 const gameGuides={
   who:{
     title:"Cómo jugar ¿Quién soy?",
@@ -420,18 +343,90 @@ function bindGameHelp(){
   dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
   dialog.addEventListener("close",()=>trigger.focus());
 }
-function renderSetup(){if(activeGame==="taboo"){renderTabooSetup();return}if(activeGame==="mime"){renderMimeSetup();return}if(activeGame==="impostor"){renderImpostorSetup();return}activeGame="who";clearInterval(clock);state=null;syncTeamAssignments();app.innerHTML=`<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button id="home-menu" class="home-link">Menú de juegos</button></div><section class="hero who-hero"><h1 class="visually-hidden">¿Quién soy?</h1><img class="who-hero-logo" src="${gameLogos.who}" alt="" width="1254" height="1254"><p>Adivina, da pistas y reta a tus amigos.</p></section>${gameHelpMarkup("who")}<h2>Modalidad</h2><div class="mode-grid"><button class="choice" data-mode="classic" aria-pressed="${mode==="classic"}"><span class="emoji">🤔</span><strong>Clásico</strong><span class="small">Preguntas de sí o no.</span></button><button class="choice" data-mode="forehead" aria-pressed="${mode==="forehead"}"><span class="emoji">📱</span><strong>En la frente</strong><span class="small">Pistas contrarreloj.</span></button></div><section id="word-source-section" ${mode!=="classic"?"hidden":""}><h2>Palabras del clásico</h2><div class="mode-grid"><button type="button" class="choice" data-word-source="random" aria-pressed="${wordSource==="random"}"><span class="emoji">🎲</span><strong>Aleatorias</strong><span class="small">El juego elige la palabra.</span></button><button type="button" class="choice" data-word-source="custom" aria-pressed="${wordSource==="custom"}"><span class="emoji">✍️</span><strong>Personalizadas</strong><span class="small">Los demás escriben la palabra secreta.</span></button></div></section><section id="category-section" ${customWordMode()?"hidden":""}><h2>Categorías <span class="small" id="category-count">· ${categories.size} de ${Object.keys(bank).length}</span></h2><div class="category-tools"><button id="select-all" type="button">Seleccionar todas</button><button id="clear-all" type="button">Limpiar</button></div><div class="notice" id="category-error" role="alert"></div><div class="category-grid">${Object.entries(bank).map(([key,value])=>`<button class="choice" data-category="${escapeHtml(key)}" aria-pressed="${categories.has(key)}" ${categoryHasWords(key)?"":"disabled"}><span class="emoji">${value.icon}</span><span class="category-name"><strong>${escapeHtml(key)}</strong><span class="small">${value.easy.length+value.hard.length} palabras</span></span></button>`).join("")}</div></section>${groupOptions()}<h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teamSetup()}${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida: ${escapeHtml(name||"Jugador "+(i+1))}" title="Quitar jugador de la partida">✕</button></div>${playerTeamSelect(i)}</div>`).join("")}<button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<2?"Necesitas al menos 2 jugadores para empezar.":""}</div>${profilePanel()}</div><h2>Reglas</h2><div class="panel settings"><label id="duration-label" ${!timeLimited?"hidden":""}>Tiempo por turno<select id="duration">${[30,45,60,90,120].map(n=>`<option value="${n}" ${duration===n?"selected":""}>${n} segundos</option>`).join("")}</select></label><label id="rounds-label" ${winTarget>0?"hidden":""}>Rondas por ${competition==="teams"?"equipo":"jugador"}<select id="rounds">${[1,2,3,5,10].map(n=>`<option value="${n}" ${rounds===n?"selected":""}>${n}</option>`).join("")}</select></label><label id="difficulty-label" ${customWordMode()?"hidden":""}>Dificultad<select id="difficulty"><option value="mixed" ${difficulty==="mixed"?"selected":""}>Mixta</option><option value="easy" ${difficulty==="easy"?"selected":""}>Fácil</option><option value="hard" ${difficulty==="hard"?"selected":""}>Difícil</option></select></label></div><h2>Reglas adicionales</h2><div class="advanced-rules">${advancedRules()}</div><div class="sticky"><button class="primary" id="start">Empezar partida</button></div><div class="notice" id="error" role="alert"></div>`;
-app.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>{mode=button.dataset.mode;app.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b===button));updateWordSourceUI()});
-app.querySelectorAll("[data-word-source]").forEach(button=>button.onclick=()=>{wordSource=button.dataset.wordSource;updateWordSourceUI()});
-function updateCategories(){app.querySelectorAll("[data-category]").forEach(button=>button.setAttribute("aria-pressed",categories.has(button.dataset.category)));document.getElementById("category-count").textContent="· "+categories.size+" de "+Object.keys(bank).length;}
-app.querySelectorAll("[data-category]").forEach(button=>button.onclick=()=>{const key=button.dataset.category;if(categories.has(key))categories.delete(key);else categories.add(key);updateCategories()});
-document.getElementById("select-all").onclick=()=>{categories=new Set(Object.keys(bank).filter(categoryHasWords));updateCategories()};
-document.getElementById("clear-all").onclick=()=>{categories.clear();updateCategories()};
-app.querySelectorAll("[data-name]").forEach(input=>input.oninput=()=>names[Number(input.dataset.name)]=input.value);bindProfiles();bindTeamControls();bindAdvancedRules();bindHome();bindGameHelp();
-app.querySelectorAll("[data-remove]").forEach(button=>button.onclick=()=>removePlayer(Number(button.dataset.remove)));
-document.getElementById("add").onclick=()=>{if(names.length<12){let number=1;while(names.some(name=>normalizeProfileName(name)===normalizeProfileName("Jugador "+number)))number++;names.push("Jugador "+number);renderSetup()}};
-document.getElementById("duration").onchange=e=>duration=Number(e.target.value);document.getElementById("rounds").onchange=e=>rounds=Number(e.target.value);document.getElementById("difficulty").onchange=e=>difficulty=e.target.value;
-document.getElementById("start").onclick=()=>{if(!canStartGame())return;if(!customWordMode()&&(!categories.size||!hasPlayableWords())){const message=categories.size?"Las categorías elegidas no tienen palabras de esta dificultad. Selecciona otra dificultad o categoría.":"Elige al menos una categoría con palabras.";document.getElementById("category-error").textContent=message;app.querySelector(".category-grid").scrollIntoView({behavior:"smooth",block:"start"});return}names=names.map((n,i)=>n.trim()||"Jugador "+(i+1));startGame()};}
+function startConfiguredWhoGame() {
+  if (names.length < 2) return { section: "players", message: "Necesitas al menos 2 jugadores para empezar." };
+  if (competition === "teams") {
+    syncTeamAssignments();
+    if (teamNames.some((_, index) => !teamAssignments.includes(index))) {
+      return { section: "players", message: "Cada equipo necesita al menos un jugador." };
+    }
+    const normalized = teamNames.map((_, index) => normalizeProfileName(displayTeamName(index)));
+    if (new Set(normalized).size !== normalized.length) {
+      return { section: "players", message: "Los equipos deben tener nombres diferentes." };
+    }
+  }
+  if (!customWordMode() && (!categories.size || !hasPlayableWords())) {
+    return {
+      section: "categories",
+      message: categories.size
+        ? "Las categorías elegidas no tienen palabras de esta dificultad. Selecciona otra dificultad o categoría."
+        : "Elige al menos una categoría con palabras.",
+    };
+  }
+  names = names.map((name, index) => name.trim() || "Jugador " + (index + 1));
+  startGame();
+  return null;
+}
+
+function updateWhoSettings(patch) {
+  ({ mode, wordSource, competition, duration, rounds, difficulty, timeLimited, attemptLimit,
+    bonusSeconds, passPenalty, recoverEnabled, tieEnabled, winTarget } = {
+    mode, wordSource, competition, duration, rounds, difficulty, timeLimited, attemptLimit,
+    bonusSeconds, passPenalty, recoverEnabled, tieEnabled, winTarget, ...patch,
+  });
+  renderSetup();
+}
+
+function renderSetup() {
+  if (activeGame === "taboo") { renderTabooSetup(); return; }
+  if (activeGame === "mime") { renderMimeSetup(); return; }
+  if (activeGame === "impostor") { renderImpostorSetup(); return; }
+  activeGame = "who";
+  stopTurnClock();
+  state = null;
+  syncTeamAssignments();
+
+  renderWhoSetup(app, {
+    settings: { mode, wordSource, competition, difficulty, duration, rounds, timeLimited,
+      attemptLimit, bonusSeconds, passPenalty, recoverEnabled, tieEnabled, winTarget },
+    guide: gameGuides.who,
+    categories: Object.entries(bank).map(([name, group]) => ({
+      name, icon: group.icon, count: group.easy.length + group.hard.length, selected: categories.has(name),
+    })),
+    names: [...names],
+    teams: teamNames.map((name, index) => ({ name, displayName: displayTeamName(index), color: teamColors[index] })),
+    assignments: [...teamAssignments],
+    profiles: profiles.map(profile => ({ ...profile, initials: initials(profile.name) })),
+    profileNotice: profileMessage,
+    editingProfileId,
+    sharedProfiles: Boolean(cloud.group),
+    onSettings: updateWhoSettings,
+    onCategory: name => { if (!categories.delete(name)) categories.add(name); renderSetup(); },
+    onCategories: selected => {
+      categories = new Set(selected ? Object.keys(bank).filter(categoryHasWords) : []);
+      renderSetup();
+    },
+    onAdd: addRosterPlayer,
+    onRemove: removePlayer,
+    onName: (index, name) => { names[index] = name; renderSetup(); },
+    onTeamCount: count => {
+      teamNames = teamNames.slice(0, count);
+      while (teamNames.length < count) teamNames.push("Equipo " + (teamNames.length + 1));
+      balanceTeams();
+      renderSetup();
+    },
+    onTeamName: (index, name) => { teamNames[index] = name; renderSetup(); },
+    onAssign: (index, team) => { teamAssignments[index] = team; renderSetup(); },
+    onBalance: () => { balanceTeams(); renderSetup(); },
+    onSaveProfile: savePlayerProfile,
+    onUseProfile: useProfile,
+    onEditProfile: id => { editingProfileId = id; if (id) profileMessage = ""; renderSetup(); },
+    onRenameProfile: renameProfile,
+    onRemoveProfile: removeProfile,
+    onStart: startConfiguredWhoGame,
+    onHome: renderHome,
+  });
+}
 function makeDeck(){const cards=[],seen=new Set();for(const category of categories){const group=bank[category];const words=difficulty==="mixed"?[...group.easy,...group.hard]:group[difficulty];for(const word of words){const key=normalizeWord(word);if(seen.has(key))continue;seen.add(key);cards.push({word,category,icon:group.icon})}}return shuffle(cards)}
 function startGame(){
   cloudSaveSettings("who");
@@ -462,8 +457,9 @@ function timed(){return timeLimited}
 function remainingTime(){return timed()?Math.max(0,state.deadline-Date.now()):Infinity}
 function timeText(remaining){return timed()?Math.ceil(remaining/1000):"∞"}
 function turnSeconds(){return duration+(timed()?(state.bonusByEntry[activeIndex()]||0):0)}
-function progressPercent(remaining){return timed()?Math.min(100,remaining/Math.max(1,state.turnBudget)*100):100}
+function progressPercent(remaining){return getTurnProgress(remaining,state.turnBudget)}
 function stopTurnClock(){
+  gestureFeedback = null;
   clearInterval(clock);clearTimeout(motionTimeout);clearTimeout(feedbackTimeout);tiltDetector.reset();
 }
 function setupMotionForTurn(){
@@ -476,7 +472,6 @@ function startTurnClock(){
   state.phase="playing";setupMotionForTurn();renderPlay();
   if(state.phase==="playing"&&timed())clock=setInterval(updateTimer,100);
 }
-function activeTeamLabel(){const team=activeTeam();return team?`<div class="active-team" style="--team-color:${team.color}"><span class="team-dot"></span>${escapeHtml(team.name)}</div>`:""}
 function competitionEntries(){
   const entries=state.teams?state.teams.map(team=>({name:team.name,color:team.color,score:teamScore(team),members:team.members.map(index=>state.players[index].name)})):state.players;
   return entries.map((entry,index)=>({...entry,index,tieScore:state.tie?.scores[index]||0}));
@@ -486,7 +481,34 @@ function nextCard(){
   if(!state.deck.length){state.deck=makeDeck();if(state.deck.length>1&&state.deck.at(-1).word===state.card?.word)state.deck.unshift(state.deck.pop())}
   state.card={...state.deck.pop(),recovered:false};state.attemptsLeft=attemptLimit;
 }
-function ready(){clearInterval(clock);state.phase="ready";state.results=[];state.recoverQueue=[];state.deferred=[];state.attemptsLeft=attemptLimit;state.targetReached=false;if(customWordMode())state.card=null;else nextCard();app.innerHTML=`<section class="stage ${mode==="forehead"?"forehead-ready":""}"><div class="tag">${roundLabel()}</div>${activeTeamLabel()}<div class="bigemoji">${mode==="classic"?"🤔":"📱"}</div><h1>¡Tu turno, <br>${escapeHtml(player().name)}!</h1><p>${mode==="classic"?(customWordMode()?"Entrega el celular a otra persona para que escriba la palabra que debes adivinar. No mires la pantalla.":"Entrega el celular a alguien para que vea la palabra en secreto. Luego haz preguntas que se respondan con sí o no."):`<span class="phone-instruction">Gira el celular a horizontal y colócalo en tu frente, con la pantalla mirando a los demás. Inclina la pantalla hacia el techo para acertar o hacia el suelo para pasar. Entre movimientos, vuelve a mantener la pantalla perpendicular al suelo.</span><span class="desktop-instruction">La persona que adivina debe mirar hacia otro lado. Los demás ven la palabra en la pantalla y dan pistas. Marquen aciertos con ↑ o pases con ↓.</span>`}</p><p>${timed()?"Tiempo: "+turnSeconds()+" segundos":"Sin límite de tiempo"}</p>${mode==="forehead"?'<div class="rotate-hint">📱 ↻ Gira el celular a horizontal. Activa la rotación automática si hace falta.</div>':""}<button class="primary" id="ready">${mode==="classic"?(customWordMode()?"Escribir palabra secreta":"Mostrar palabra a los demás"):"Estoy listo"}</button><button class="exit" id="quit">Salir de la partida</button></section>`;document.getElementById("ready").onclick=async()=>{if(mode==="classic"){if(customWordMode())enterCustomWord();else reveal();return}document.getElementById("ready").disabled=true;await enableMotion();begin()};bindQuit();window.scrollTo(0,0)}
+function ready() {
+  clearInterval(clock);
+  state.phase = "ready";
+  state.results = [];
+  state.recoverQueue = [];
+  state.deferred = [];
+  state.attemptsLeft = attemptLimit;
+  state.targetReached = false;
+  if (customWordMode()) state.card = null;
+  else nextCard();
+
+  renderWhoTurn(app, {
+    phase: "ready", mode, custom: customWordMode(), player: player().name,
+    round: roundLabel(), team: activeTeam(), seconds: timed() ? turnSeconds() : null,
+    onStart: async () => {
+      if (mode === "classic") {
+        if (customWordMode()) enterCustomWord();
+        else reveal();
+        return;
+      }
+      const match = state;
+      await enableMotion();
+      if (state === match && state.phase === "ready") begin();
+    },
+    onExit: quitWhoMatch,
+  });
+  window.scrollTo(0, 0);
+}
 function saveCustomWord(value,category=""){
   if(!state||state.phase!=="custom-entry")return false;
   const word=cleanWord(value);
@@ -495,54 +517,29 @@ function saveCustomWord(value,category=""){
   state.card={word,category:chosen?category:"Palabra personalizada",icon:chosen?chosen.icon:"✍️"};
   return true;
 }
-function enterCustomWord(){
-  state.phase="custom-entry";
-  app.innerHTML=`<section class="stage"><div class="tag">Solo para los demás jugadores</div><div class="bigemoji">✍️</div><h1>Palabra secreta</h1><p>Escribe lo que debe adivinar ${escapeHtml(player().name)} sin que vea la pantalla.</p><form id="custom-word-form" class="custom-word-form"><label for="custom-word">Palabra o frase</label><input id="custom-word" maxlength="80" placeholder="Escribe aquí…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required><label for="custom-category">Categoría</label><select id="custom-category"><option value="">Sin categoría</option>${Object.entries(bank).map(([key,value])=>`<option value="${escapeHtml(key)}">${value.icon} ${escapeHtml(key)}</option>`).join("")}</select><button type="button" id="show-create-category" class="create-category-toggle" aria-expanded="false">+ Crear categoría</button><div class="create-category-panel" id="create-category-panel" hidden><label for="new-category-name">Nombre de la categoría</label><input type="text" id="new-category-name" maxlength="36" placeholder="Ej. Superhéroes" autocomplete="off"><label for="new-category-icon">Icono</label><select id="new-category-icon">${customCategoryIcons.map(icon=>`<option value="${icon}">${icon}</option>`).join("")}</select><button type="button" class="secondary" id="create-category">Crear y seleccionar</button><div id="create-category-status" role="status" class="custom-save-status"></div></div><div class="custom-save-panel"><label for="custom-level">Dificultad al guardar</label><select id="custom-level"><option value="easy">Fácil</option><option value="hard">Difícil</option></select><button type="button" class="secondary" id="save-custom-word" disabled>Guardar en la categoría</button><div id="custom-save-status" class="custom-save-status" role="status">Escribe una palabra y selecciona una categoría para guardarla.</div><p class="small">Las palabras guardadas aparecerán en futuras partidas aleatorias de este navegador.</p></div><div class="notice" id="custom-word-error" role="alert"></div><button class="primary" type="submit">Ocultar e iniciar turno</button></form><button class="exit" id="quit">Salir de la partida</button></section>`;
-  const input=document.getElementById("custom-word"),category=document.getElementById("custom-category"),level=document.getElementById("custom-level"),saveButton=document.getElementById("save-custom-word"),status=document.getElementById("custom-save-status");
-  function refreshValidation(){
-    const word=cleanWord(input.value);
-    const duplicates=existingWordCategories(word);
-    if(!word){status.textContent="Escribe una palabra para comprobar si ya existe.";status.dataset.kind="neutral"}
-    else if(duplicates.length){status.textContent="Ya existe en: "+duplicates.join(", ")+". Puedes jugarla sin volver a guardarla.";status.dataset.kind="warning"}
-    else if(!category.value){status.textContent="Selecciona una categoría para guardarla.";status.dataset.kind="neutral"}
-    else{status.textContent="Palabra nueva. Puedes guardarla en "+category.value+".";status.dataset.kind="success"}
-    saveButton.disabled=!word||word.length>80||!category.value||duplicates.length>0;
-  }
-  input.oninput=refreshValidation;category.onchange=refreshValidation;
-  const createPanel=document.getElementById("create-category-panel"),showCreate=document.getElementById("show-create-category"),newName=document.getElementById("new-category-name"),newIcon=document.getElementById("new-category-icon"),createStatus=document.getElementById("create-category-status");
-  showCreate.onclick=()=>{
-    createPanel.hidden=!createPanel.hidden;showCreate.setAttribute("aria-expanded",String(!createPanel.hidden));
-    if(!createPanel.hidden)newName.focus();
-  };
-  function handleCreateCategory(){
-    const result=createCustomCategory(newName.value,newIcon.value);
-    createStatus.textContent=result.message;
-    createStatus.dataset.kind=result.ok?"success":"warning";
-    if(result.ok){
-      const option=document.createElement("option");option.value=result.name;option.textContent=newIcon.value+" "+result.name;category.appendChild(option);category.value=result.name;
-      newName.value="";createPanel.hidden=true;showCreate.setAttribute("aria-expanded","false");
-      refreshValidation();status.textContent=result.message+" Ya puedes guardar la palabra.";status.dataset.kind="success";
-    }else if(result.existing){
-      category.value=result.existing;refreshValidation();
-    }
-  }
-  document.getElementById("create-category").onclick=handleCreateCategory;
-  newName.onkeydown=event=>{if(event.key==="Enter"){event.preventDefault();handleCreateCategory()}};
-  saveButton.onclick=()=>{
-    const result=addWordToCategory(input.value,category.value,level.value);
-    refreshValidation();
-    status.textContent=result.message;
-    status.dataset.kind=result.ok?"success":"warning";
-    if(result.ok)saveButton.disabled=true;
-  };
-  document.getElementById("custom-word-form").onsubmit=event=>{
-    event.preventDefault();
-    if(!saveCustomWord(input.value,category.value)){document.getElementById("custom-word-error").textContent="Escribe una palabra o frase válida.";return}
-    input.value="";begin();
-  };
-  bindQuit();
+function enterCustomWord() {
+  state.phase = "custom-entry";
+  renderWhoTurn(app, {
+    phase: "custom-entry",
+    player: player().name,
+    categories: Object.entries(bank).map(([name, category]) => ({ name, icon: category.icon })),
+    icons: customCategoryIcons,
+    findDuplicates: existingWordCategories,
+    createCategory: createCustomCategory,
+    saveWord: addWordToCategory,
+    onSubmit: (word, category) => {
+      if (!saveCustomWord(word, category)) return false;
+      begin();
+      return true;
+    },
+    onExit: quitWhoMatch,
+  });
 }
-function reveal(){state.phase="reveal";app.innerHTML=`<section class="stage"><div class="tag">Solo para los demás jugadores</div><p>No le enseñen la pantalla a ${escapeHtml(player().name)}.</p><div class="game-card reveal-card"><div class="category">${state.card.icon} ${escapeHtml(state.card.category)}</div><div class="word">${escapeHtml(state.card.word)}</div></div><button class="primary" id="hide">Ocultar e iniciar turno</button><button class="exit" id="quit">Salir de la partida</button></section>`;document.getElementById("hide").onclick=begin;bindQuit()}
+
+function reveal() {
+  state.phase = "reveal";
+  renderWhoTurn(app, { phase: "reveal", player: player().name, card: state.card, onStart: begin, onExit: quitWhoMatch });
+}
 function begin(){
   state.turnBudget=timed()?turnSeconds()*1000:Infinity;
   state.bonusByEntry[activeIndex()]=0;
@@ -555,35 +552,41 @@ function pauseTurn(){
   if(remaining===0){updateTimer();return}
   state.remaining=remaining;state.phase="paused";stopTurnClock();renderPause();
 }
-function renderPause(){
-  app.innerHTML=`<section class="game-area ${mode==="forehead"?"forehead-pause":""}"><div class="game-head"><div><div class="small">${roundLabel()}</div><h3>${escapeHtml(player().name)}</h3>${activeTeamLabel()}</div><div class="timer">${timeText(state.remaining)}</div><div class="tag">★ ${activeScore()} pts</div></div>${timed()?`<div class="progress"><div style="width:${progressPercent(state.remaining)}%"></div></div>`:""}<div class="game-card paused-card"><div class="pause-symbol" aria-hidden="true">Ⅱ</div><div class="word">En pausa</div><div class="category">${timed()?"El tiempo está detenido":"Turno detenido"}</div></div><button class="primary" id="resume">▶ Reanudar turno</button><div class="keyboard-guide"><kbd>P</kbd> Reanudar</div><button class="exit" id="quit">Terminar partida</button></section>`;
-  document.getElementById("resume").onclick=resumeTurn;bindQuit();
+function turnHeader(remaining) {
+  return {
+    player: player().name, round: roundLabel(), team: activeTeam(),
+    score: activeScore(), time: timeText(remaining), progress: timed() ? progressPercent(remaining) : null,
+  };
+}
+function renderPause() {
+  renderWhoTurn(app, { phase: "pause", header: turnHeader(state.remaining), mode, onResume: resumeTurn, onExit: quitWhoMatch });
 }
 function resumeTurn(){
   if(!state||state.phase!=="paused")return;
   state.deadline=timed()?Date.now()+state.remaining:Infinity;
   startTurnClock();
 }
-function renderPlay(){
-  const remaining=remainingTime();
-  app.innerHTML=`<section class="game-area ${mode==="forehead"?"forehead-play":""}"><div class="game-head"><div><div class="small">${roundLabel()}</div><h3>${escapeHtml(player().name)}</h3>${activeTeamLabel()}</div><div class="timer" id="timer">${timeText(remaining)}</div><div class="tag">★ ${activeScore()} pts</div></div>${timed()?`<div class="progress"><div id="bar" style="width:${progressPercent(remaining)}%"></div></div>`:""}<div class="turn-controls"><button class="pause-button" id="pause" aria-label="Pausar turno"><span aria-hidden="true">Ⅱ</span> Pausar</button>${mode==="forehead"?'<button class="pause-button" id="end-turn">Finalizar turno</button>':""}</div><div class="game-card ${mode==="forehead"?"gesture-card":""}"><div class="category">${state.card.icon} ${escapeHtml(state.card.category)}</div>${mode==="classic"?'<div class="hidden-word">?</div><div class="category">Haz preguntas de sí o no</div>':`<div class="word ${state.card.word.length>40?"very-long-word":state.card.word.length>22?"long-word":""}">${escapeHtml(state.card.word)}</div>`}${attemptLimit>0?`<div class="attempt-tag">Intentos restantes: ${state.attemptsLeft}</div>`:""}</div>${mode==="forehead"?'<div class="forehead-controls">':""}<div class="actions"><button class="danger" id="pass">Pasar${passPenalty?" (−"+passPenalty+")":""}</button><button class="primary" id="correct">¡Adivinó!</button></div>${attemptLimit>0?`<button class="secondary compact" id="wrong">Respuesta incorrecta · ${state.attemptsLeft} intento(s)</button>`:""}${mode==="forehead"&&recoverEnabled&&state.recoverQueue.length?`<button class="secondary compact" id="recover">Recuperar palabra (${state.recoverQueue.length})</button>`:""}${mode==="classic"?'<div class="small" style="text-align:center">Quien conozca la respuesta debe marcar el resultado.</div>':`<div class="tilt-guide"><span><b>↑ Acierto</b></span><span><b class="skip">↓ Pasar</b></span></div><div class="motion-status" id="motion-status" role="status">${tiltStatus}</div>`}<div class="keyboard-guide"><kbd>↑</kbd> Acierto <kbd>↓</kbd> Pasar <kbd>P</kbd> Pausar</div><button class="exit" id="quit">Terminar partida</button>${mode==="forehead"?"</div>":""}</section>`;
-  document.getElementById("pause").onclick=pauseTurn;
-  document.getElementById("pass").onclick=()=>answer(false);
-  document.getElementById("correct").onclick=()=>answer(true);
-  if(attemptLimit>0)document.getElementById("wrong").onclick=wrongGuess;
-  if(mode==="forehead"){
-    document.getElementById("end-turn").onclick=()=>finishTurn();
-    if(recoverEnabled&&state.recoverQueue.length)document.getElementById("recover").onclick=recoverWord;
-  }
-  bindQuit();bindSwipe();updateTimer();
+function renderPlay(remaining = remainingTime()) {
+  const { icon, category } = state.card;
+  renderWhoTurn(app, {
+    phase: "play", header: turnHeader(remaining), mode,
+    card: { icon, category, word: mode === "forehead" ? state.card.word : "" },
+    cardVersion: state.results.length,
+    attempts: attemptLimit > 0 ? state.attemptsLeft : null,
+    penalty: passPenalty,
+    recoveryCount: recoverEnabled ? state.recoverQueue.length : 0,
+    motionStatus: tiltStatus, feedback: gestureFeedback,
+    onPause: pauseTurn, onAnswer: answer, onSwipe: gestureAnswer, onWrong: wrongGuess,
+    onRecover: recoverWord, onFinish: finishTurn, onExit: quitWhoMatch,
+  });
 }
-function updateTimer(){
-  if(!state||state.phase!=="playing"||!timed())return;
-  const remaining=remainingTime(),seconds=Math.ceil(remaining/1000);
-  document.getElementById("timer").textContent=seconds;
-  document.getElementById("timer").style.color=seconds<=10?"#fc8db5":"";
-  document.getElementById("bar").style.width=progressPercent(remaining)+"%";
-  if(remaining===0){state.results.push({word:state.card.word,correct:false,timeout:true,delta:0});finishTurn()}
+function updateTimer() {
+  if (!state || state.phase !== "playing" || !timed()) return;
+  const remaining = remainingTime();
+  if (remaining === 0) {
+    state.results.push({ word: state.card.word, correct: false, timeout: true, delta: 0 });
+    finishTurn();
+  } else renderPlay(remaining);
 }
 function checkActiveTurn(){
   if(!state||state.phase!=="playing")return false;
@@ -597,7 +600,7 @@ function wrongGuess(){
 }
 function answer(correct){if(checkActiveTurn())resolveWord(correct?"correct":"pass")}
 function resolveWord(result){
-  const correct=result==="correct",passed=result==="pass",delta=correct?1:passed?-passPenalty:0;
+  const correct=result==="correct",passed=result==="pass",delta=getWordScore(result,passPenalty);
   changeScore(delta);
   state.results.push({word:state.card.word,correct,reason:result,delta});
   if(correct&&timed()&&bonusSeconds>0){
@@ -615,10 +618,11 @@ function resolveWord(result){
   if(mode==="classic"){finishTurn();return}
   nextCard();renderPlay();
 }
-function renderRecoveryChoice(){
-  app.innerHTML=`<section class="stage"><div class="bigemoji">🔄</div><h1>¿Otra oportunidad?</h1><p>La palabra sigue oculta. Puedes recuperarla una vez y usar el tiempo restante${passPenalty?". La penalización se mantiene.":"."}</p><div class="tag">${timed()?timeText(state.remaining)+" segundos restantes":"Sin límite de tiempo"}</div><button class="primary" id="recover">Recuperar palabra</button><button class="secondary" id="skip-recovery">No, terminar turno</button><button class="exit" id="quit">Terminar partida</button></section>`;
-  document.getElementById("recover").onclick=recoverWord;
-  document.getElementById("skip-recovery").onclick=()=>finishTurn();bindQuit();
+function renderRecoveryChoice() {
+  renderWhoTurn(app, {
+    phase: "recovery", time: timeText(state.remaining), penalty: passPenalty,
+    onRecover: recoverWord, onFinish: finishTurn, onExit: quitWhoMatch,
+  });
 }
 function recoverWord(){
   if(state.phase==="recovery-choice"){
@@ -637,17 +641,23 @@ function tieRank(entry){
 }
 function sortedEntries(){return [...competitionEntries()].sort((a,b)=>b.score-a.score||tieRank(b)-tieRank(a)||b.tieScore-a.tieScore)}
 function leadingEntries(){const entries=sortedEntries();return entries.filter(entry=>entry.score===entries[0].score&&tieRank(entry)===tieRank(entries[0])&&entry.tieScore===entries[0].tieScore)}
-function scores(){
-  const entries=sortedEntries(),leaders=leadingEntries().map(entry=>entry.index);
-  return entries.map(entry=>`<div class="score-row ${leaders.includes(entry.index)?"winner":""}"><div class="score-name"><span>${entry.color?`<i class="team-dot" style="background:${entry.color}"></i>`:""}${escapeHtml(entry.name)}</span>${entry.members?`<div class="small">${entry.members.map(escapeHtml).join(" · ")}</div>`:""}${state.tie&&Object.hasOwn(state.tie.scores,entry.index)?`<div class="small">Desempate: ${entry.tieScore} pts</div>`:""}</div><strong>${entry.score}</strong></div>`).join("");
+function scoreSnapshot() {
+  const leaders = new Set(leadingEntries().map(entry => entry.index));
+  return sortedEntries().map(entry => ({
+    ...entry, leader: leaders.has(entry.index), showTie: Boolean(state.tie && Object.hasOwn(state.tie.scores, entry.index)),
+  }));
 }
-function finishTurn(){
-  stopTurnClock();state.phase="summary";
-  const delta=state.results.reduce((sum,result)=>sum+result.delta,0);
-  const isFinal=state.targetReached||(!state.tie&&state.turn+1>=totalTurns());
-  app.innerHTML=`<section class="stage"><div class="bigemoji">🎉</div><h1>¡Turno terminado!</h1><p>${escapeHtml(player().name)}: ${delta>=0?"+":""}${delta} punto(s)${activeTeam()?" para "+escapeHtml(activeTeam().name):""}.</p>${state.targetReached?`<div class="tag">¡Meta de ${winTarget} puntos alcanzada!</div>`:""}${state.results.length?`<div class="panel results">${state.results.map(r=>`<div class="result"><span>${escapeHtml(r.word)}</span><span>${r.correct?"✅ +1":r.timeout?"⌛":r.reason==="attempts"?"❌":passPenalty?"⏭️ −"+passPenalty:"⏭️"}</span></div>`).join("")}</div>`:""}<h2>Marcador</h2><div class="score-list">${scores()}</div><button class="primary" id="next">${isFinal?"Ver resultados":"Siguiente turno"}</button><button class="exit" id="quit">Terminar partida</button></section>`;
-  document.getElementById("next").onclick=advanceTurn;
-  bindQuit();window.scrollTo(0,0);
+function finishTurn() {
+  stopTurnClock();
+  state.phase = "summary";
+  const delta = state.results.reduce((sum, result) => sum + result.delta, 0);
+  const isFinal = state.targetReached || (!state.tie && state.turn + 1 >= totalTurns());
+  renderWhoTurn(app, {
+    phase: "summary", player: player().name, team: activeTeam(), delta,
+    target: state.targetReached ? winTarget : null, results: state.results,
+    penalty: passPenalty, scores: scoreSnapshot(), final: isFinal, onNext: advanceTurn, onExit: quitWhoMatch,
+  });
+  window.scrollTo(0, 0);
 }
 function advanceTurn(){
   if(state.targetReached){endGame();return}
@@ -671,14 +681,25 @@ function advanceTurn(){
   }
   endGame();
 }
-function endGame(winnerIndices=null){
-  stopTurnClock();state.phase="finished";
-  const entries=sortedEntries(),winners=winnerIndices?entries.filter(entry=>winnerIndices.includes(entry.index)):leadingEntries();
-  if(!state.historySaved){state.historySaved=true;cloudRecordHistory("who",winners.map(e=>e.name),entries.map(e=>({name:e.name,score:e.score})),{mode});}
-  app.innerHTML=`<section class="stage"><div class="bigemoji">🏆</div><h1>${winners.length>1?"¡Empate!":state.teams?"¡Equipo ganador!":"¡Tenemos ganador!"}</h1><p>${winners.map(p=>escapeHtml(p.name)).join(" y ")} · ${winners[0].score} punto(s)${state.tie?" · desempate: "+winners[0].tieScore+" pts":""}</p><div class="score-list">${scores()}</div><div class="button-stack"><button class="primary" id="again">Jugar otra vez</button><button class="secondary" id="menu">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></div></section>`;
-  document.getElementById("again").onclick=startGame;document.getElementById("menu").onclick=()=>{renderSetup();window.scrollTo(0,0)};bindHome();
+function endGame(winnerIndices = null) {
+  stopTurnClock();
+  state.phase = "finished";
+  const scores = scoreSnapshot();
+  const winners = winnerIndices ? scores.filter(entry => winnerIndices.includes(entry.index)) : scores.filter(entry => entry.leader);
+  if (!state.historySaved) {
+    state.historySaved = true;
+    cloudRecordHistory("who", winners.map(entry => entry.name), scores.map(entry => ({ name: entry.name, score: entry.score })), { mode });
+  }
+  renderWhoTurn(app, {
+    phase: "finished", winners, scores, teams: Boolean(state.teams), tie: Boolean(state.tie),
+    onAgain: startGame,
+    onSettings: () => { renderSetup(); window.scrollTo(0, 0); },
+    onHome: renderHome,
+  });
 }
-function bindQuit(){document.getElementById("quit").onclick=()=>{if(confirm("¿Quieres terminar la partida y ver el marcador?"))endGame()}}
+function quitWhoMatch() {
+  if (confirm("¿Quieres terminar la partida y ver el marcador?")) endGame();
+}
 let activeGame=null;
 const mimeDefaults={style:"individual",seconds:60,rounds:3,category:"Acciones",difficulty:"mixed",penalty:0,bonus:0};
 let mimeSettings={...mimeDefaults},mimeGame=null,mimeClock=null;
@@ -973,6 +994,8 @@ export function setHomeNavigation(handler) {
 }
 
 export function resetLegacyScreen() {
+  unmountWhoScreen();
+  gestureFeedback = null;
   activeGame = null;
   cloud.panel = false;
   clearInterval(tabooClock);

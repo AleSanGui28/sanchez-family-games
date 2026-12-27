@@ -22,19 +22,21 @@ export function App({ authReady }: { authReady: Promise<void> }) {
   useEffect(() => setHomeNavigation(() => navigate("/")), [navigate]);
 
   useEffect(() => {
-    resetLegacyScreen();
-    if (pathname === "/") {
-      setShowHome(true);
-      return;
-    }
-    const game = games.find((entry) => entry.path === pathname);
-    if (!game && pathname !== familyPath) {
-      void navigate("/", { replace: true });
-      return;
-    }
-
     let current = true;
-    void authReady.then(async () => {
+    // The game root must finish unmounting outside the router root's commit.
+    queueMicrotask(async () => {
+      if (!current) return;
+      resetLegacyScreen();
+      if (pathname === "/") {
+        setShowHome(true);
+        return;
+      }
+      const game = games.find((entry) => entry.path === pathname);
+      if (!game && pathname !== familyPath) {
+        void navigate("/", { replace: true });
+        return;
+      }
+      await authReady;
       if (!current) return;
       const opened = game ? await openLegacyGame(game.id, () => current) : openLegacyFamily();
       if (!current) return;
