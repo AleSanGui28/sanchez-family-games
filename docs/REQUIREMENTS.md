@@ -1,0 +1,59 @@
+# Requisitos funcionales
+
+Los siguientes requisitos recogen las decisiones del usuario y se han contrastado con las funciones y guías del código. No constituyen resultados de pruebas de aceptación.
+
+## Comunes a los juegos
+
+- Menú principal con los cuatro juegos, logo y descripción de cada uno; usar las identidades aprobadas en la portada y dentro de los módulos.
+- Interfaz en español, responsive para teléfono y laptop, con modo de pantalla completa cuando el navegador lo soporte.
+- Botón «Cómo jugar» en cada módulo, con explicación detallada y pasos cuando corresponda.
+- Perfiles guardados reutilizables; añadir y quitar jugadores de la lista de la partida sin borrar perfiles guardados. Validar participantes y nombres según el juego.
+- Juego local disponible y datos persistentes compartidos si se conecta una familia con Supabase. No mostrar palabras secretas o roles a quien no corresponde.
+- Preservar pausa y reanudación, resultados por turno y marcador cuando apliquen.
+
+## ¿Quién soy? (2–12 jugadores)
+
+**Clásico:** una persona adivina una palabra mediante preguntas de sí/no. Alguien más prepara la palabra. Opción aleatoria por categorías y dificultad o personalizada. La respuesta se oculta para la persona que adivina.
+
+**Personalizadas:** escribir palabra o frase, seleccionar categoría, crear categoría nueva con nombre/icono, seleccionar dificultad si se guarda y guardar para futuras partidas. Detectar duplicados en el banco antes de guardar (la palabra puede jugarse sin volver a guardarla). Mantener normalización y validación de nombres; no duplicar bancos.
+
+**En la frente:** la persona sostiene el teléfono horizontal con la pantalla hacia los demás, escucha pistas y adivina varias palabras por turno. Inclinar hacia techo = acierto; hacia suelo = pasar; volver a posición perpendicular para rearmar el gesto. Controles alternativos: botones, swipe arriba/abajo y teclas de flecha en laptop. P permite pausa/reanudación según la guía. No activar gestos fuera de la fase de juego.
+
+**Competición:** individual o equipos (2 a 4 equipos); asignar jugadores, rotar la persona que adivina y acumular puntos por equipo. Por defecto un acierto vale +1.
+
+**Reglas opcionales:**
+- Tiempo limitado: temporizador o sin límite.
+- Pausar tiempo: ocultar palabra y conservar tiempo restante.
+- Intentos limitados: las respuestas incorrectas consumen intentos por palabra.
+- Tiempo adicional: cada acierto puede sumar segundos al turno en En la frente; en Clásico al siguiente turno del jugador/equipo.
+- Penalización: descontar puntos al pasar; marcador puede ser negativo.
+- Recuperar palabra: volver a intentar una palabra pasada una vez; en Clásico usa el tiempo restante sin devolver penalización.
+- Desempate automático: rondas adicionales solo entre quienes empaten en primer lugar hasta decidir ganador.
+- Victoria por puntos: alternativa a las rondas fijas; gana quien alcance la meta primero.
+
+## Impostor (3–12 jugadores)
+
+- Elegir cantidad de impostores (hasta 3 según cantidad de jugadores, siempre minoría inicial), categoría, tiempo de discusión o sin límite y pista de categoría opcional.
+- Repartir roles secretos pasando el dispositivo: civiles conocen la palabra; impostores no la conocen (pueden ver categoría si se habilitó).
+- Cada jugador da una pista; debate y votación privada entre jugadores activos, sin autovoto.
+- Expulsar a quien tenga más votos y revelar su rol. Si hay empate, nadie es expulsado; repetir votación entre empatados o volver a discutir.
+- Civiles ganan al expulsar todos los impostores. Impostores ganan si son tantos como civiles o más. Mostrar resultado final con palabra y roles. Permitir pausa de discusión.
+
+## Mímica (2–12 jugadores; equipos requieren al menos 4)
+
+- Actuar una palabra sin hablar mientras otros adivinan; modalidad individual o equipos con rotación.
+- Seleccionar categoría/dificultad, rondas, duración o sin límite y reglas de penalización/tiempo adicional disponibles.
+- Marcar acierto o pasar, pausar y continuar, presentar marcador y resultado.
+- Reutiliza el banco de palabras por categorías; cuenta con logo propio y guía de juego.
+
+## Tabú (2–12 jugadores; equipos requieren al menos 4)
+
+- Dar pistas para adivinar una palabra sin mencionar términos prohibidos de la tarjeta.
+- Tarjetas propias por categoría; dificultad fácil: 3 términos prohibidos, difícil: 5, mixta combina ambas.
+- Modalidad individual o equipos, rondas, duración o sin límite, acierto, pasar e infracción con penalización configurable; pausa y tiempo adicional donde corresponda.
+- Mantener términos prohibidos visibles solo para quienes deben supervisar la pista; incluir marcador y resultado final.
+- Logo propio y guía de juego.
+
+## Pruebas mínimas al cambiar funciones
+
+Confirmar inicio, finalización, navegación, pausa/resume, cambios de participante/equipo y puntuación; según el módulo, verificar recuperación y desempates, roles/votos o infracciones. En ¿Quién soy? probar palabra nueva, duplicada y creación de categoría; en En la frente probar horizontal real, movimientos de arriba/abajo y alternativas sin sensor. Probar datos locales y, si hay entorno autorizado, acceso de dos cuentas a una familia y aislamiento de familias distintas.

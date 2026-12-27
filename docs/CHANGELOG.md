@@ -1,0 +1,21 @@
+# Historial de cambios
+
+Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
+
+## Traspaso de contexto (2026-12-26)
+
+- Añadir AGENTS.md y documentación: contexto, arquitectura, requisitos, decisiones, historial y roadmap para continuar en Codex/VS Code.
+- Cambio exclusivamente documental: sin cambios en index.html, assets, SQL, Supabase ni publicación de ChatGPT Sites.
+
+## Hitos anteriores
+
+- Implementación inicial de ¿Quién soy? y expansión del banco de categorías.
+- Control por inclinación arriba/abajo, pausa de tiempo, perfiles y reparación solicitada del botón para quitar jugadores.
+- Modo Clásico personalizado, equipos, siete reglas adicionales y guardado de palabras con categorías/duplicados/creación de categoría.
+- Incorporación de Impostor; menú de juegos, marca, logos aprobados, guía de cada juego y compatibilidad horizontal/laptop.
+- Publicación en GitHub Pages e integración de datos compartidos con Supabase, manteniendo modo local.
+- Incorporación de Mímica y Tabú, y aplicación de sus logos (commit 737974812a5e9112eb63eedd183164a5a8f5c45b).
+- Cambio de nombre a Sánchez Family Games (de1aff97ea08f5a70b9c3eaca5311a7519c928cb).
+- Cambio de URL pública gratuita y enlaces (30a63670e3b29bc0bec4841bac02f8c312debc87).
+
+Consultar Git para diffs y fechas exactos. Los hitos no implican que se hayan vuelto a ejecutar todas las pruebas.
