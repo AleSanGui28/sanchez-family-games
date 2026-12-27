@@ -13,6 +13,8 @@
 | Supabase como backend compartido | Una fuente de datos de familia para las publicaciones, con Auth/RLS y modo local. |
 | Migración React y TypeScript aprobada | Caracterizar el comportamiento y el diseño del original antes de incorporar React y Vite. |
 | Referencia fijada a Git | Servir el commit `d5c4e099ed20687c38206c24571ea706da2313af` en pruebas para reproducir el original después de actualizar GitHub Pages. |
+| Portada React y juegos en transición | Usar raíces DOM separadas para migrar por funcionalidad y mantener el mismo estado de sesión y partidas dentro de la aplicación. |
+| Navegación con fragmentos | Permitir enlaces directos en GitHub Pages. Consumir primero el fragmento heredado de Supabase Auth. |
 | ChatGPT + VS Code | Ambos editan el repo con Git; documentación pública segura actúa como contexto compartido. |
 
 Al decidir cambios futuros, registrar el motivo y distinguir decisiones aprobadas de propuestas. Evitar incluir datos privados.

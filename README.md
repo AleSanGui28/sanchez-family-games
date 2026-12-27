@@ -7,14 +7,15 @@ Juegos familiares para una pantalla: ¿Quién soy?, Impostor, Mímica y Tabú.
 ```bash
 git clone https://github.com/AleSanGui28/sanchez-family-games.git
 cd sanchez-family-games
-python -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Abre http://localhost:8000. Para editar en VS Code: `code .`.
+En la rama de migración, abre http://127.0.0.1:5173/sanchez-family-games/. Usa `npm run build` y `npm run preview` para probar el build estático bajo el mismo subdirectorio que GitHub Pages.
 
 ## Pruebas de caracterización
 
-Con Node.js 22.12 o posterior dentro de la serie 22:
+Con Node.js 22.13 o posterior dentro de la serie 22:
 
 ```bash
 npm ci

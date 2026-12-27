@@ -24,4 +24,4 @@ npx supabase db query --read-only "select schemaname, tablename, rowsecurity fro
 
 La consulta debe devolver cuatro tablas con `rowsecurity` habilitado. Usa `npm run db:stop` para detener la instancia. `npm run db:status` muestra las direcciones y claves generadas localmente. Mantén las claves administrativas fuera del repositorio y del navegador.
 
-El HTML actual conserva su configuración de Supabase publicada incluso cuando se abre desde localhost. Para probar de extremo a extremo con esta instancia falta conectar la configuración local del frontend.
+El frontend conserva su configuración de Supabase publicada incluso cuando se abre desde localhost. Para probar de extremo a extremo con esta instancia falta conectar la configuración local del frontend.

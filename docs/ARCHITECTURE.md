@@ -2,9 +2,11 @@
 
 ## Frontend actual
 
-- index.html contiene HTML, CSS, JavaScript nativo, bancos de palabras, navegación y toda la lógica de juego. No hay un framework ni un proceso de build necesario para ejecutar este archivo.
-- assets/ contiene los logos utilizados por los juegos. Mantener rutas relativas para compatibilidad con GitHub Pages.
-- La aplicación renderiza vistas en el DOM mediante funciones JavaScript; cada juego conserva su propio estado de partida, temporizador y funciones de renderizado. La portada usa renderHome y la configuración usa renderSetup, renderImpostorSetup, renderMimeSetup y renderTabooSetup.
+- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el bloque principal y estilos compatibles en `src/app/styles/legacy.css`.
+- Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base `/sanchez-family-games/`.
+- `src/legacy/app.js` mantiene la configuración y la partida de cada juego, su temporizador y el panel familiar. El adaptador expone operaciones de navegación y estado de familia a React sin compartir nodos administrados.
+- Los cuatro juegos se abren mediante rutas hash. Abrir directamente o recargar una ruta de juego muestra su configuración. El inicio lee el fragmento de Auth antes de montar el router.
+- El detector de inclinación y la normalización de palabras ya son funciones TypeScript utilizadas por los juegos originales.
 - ¿Quién soy? usa state, clock, startGame, resolveWord, advanceTurn y funciones de pausa/reanudación.
 - Mímica usa mimeGame, mimeSettings, mimeClock y su propio flujo. Tabú usa tabooGame, tabooSettings, tabooClock y tabooCards. Impostor usa impostorGame, impostorSettings y su reloj de discusión.
 - bank contiene categorías y palabras (fácil/difícil) reutilizadas por ¿Quién soy?, Impostor y Mímica. Tabú define tarjetas propias con términos prohibidos.
@@ -32,13 +34,14 @@ GitHub Pages publica main, sin dominio comprado. ChatGPT Sites tiene un desplieg
 ```bash
 git clone https://github.com/AleSanGui28/sanchez-family-games.git
 cd sanchez-family-games
-python -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Abrir http://localhost:8000 y editar con VS Code. Puede utilizarse Live Server como alternativa. Probar movimiento en un teléfono real con HTTPS y los permisos necesarios.
+En la rama de migración, abrir http://127.0.0.1:5173/sanchez-family-games/. El original fijado se sirve con `node scripts/serve-original.mjs`. Probar movimiento en un teléfono real con HTTPS y los permisos necesarios.
 
 ## Migración aprobada
 
 La rama de migración añade un servidor de pruebas que lee el HTML y los logos del commit original desde Git. Vitest carga el JavaScript original en un entorno aislado con almacenamiento en memoria. Playwright Test prueba la página con solicitudes externas bloqueadas.
 
-La aplicación sigue en `index.html` durante esta fase. El plan contempla React, TypeScript estricto, Vite y módulos por funcionalidad, con estado de partida local y adaptadores compatibles para los datos existentes.
+Las siguientes fases migrarán las pantallas de configuración y de partida por juego y retirarán el adaptador temporal. Los servicios de datos y el esquema de persistencia se mantienen compatibles.

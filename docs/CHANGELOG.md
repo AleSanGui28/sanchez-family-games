@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Portada y base React
+
+- Incorporar Vite, React, TypeScript estricto y rutas hash. Migrar la portada con sus logos, textos, pantalla completa y estado de familia.
+- Mantener disponibles las pantallas de juego existentes y extraer la normalización de palabras y el detector de inclinación a TypeScript.
+
 ## Línea base de la migración React
 
 - Preparar Supabase CLI y la configuración local con la migración del esquema existente. El arranque en Windows queda pendiente de un motor de contenedores.

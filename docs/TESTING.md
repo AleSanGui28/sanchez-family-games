@@ -8,6 +8,7 @@ El servidor lee el HTML y los logos del commit `d5c4e099ed20687c38206c24571ea706
 | --- | --- |
 | `npm run test:unit` | Normalización, validación, claves de familia y calibración de inclinación. |
 | `npm run test:integration` | Lectura y escritura de formatos existentes con el código original y almacenamiento en memoria. |
+| `npm run test:components` | Portada React con React Testing Library y jsdom. |
 | `npm run test:e2e` | Partidas, controles, perfiles, guía y retorno de Auth simulado en Chromium, Firefox y WebKit. |
 | `npm run test:visual` | Portada en cinco resoluciones y configuración de los cuatro juegos en laptop. Referencias de Chromium en Windows. |
 
@@ -15,9 +16,11 @@ El lockfile fija Vitest 5.1.2 y Playwright Test 1.66.1. La referencia inicial se
 
 La ejecución inicial pasó 9 pruebas unitarias, 2 de integración con almacenamiento simulado, 7 escenarios E2E en cada uno de los tres navegadores y 9 comparaciones visuales en Chromium para Windows. Los recorridos E2E y visuales se probaron contra el commit original fijado.
 
+El primer build React pasó 21 pruebas de Vitest, 8 escenarios E2E en cada navegador y las 9 referencias visuales originales. Playwright MCP comparó la portada original y la candidata en móvil, horizontal y laptop. Las dimensiones coincidieron y hubo como máximo cinco píxeles con diferencias menores por captura. El recorrido también abrió cada juego y volvió a la portada.
+
 ## Comparación visual
 
-Inspecciona original y candidato con Playwright MCP, usando la misma resolución y estado. Usa `PLAYWRIGHT_TARGET_URL` para dirigir Playwright Test a un candidato local ya iniciado. Los selectores de etapas se adaptarán al migrar cada módulo. Compara capturas en el mismo sistema operativo, con la misma versión de Chromium y las mismas fuentes.
+Inspecciona original y candidato con Playwright MCP, usando la misma resolución y estado. Para probar el build del candidato, ejecuta `npm run build` y `npm run preview`. Luego establece `PLAYWRIGHT_TARGET_URL` a `http://127.0.0.1:4173/sanchez-family-games/` y ejecuta las suites E2E y visual. El escenario de navegación hash solo se ejecuta contra el candidato. Compara capturas en el mismo sistema operativo, con la misma versión de Chromium y las mismas fuentes.
 
 La prueba regular requiere referencias existentes. Para generar referencias en otra plataforma, ejecuta `npx playwright test tests/visual --project=chromium --update-snapshots` contra el original y revisa las imágenes antes de incorporarlas. Las animaciones se desactivan durante las capturas. La referencia Linux se preparará en el entorno de CI.
 

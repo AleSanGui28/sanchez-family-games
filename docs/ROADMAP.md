@@ -9,7 +9,8 @@
 ## Migración React aprobada
 
 - [x] Fijar el original y preparar pruebas iniciales de caracterización y regresión visual en Windows.
-- [ ] Incorporar React, TypeScript estricto y Vite. Migrar portada, componentes comunes y los cuatro juegos con Playwright MCP.
+- [x] Incorporar React, TypeScript estricto y Vite. Migrar la portada y validar su paridad.
+- [ ] Migrar configuración, partidas y componentes comunes de los cuatro juegos con Playwright MCP.
 - [ ] Ampliar pruebas de reglas, equipos, sensores y componentes. Arrancar la configuración de Supabase local con Docker, conectar el frontend y validar Auth y RLS.
 - [ ] Fijar entorno visual y cobertura de CI, validar el build de Pages y preparar despliegue y reversión para aprobación.
 
