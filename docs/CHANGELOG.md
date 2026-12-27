@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Línea base de la migración React
+
+- Añadir pruebas de caracterización con Vitest y Playwright Test, servidor del commit original y referencias visuales de Chromium en Windows.
+- Documentar cómo repetir los recorridos y comparar una implementación candidata con la página original.
+
 ## Traspaso de contexto (2026-12-26)
 
 - Añadir AGENTS.md y documentación: contexto, arquitectura, requisitos, decisiones, historial y roadmap para continuar en Codex/VS Code.

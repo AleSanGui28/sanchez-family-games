@@ -12,6 +12,20 @@ python -m http.server 8000
 
 Abre http://localhost:8000. Para editar en VS Code: `code .`.
 
+## Pruebas de caracterización
+
+Con Node.js 22.12 o posterior dentro de la serie 22:
+
+```bash
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+npm run test:e2e
+npm run test:visual
+```
+
+Consulta [la guía de pruebas](docs/TESTING.md) para reproducir el original y comparar capturas.
+
 ## Datos compartidos
 
 - El frontend estático utiliza Supabase Auth y PostgreSQL.

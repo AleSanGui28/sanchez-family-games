@@ -6,10 +6,14 @@
 - [ ] Si hace falta, actualizar/publicar ChatGPT Sites por separado para que mantenga paridad con el repo y el enlace de autenticación. No hacerlo como efecto secundario de una edición documental.
 - [ ] Hacer pruebas de regresión de los cuatro módulos, especialmente sensores reales en horizontal, pausa, equipos, duplicados, perfiles y datos compartidos. No asumir cobertura de pruebas automatizadas.
 
-## Propuestas, no aprobadas para implementar
+## Migración React aprobada
 
-- Modularizar index.html: separar CSS, JavaScript de juegos, funciones comunes, bancos de palabras y servicio de Supabase. Mantener las mismas funcionalidades, diseño, rutas de publicación y datos.
-- Añadir pruebas automatizadas para reglas, temporizadores y normalización de palabras; definir una estrategia de pruebas de navegador antes de incorporar dependencias.
+- [x] Fijar el original y preparar pruebas iniciales de caracterización y regresión visual en Windows.
+- [ ] Incorporar React, TypeScript estricto y Vite. Migrar portada, componentes comunes y los cuatro juegos con Playwright MCP.
+- [ ] Ampliar pruebas de reglas, equipos, sensores y componentes. Validar Auth y RLS en Supabase aislado.
+- [ ] Fijar entorno visual y cobertura de CI, validar el build de Pages y preparar despliegue y reversión para aprobación.
+
+## Propuestas, no aprobadas para implementar
 - Considerar otros juegos familiares solo si el usuario los solicita.
 
 ## Flujo de trabajo compartido

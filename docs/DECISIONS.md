@@ -11,7 +11,8 @@
 | Perfiles reutilizables | Distinguir eliminar a un jugador de la partida de borrar su perfil guardado. |
 | GitHub público y Pages gratuito | URL https://alesangui28.github.io/sanchez-family-games/; no hay dominio comprado. |
 | Supabase como backend compartido | Una fuente de datos de familia para las publicaciones, con Auth/RLS y modo local. |
-| Código actual sin framework | Se conservó HTML/CSS/JS estático; modularizar es una propuesta pendiente de aprobación. |
+| Migración React y TypeScript aprobada | Caracterizar el comportamiento y el diseño del original antes de incorporar React y Vite. |
+| Referencia fijada a Git | Servir el commit `d5c4e099ed20687c38206c24571ea706da2313af` en pruebas para reproducir el original después de actualizar GitHub Pages. |
 | ChatGPT + VS Code | Ambos editan el repo con Git; documentación pública segura actúa como contexto compartido. |
 
 Al decidir cambios futuros, registrar el motivo y distinguir decisiones aprobadas de propuestas. Evitar incluir datos privados.

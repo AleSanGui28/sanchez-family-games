@@ -37,6 +37,8 @@ python -m http.server 8000
 
 Abrir http://localhost:8000 y editar con VS Code. Puede utilizarse Live Server como alternativa. Probar movimiento en un teléfono real con HTTPS y los permisos necesarios.
 
-## Posible modularización (no realizada)
+## Migración aprobada
 
-Cuando el usuario la apruebe, separar estilos, juegos, servicios de datos, bancos, componentes compartidos y punto de entrada. Mantener compatibilidad estática, URL, datos existentes y funcionalidades. Evitar combinar un refactor con cambios de reglas. No introducir dependencias o frameworks salvo que aporten un beneficio claro y se acuerden.
+La rama de migración añade un servidor de pruebas que lee el HTML y los logos del commit original desde Git. Vitest carga el JavaScript original en un entorno aislado con almacenamiento en memoria. Playwright Test prueba la página con solicitudes externas bloqueadas.
+
+La aplicación sigue en `index.html` durante esta fase. El plan contempla React, TypeScript estricto, Vite y módulos por funcionalidad, con estado de partida local y adaptadores compatibles para los datos existentes.
