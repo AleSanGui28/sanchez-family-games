@@ -1,0 +1,63 @@
+import { gameLogos, type GameId } from "../../shared/game-logos";
+import { FullscreenButton } from "./FullscreenButton";
+import { games, type GameCardInfo } from "./games";
+import styles from "./HomePage.module.css";
+
+interface HomePageProps {
+  familyStatus: string;
+  onOpenFamily: () => void;
+  onOpenGame: (game: GameCardInfo) => void;
+}
+
+function GameLogo({ id }: { id: GameId }) {
+  return <img src={gameLogos[id]} alt="" width={1254} height={1254} />;
+}
+
+function GameCard({ game, onOpen }: { game: GameCardInfo; onOpen: () => void }) {
+  const artClass = ["menu-art", game.artClass, "logo-art"].filter(Boolean).join(" ");
+  return (
+    <button type="button" className={`game-menu-card ${game.cardClass}`} id={`open-${game.id}`} onClick={onOpen}>
+      <div className={artClass} aria-hidden="true"><GameLogo id={game.id} /></div>
+      <div className="menu-info">
+        <h3>{game.title}</h3>
+        <p>{game.description}</p>
+        <span className="menu-meta">{game.players}</span>
+      </div>
+      <span className="menu-play">Jugar</span>
+    </button>
+  );
+}
+
+export function HomePage({ familyStatus, onOpenFamily, onOpenGame }: HomePageProps) {
+  return (
+    <main className={styles.homeLayout}>
+      <div className="top home-top">
+        <div className="brand app-brand">Sánchez <span>Family Games</span></div>
+        <div className="home-actions">
+          <span className="tag">Juegos en grupo</span>
+          <FullscreenButton />
+        </div>
+      </div>
+      <section className={styles.hero}>
+        <div className={styles.orbit} aria-hidden="true">✦</div>
+        <div className={styles.kicker}>JUEGUEN JUNTOS</div>
+        <h1>Que empiece<br />la fiesta.</h1>
+        <p>Una pantalla. Muchas risas.</p>
+        <div className={styles.decor} aria-hidden="true">
+          {games.map(({ id }) => <GameLogo key={id} id={id} />)}
+        </div>
+      </section>
+      <section className="cloud-card">
+        <div>
+          <strong>Familia y datos</strong>
+          <p id="cloud-status" role="status">{familyStatus}</p>
+        </div>
+        <button type="button" id="open-cloud" className="secondary" onClick={onOpenFamily}>Administrar</button>
+      </section>
+      <h2>Elige un juego</h2>
+      <div className="game-menu">
+        {games.map((game) => <GameCard key={game.id} game={game} onOpen={() => onOpenGame(game)} />)}
+      </div>
+    </main>
+  );
+}

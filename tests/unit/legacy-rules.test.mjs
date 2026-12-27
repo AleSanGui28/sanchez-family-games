@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { createLegacyRuntime } from "../fixtures/legacy-runtime.mjs";
+import * as words from "../../src/shared/words/normalization.ts";
+import { createTiltDetector } from "../../src/features/who-am-i/domain/tilt-detector.ts";
 
-const { api } = createLegacyRuntime();
+const { api: original } = createLegacyRuntime();
+const versions = [
+  { name: "legacy", api: original },
+  { name: "TypeScript", api: { ...words, createTiltDetector } },
+];
 
-describe("legacy word and category rules", () => {
+describe.each(versions)("$name word and category rules", ({ api }) => {
   it("normalizes accents and whitespace while preserving the Spanish ñ", () => {
     expect(api.cleanWord("   Piña   colada ")).toBe("Piña colada");
     expect(api.normalizeWord("  PIÑA   COLÁDA ")).toBe("piña colada");
@@ -15,14 +21,15 @@ describe("legacy word and category rules", () => {
     (name) => expect(api.validCategoryName(name)).toBe(false),
   );
 
-  it("keeps the item key format for family records", () => {
-    expect(api.cloudItemKey("profiles", { name: "  Álfa " })).toBe("álfa");
-    expect(api.cloudItemKey("words", { word: "  ÁLFA " })).toBe("alfa");
-    expect(api.cloudItemKey("history", { id: "fixture-match" })).toBe("fixture-match");
-  });
 });
 
-describe("legacy motion detection", () => {
+it("keeps the original item key format for family records", () => {
+  expect(original.cloudItemKey("profiles", { name: "  Álfa " })).toBe("álfa");
+  expect(original.cloudItemKey("words", { word: "  ÁLFA " })).toBe("alfa");
+  expect(original.cloudItemKey("history", { id: "fixture-match" })).toBe("fixture-match");
+});
+
+describe.each(versions)("$name motion detection", ({ api }) => {
   it("requires a neutral hold and a sustained tilt before emitting a gesture", () => {
     const gesture = vi.fn();
     const detector = api.createTiltDetector(gesture);

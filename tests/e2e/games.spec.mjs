@@ -120,8 +120,7 @@ test("removing a roster entry preserves its profile and the guide restores focus
   await page.locator("#add").click();
   await page.locator('[data-remove="0"]').click();
   await expect(page.locator('[data-name="0"]')).not.toHaveValue("Persona Alfa");
-  await page.reload();
-  await page.getByRole("button", { name: /^¿Quién soy\?/u }).first().click();
+  await openGame(page, /^¿Quién soy\?/u);
   await expect(page.getByText("Persona Alfa", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Usar", exact: true }).click();
   await expect(page.locator('[data-name="0"]')).toHaveValue("Persona Alfa");
