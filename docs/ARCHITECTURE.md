@@ -4,10 +4,11 @@
 
 - En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el bloque principal y estilos compatibles en `src/app/styles/legacy.css`.
 - Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base `/sanchez-family-games/`.
-- `src/legacy/app.js` mantiene la configuración y la partida de cada juego, su temporizador y el panel familiar. El adaptador expone operaciones de navegación y estado de familia a React sin compartir nodos administrados.
+- `src/features/who-am-i/` renderiza en React la configuración, la guía y todas las pantallas de turno de ¿Quién soy?. Un adaptador entrega modelos de vista y acciones al módulo. Al salir, el router desmonta la raíz y detiene los efectos de la partida.
+- `src/legacy/app.js` mantiene la coordinación de partidas, persistencia, integración familiar y vistas de Impostor, Mímica y Tabú. Las vistas React y las plantillas originales se montan de forma excluyente en el contenedor de juego.
 - Los cuatro juegos se abren mediante rutas hash. Abrir directamente o recargar una ruta de juego muestra su configuración. El inicio lee el fragmento de Auth antes de montar el router.
 - El detector de inclinación y la normalización de palabras ya son funciones TypeScript utilizadas por los juegos originales.
-- ¿Quién soy? usa state, clock, startGame, resolveWord, advanceTurn y funciones de pausa/reanudación.
+- ¿Quién soy? sigue usando el controlador original para rotación, desempates, recuperación y reloj. El cálculo de puntuación por palabra y el progreso del turno viven en `src/features/who-am-i/domain/turn-rules.ts`.
 - Mímica usa mimeGame, mimeSettings, mimeClock y su propio flujo. Tabú usa tabooGame, tabooSettings, tabooClock y tabooCards. Impostor usa impostorGame, impostorSettings y su reloj de discusión.
 - bank contiene categorías y palabras (fácil/difícil) reutilizadas por ¿Quién soy?, Impostor y Mímica. Tabú define tarjetas propias con términos prohibidos.
 - El detector de inclinación usa eventos deviceorientation y calibración; hay controles alternativos. Los temporizadores usan plazos de tiempo y se detienen/reanudan sin perder el tiempo restante.

@@ -18,6 +18,8 @@ La ejecución inicial pasó 9 pruebas unitarias, 2 de integración con almacenam
 
 El primer build React pasó 21 pruebas de Vitest, 8 escenarios E2E en cada navegador y las 9 referencias visuales originales. Playwright MCP comparó la portada original y la candidata en móvil, horizontal y laptop. Las dimensiones coincidieron y hubo como máximo cinco píxeles con diferencias menores por captura. El recorrido también abrió cada juego y volvió a la portada.
 
+La fase de ¿Quién soy? añadió recorridos de equipos y recuperación, agotamiento de intentos, vencimiento del reloj, tiempo adicional y desempate, victoria por meta y deslizamiento en horizontal. Los cinco escenarios se ejecutaron también contra el original en Chromium. El candidato pasó 26 pruebas de Vitest, 42 E2E y 12 casos visuales. Estos últimos incluyen seis nuevas capturas para la guía, la palabra personalizada y los turnos en Clásico y En la frente. La guía se captura dentro del viewport para preservar la posición del diálogo modal. Playwright MCP comprobó también que salir de un turno activo y volver desde otro juego restaura la configuración sin errores.
+
 ## Comparación visual
 
 Inspecciona original y candidato con Playwright MCP, usando la misma resolución y estado. Para probar el build del candidato, ejecuta `npm run build` y `npm run preview`. Luego establece `PLAYWRIGHT_TARGET_URL` a `http://127.0.0.1:4173/sanchez-family-games/` y ejecuta las suites E2E y visual. El escenario de navegación hash solo se ejecuta contra el candidato. Compara capturas en el mismo sistema operativo, con la misma versión de Chromium y las mismas fuentes.

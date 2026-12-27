@@ -10,7 +10,8 @@
 
 - [x] Fijar el original y preparar pruebas iniciales de caracterización y regresión visual en Windows.
 - [x] Incorporar React, TypeScript estricto y Vite. Migrar la portada y validar su paridad.
-- [ ] Migrar configuración, partidas y componentes comunes de los cuatro juegos con Playwright MCP.
+- [x] Migrar configuración, guía y pantallas de partida de ¿Quién soy? a React y comparar con el original.
+- [ ] Extraer el controlador restante de ¿Quién soy? y migrar Impostor, Mímica y Tabú con Playwright MCP.
 - [ ] Ampliar pruebas de reglas, equipos, sensores y componentes. Arrancar la configuración de Supabase local con Docker, conectar el frontend y validar Auth y RLS.
 - [ ] Fijar entorno visual y cobertura de CI, validar el build de Pages y preparar despliegue y reversión para aprobación.
 

@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Pantallas de ¿Quién soy? en React
+
+- Migrar configuración, guía, perfiles, equipos, palabra personalizada, turnos, pausa, recuperación, marcador y resultados.
+- Extraer el cálculo de puntuación y progreso y añadir regresiones de recuperación, intentos, tiempo, desempate, meta y deslizamiento.
+
 ## Portada y base React
 
 - Incorporar Vite, React, TypeScript estricto y rutas hash. Migrar la portada con sus logos, textos, pantalla completa y estado de familia.
