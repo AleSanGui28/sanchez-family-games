@@ -4,6 +4,8 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 
 ## Línea base de la migración React
 
+- Preparar Supabase CLI y la configuración local con la migración del esquema existente. El arranque en Windows queda pendiente de un motor de contenedores.
+
 - Añadir pruebas de caracterización con Vitest y Playwright Test, servidor del commit original y referencias visuales de Chromium en Windows.
 - Documentar cómo repetir los recorridos y comparar una implementación candidata con la página original.
 

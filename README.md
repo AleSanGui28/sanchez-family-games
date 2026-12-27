@@ -33,7 +33,7 @@ Consulta [la guía de pruebas](docs/TESTING.md) para reproducir el original y co
 - Los perfiles, categorías, palabras, reglas e historial se comparten dentro de la familia.
 - El modo local sigue disponible. Importa datos del navegador desde Familia y datos.
 - Las políticas RLS limitan el acceso a miembros; nunca coloques claves privadas en el frontend.
-- `family_data_access.sql` contiene la migración del esquema.
+- El esquema está en [supabase/migrations](supabase/migrations). Consulta [Supabase local](supabase/README.md) para configurar un backend aislado de desarrollo.
 - El registro por correo depende de la configuración de correo de Supabase.
 
 ## Publicación

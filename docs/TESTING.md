@@ -23,4 +23,4 @@ La prueba regular requiere referencias existentes. Para generar referencias en o
 
 ## Límites
 
-Las pruebas de navegador bloquean las solicitudes externas. El retorno de Supabase usa tokens ficticios y respuestas interceptadas. Para validar RLS y sincronización reales, aplica el SQL del repo en un Supabase aislado con cuentas de prueba en dos familias y verifica permisos cruzados y recuperación de la cola. Usa teléfonos físicos con HTTPS para comprobar permisos, calibración y gestos de En la frente. Faltan escenarios de reglas avanzadas y equipos.
+Las pruebas de navegador bloquean las solicitudes externas. El retorno de Supabase usa tokens ficticios y respuestas interceptadas. Para validar RLS y sincronización reales, arranca [Supabase local](../supabase/README.md), conecta el frontend de desarrollo y usa cuentas ficticias en dos familias para verificar permisos cruzados y recuperación de la cola. Usa teléfonos físicos con HTTPS para comprobar permisos, calibración y gestos de En la frente. Faltan escenarios de reglas avanzadas y equipos.

@@ -13,7 +13,7 @@
 
 ## Datos compartidos
 
-Supabase Auth + PostgreSQL; family_data_access.sql contiene el esquema/migración. El frontend usa peticiones REST y RPC, mediante funciones cloud* y la configuración CLOUD_CONFIG. No copiar valores de credenciales a documentación.
+Supabase Auth + PostgreSQL. La migración original está en `supabase/migrations/`. El frontend usa peticiones REST y RPC mediante funciones cloud* y la configuración CLOUD_CONFIG. La configuración de [Supabase local](../supabase/README.md) permite crear una base independiente para desarrollo y aplicar ese esquema. No copiar valores de credenciales a documentación.
 
 - public.families: familias.
 - public.family_members: pertenencia de usuarios autenticados.
