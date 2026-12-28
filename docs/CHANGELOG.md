@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Panel «Familia y datos» en React
+
+- Migrar acceso, familias, invitaciones, importación e historial a React. Separar el cliente Supabase, la coordinación familiar y el repositorio local en TypeScript.
+- Añadir regresiones de renovación de sesión, recuperación de cambios pendientes, importación y restauración de datos locales al cerrar sesión.
+
 ## Controladores y pantallas de los cuatro juegos
 
 - Migrar Impostor, Mímica y Tabú a React y extraer los controladores de los cuatro juegos a TypeScript.

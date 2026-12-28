@@ -18,6 +18,7 @@
 | Controladores de juego tipados | Separar flujo y datos visibles. Compartir turnos y reloj entre Mímica y Tabú, con cartas y penalizaciones específicas. |
 | CI visual contra el original | Renderizar el commit fijado y el candidato en el mismo runner Linux. Las capturas reproducibles de Windows permanecen versionadas. |
 | Supabase de desarrollo en origen separado | Usar una URL fija de loopback y una clave publicable local, aislando el almacenamiento del navegador y el retorno de Auth. |
+| Separar interfaz, cliente y cola familiar | React consume una vista del servicio. La renovación de Auth y la cola por usuario y familia se prueban por separado y conservan las claves y formatos anteriores. |
 | ChatGPT + VS Code | Ambos editan el repo con Git; documentación pública segura actúa como contexto compartido. |
 
 Al decidir cambios futuros, registrar el motivo y distinguir decisiones aprobadas de propuestas. Evitar incluir datos privados.

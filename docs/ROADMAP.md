@@ -13,7 +13,8 @@
 - [x] Migrar configuración, guía y pantallas de partida de ¿Quién soy? a React y comparar con el original.
 - [x] Migrar Impostor, Mímica y Tabú y extraer los cuatro controladores a TypeScript.
 - [x] Preparar calidad, cobertura inicial, CI y publicación manual con reversión.
-- [ ] Migrar el panel familiar y separar el repositorio de datos. Arrancar Supabase con Docker y validar Auth, RLS y sincronización reales.
+- [x] Migrar el panel familiar y separar el cliente y repositorio de datos.
+- [ ] Arrancar Supabase local y validar Auth, RLS y sincronización con instancias reales.
 - [ ] Probar sensores físicos y ampliar cobertura del flujo completo. Ejecutar CI en GitHub y solicitar autorización de publicación.
 
 ## Propuestas, no aprobadas para implementar

@@ -7,12 +7,12 @@ El servidor lee el HTML y los logos del commit `d5c4e099ed20687c38206c24571ea706
 | Comando | Alcance |
 | --- | --- |
 | `npm run test:unit` | Normalización, validación, claves de familia y calibración de inclinación. |
-| `npm run test:integration` | Lectura y escritura de formatos existentes con el código original y almacenamiento en memoria. |
+| `npm run test:integration` | Formatos anteriores, renovación de Auth y reintento de la cola con almacenamiento en memoria. |
 | `npm run test:components` | Portada React con React Testing Library y jsdom. |
 | `npm run test:coverage` | Cobertura Vitest de reglas puras y normalización con umbrales iniciales 80/75. |
 | `npm run test:supabase` | Auth y RLS reales contra la instancia Supabase local. Puede crear datos ficticios. |
 | `npm run test:e2e` | Partidas, controles, perfiles, guía y retorno de Auth simulado en Chromium, Firefox y WebKit. |
-| `npm run test:visual` | Portada en cinco resoluciones y configuración de los cuatro juegos en laptop. Referencias de Chromium en Windows. |
+| `npm run test:visual` | Portada, pantallas de juego, acceso familiar e historial. Referencias de Chromium en Windows. |
 
 El lockfile fija Vitest 5.1.2 y Playwright Test 1.66.1. La versión de Node para los comandos actuales está en `.node-version`. La cobertura actual se limita a reglas puras y normalización. Los reportes y artefactos de fallos se generan en rutas ignoradas por Git.
 
@@ -23,6 +23,8 @@ El primer build React pasó 21 pruebas de Vitest, 8 escenarios E2E en cada naveg
 La fase de ¿Quién soy? añadió recorridos de equipos y recuperación, agotamiento de intentos, vencimiento del reloj, tiempo adicional y desempate, victoria por meta y deslizamiento en horizontal. Los cinco escenarios se ejecutaron también contra el original en Chromium. El candidato pasó 26 pruebas de Vitest, 42 E2E y 12 casos visuales. Estos últimos incluyen seis nuevas capturas para la guía, la palabra personalizada y los turnos en Clásico y En la frente. La guía se captura dentro del viewport para preservar la posición del diálogo modal. Playwright MCP comprobó también que salir de un turno activo y volver desde otro juego restaura la configuración sin errores.
 
 La siguiente fase añadió casos de separación de roles, privacidad y desempate de votos, pausa con vencimiento, rotación de actores y términos prohibidos ocultos durante la pausa. Pasaron 39 pruebas de Vitest, 54 E2E y 15 casos visuales. La cobertura de reglas puras y normalización fue 95,16% en sentencias, 91,48% en ramas, 96% en funciones y 96,22% en líneas. Playwright MCP comparó los estados de entrega y voto de Impostor y partida y pausa de Mímica y Tabú. Las nuevas capturas se generaron desde el original.
+
+La migración del panel familiar pasó 41 pruebas de Vitest, 57 E2E y 17 casos visuales. Con Playwright MCP se compararon el formulario móvil y el historial de la versión original y del candidato con cuentas ficticias. Las nuevas pruebas cubren renovación concurrente de sesión, reintento de la cola, invitación, importación y retorno al perfil local. El arranque de Supabase en este equipo sigue bloqueado por la falta de Docker o Podman.
 
 ## Comparación visual
 
