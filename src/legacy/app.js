@@ -1,3 +1,6 @@
+import { createFamilyService } from "../features/family/service";
+import { consumeAuthFragment } from "../features/family/supabase-client";
+import { readLocalList } from "../features/family/repository";
 import { getLocalCloudConfig } from "../shared/local-cloud";
 import { createImpostorController, renderImpostorSettings } from "../features/impostor/controller";
 import { maxImpostors } from "../features/impostor/domain/ballot";
@@ -33,12 +36,10 @@ for(const category of Object.values(bank)){
   });
 }
 const baseBank=JSON.parse(JSON.stringify(bank));
-const CUSTOM_WORDS_KEY="quien-soy-custom-words-v1";
 function existingWordCategories(value){
   const key=normalizeWord(value);if(!key)return [];
   return Object.entries(bank).filter(([,group])=>[...group.easy,...group.hard].some(word=>normalizeWord(word)===key)).map(([category])=>category);
 }
-const CUSTOM_CATEGORIES_KEY="quien-soy-custom-categories-v1";
 const customCategoryIcons=["🧩","🎭","🎮","⚽","🎬","🎵","🌎","⭐","🍕","🐾","💡","📚"];
 function findCategory(value){
   const key=normalizeWord(value);
@@ -49,7 +50,7 @@ function registerCategory(name,icon){
 }
 function readCustomCategories(){
   try{
-    const saved=JSON.parse(localStorage.getItem(CUSTOM_CATEGORIES_KEY)||"[]");
+    const saved=readLocalList(localStorage, "categories");
     if(!Array.isArray(saved))return [];
     const accepted=[];
     for(const item of saved.slice(0,100)){
@@ -71,7 +72,7 @@ function createCustomCategory(value,icon="🧩"){
   if(customCategories.length>=100)return {ok:false,message:"Alcanzaste el límite de 100 categorías personalizadas."};
   if(!customCategoryIcons.includes(icon))icon="🧩";
   const next=[...customCategories,{name,icon}];
-  try{persistGameData("categories",CUSTOM_CATEGORIES_KEY,next,customCategories)}
+  try{familyService.persist("categories",next,customCategories)}
   catch(error){return {ok:false,message:"No se pudo guardar la categoría en este navegador."}}
   registerCategory(name,icon);customCategories=next;
   return {ok:true,name,message:"Categoría creada: "+name+"."};
@@ -84,7 +85,7 @@ function hasPlayableWords(){
 }
 function readCustomWords(){
   try{
-    const saved=JSON.parse(localStorage.getItem(CUSTOM_WORDS_KEY)||"[]");
+    const saved=readLocalList(localStorage, "words");
     if(!Array.isArray(saved))return [];
     const accepted=[];
     for(const item of saved.slice(0,2000)){
@@ -108,7 +109,7 @@ function addWordToCategory(value,category,level="easy"){
   if(customWords.length>=2000)return {ok:false,message:"Alcanzaste el límite de 2.000 palabras personalizadas."};
   const item={word,category,level};
   const next=[...customWords,item];
-  try{persistGameData("words",CUSTOM_WORDS_KEY,next,customWords)}
+  try{familyService.persist("words",next,customWords)}
   catch(error){return {ok:false,message:"No se pudo guardar la palabra en este navegador. Puedes jugarla sin guardarla."}}
   customWords=next;bank[category][level].push(word);
   return {ok:true,message:"Palabra guardada en "+category+" ("+(level==="easy"?"fácil":"difícil")+")."};
@@ -116,14 +117,12 @@ function addWordToCategory(value,category,level="easy"){
 const app=document.getElementById("app");
 let timeLimited=true,attemptLimit=0,bonusSeconds=0,passPenalty=0,recoverEnabled=false,tieEnabled=false,winTarget=0;
 let mode="classic", wordSource="random", competition="individual", teamNames=["Equipo 1","Equipo 2"], teamAssignments=[0,1], categories=new Set(["Personajes","Videojuegos","Fútbol","Películas y series"]), names=["Jugador 1","Jugador 2"], duration=60, rounds=3, difficulty="mixed";
-const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const shuffle=array=>{for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}return array};
-const PROFILE_STORAGE_KEY="quien-soy-player-profiles-v1";
 const normalizeProfileName=name=>String(name).trim().toLocaleLowerCase("es");
 let profileMessage="",editingProfileId=null;
 function readProfiles(){
   try{
-    const saved=JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY)||"[]");
+    const saved=readLocalList(localStorage, "profiles");
     if(!Array.isArray(saved))return [];
     const seen=new Set();
     return saved.filter(profile=>{
@@ -137,7 +136,7 @@ function readProfiles(){
 let profiles=readProfiles();
 function writeProfiles(next){
   try{
-    persistGameData("profiles",PROFILE_STORAGE_KEY,next,profiles);
+    familyService.persist("profiles",next,profiles);
     profiles=next;return true;
   }catch(error){profileMessage="No se pudieron guardar los perfiles en este navegador.";return false}
 }
@@ -329,7 +328,7 @@ function renderSetup() {
     profiles: profiles.map(profile => ({ ...profile, initials: initials(profile.name) })),
     profileNotice: profileMessage,
     editingProfileId,
-    sharedProfiles: Boolean(cloud.group),
+    sharedProfiles: Boolean(familyService.getSnapshot().family),
     onSettings: updateWhoSettings,
     onCategory: name => { if (!categories.delete(name)) categories.add(name); renderSetup(); },
     onCategories: selected => {
@@ -378,8 +377,8 @@ const whoController = createWhoController({
   findDuplicates: existingWordCategories,
   createCategory: createCustomCategory,
   saveWord: addWordToCategory,
-  saveSettings: () => cloudSaveSettings("who"),
-  saveResult: (winners, players, gameMode) => cloudRecordHistory("who", winners, players, { mode: gameMode }),
+  saveSettings: () => familyService.saveSettings("who"),
+  saveResult: (winners, players, gameMode) => familyService.recordHistory("who", winners, players, { mode: gameMode }),
   setup: renderSetup,
   home: renderHome,
 });
@@ -434,8 +433,8 @@ const tabooController = makeTimedController("taboo", () => tabooSettings, makeTa
 function makeTimedController(id, getSettings, makeDeck) {
   return createTimedGameController({
     id, container: app, getSettings, makeDeck,
-    saveSettings: () => cloudSaveSettings(id),
-    saveResult: (winners, scores, style) => cloudRecordHistory(id, winners, scores, { style }),
+    saveSettings: () => familyService.saveSettings(id),
+    saveResult: (winners, scores, style) => familyService.recordHistory(id, winners, scores, { style }),
     setup: () => renderTimedGameSetup(id), home: renderHome,
   });
 }
@@ -494,7 +493,6 @@ export function resetLegacyScreen() {
   impostorController.reset();
   whoController.reset();
   activeGame = null;
-  cloud.panel = false;
   tabooController.reset();
   mimeController.reset();
   app.hidden = true;
@@ -513,7 +511,7 @@ function rosterView() {
     profiles: profiles.map(profile => ({ ...profile, initials: initials(profile.name) })),
     profileNotice: profileMessage,
     editingProfileId,
-    sharedProfiles: Boolean(cloud.group),
+    sharedProfiles: Boolean(familyService.getSnapshot().family),
     onAdd: addRosterPlayer,
     onRemove: removePlayer,
     onName: (index, name) => { names[index] = name; renderSetup(); },
@@ -564,91 +562,14 @@ const impostorController = createImpostorController({
   pickWord: pickImpostorWord,
   shuffle,
   initials,
-  saveSettings: () => cloudSaveSettings("impostor"),
-  saveResult: (winner, winners, players) => cloudRecordHistory("impostor", winners, players, { winner }),
+  saveSettings: () => familyService.saveSettings("impostor"),
+  saveResult: (winner, winners, players) => familyService.recordHistory("impostor", winners, players, { winner }),
   setup: renderImpostorSetup,
   home: renderHome,
 });
 
 // Family cloud sync. The project URL and publishable key are safe to expose; authorization is enforced by RLS.
 const CLOUD_CONFIG = getLocalCloudConfig(import.meta.env.MODE, import.meta.env.VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY) ?? { ...{"url": "https://rezpoztdijcwzhdzywkw.supabase.co", "key": "sb_publishable_v1Aevh4G7d8CChUv2TGdMg_yGpU-1Rc"}, redirectUrl: "https://alesangui28.github.io/sanchez-family-games/" };
-const CLOUD_SESSION_KEY="sangui-cloud-session-v1";
-const CLOUD_GROUP_KEY="sangui-cloud-family-v1";
-const cloud={session:null,user:null,group:null,families:[],history:[],busy:false,error:"",queue:[],flushPromise:null,panel:false};
-const cloudRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}};
-function cloudSaveSession(data){
-  cloud.session=data?{access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)}:null;
-  if(cloud.session)localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloud.session));else localStorage.removeItem(CLOUD_SESSION_KEY);
-}
-async function cloudRequest(path,{method="GET",body,headers={},auth=true,retry=true}={}){
-  if(auth&&cloud.session&&cloud.session.expires_at<Math.floor(Date.now()/1000)+45)await cloudRefreshToken();
-  const response=await fetch(CLOUD_CONFIG.url+path,{method,headers:{apikey:CLOUD_CONFIG.key,"Content-Type":"application/json",...(auth&&cloud.session?{Authorization:"Bearer "+cloud.session.access_token}:{}),...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})});
-  const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
-  if(response.status===401&&auth&&retry&&cloud.session?.refresh_token){await cloudRefreshToken();return cloudRequest(path,{method,body,headers,auth,retry:false})}
-  if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||"Error de conexión ("+response.status+")");
-  return data;
-}
-const localDefaultSettings=JSON.parse(JSON.stringify([cloudGetSettings("who"),cloudGetSettings("impostor"),cloudGetSettings("mime"),cloudGetSettings("taboo")]));
-let cloudRefreshPromise=null;
-async function cloudRefreshToken(){
-  if(cloudRefreshPromise)return cloudRefreshPromise;
-  if(!cloud.session?.refresh_token)throw new Error("Inicia sesión de nuevo.");
-  const refresh_token=cloud.session.refresh_token;
-  cloudRefreshPromise=cloudRequest("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token},auth:false}).then(data=>cloudSaveSession(data)).finally(()=>cloudRefreshPromise=null);
-  return cloudRefreshPromise;
-}
-async function cloudGetUser(){cloud.user=await cloudRequest("/auth/v1/user");return cloud.user}
-const cloudRpc=(name,body)=>cloudRequest("/rest/v1/rpc/"+name,{method:"POST",body});
-const cloudFamilyFilter=id=>"family_id=eq."+encodeURIComponent(id);
-function cloudItemKey(kind,item){
-  if(kind==="profiles")return normalizeProfileName(item.name);
-  if(kind==="categories")return normalizeWord(item.name);
-  if(kind==="words")return normalizeWord(item.word);
-  return String(item.id);
-}
-const cloudQueueKey=()=> "sangui-cloud-outbox-v1:"+cloud.user?.id+":"+cloud.group?.id;
-function cloudPersistQueue(){localStorage.setItem(cloudQueueKey(),JSON.stringify(cloud.queue))}
-function cloudEnqueue(ops){
-  if(!cloud.group||!cloud.user)return;
-  const previous=cloud.queue;
-  cloud.queue=[...previous,...ops].reduce((list,op)=>[...list.filter(x=>x.kind!==op.kind||x.item_key!==op.item_key),op],[]);
-  try{cloudPersistQueue()}catch(error){cloud.queue=previous;throw error}
-  cloudFlush().catch(()=>{});
-}
-async function cloudFlush(){
-  if(cloud.flushPromise)return cloud.flushPromise;
-  if(!cloud.group||!cloud.user||!cloud.queue.length)return;
-  const groupId=cloud.group.id;
-  cloud.flushPromise=(async()=>{
-    try{
-      while(cloud.group?.id===groupId&&cloud.queue.length){
-        const op=cloud.queue[0];
-        if(op.deleted){
-          await cloudRequest("/rest/v1/family_items?"+cloudFamilyFilter(groupId)+"&kind=eq."+encodeURIComponent(op.kind)+"&item_key=eq."+encodeURIComponent(op.item_key),{method:"DELETE"});
-        }else{
-          await cloudRequest("/rest/v1/family_items?on_conflict=family_id,kind,item_key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:{family_id:groupId,kind:op.kind,item_key:op.item_key,payload:op.payload,updated_at:new Date().toISOString()}});
-        }
-        if(cloud.group?.id!==groupId)break;
-        cloud.queue=cloud.queue.filter(x=>x!==op);cloudPersistQueue();
-      }
-      cloud.error="";
-    }catch(error){cloud.error="Datos pendientes de sincronizar. "+error.message;throw error}
-    finally{cloud.flushPromise=null;cloudUpdateStatus()}
-  })();
-  return cloud.flushPromise;
-}
-function persistGameData(kind,key,next,previous){
-  if(!cloud.group){localStorage.setItem(key,JSON.stringify(next));return}
-  const before=new Map(previous.map(item=>[cloudItemKey(kind,item),item]));
-  const after=new Map(next.map(item=>[cloudItemKey(kind,item),item]));
-  const ops=[];
-  for(const [item_key,payload] of after)if(JSON.stringify(before.get(item_key))!==JSON.stringify(payload))ops.push({kind,item_key,payload});
-  for(const item_key of before.keys())if(!after.has(item_key))ops.push({kind,item_key,deleted:true});
-  if(ops.length)cloudEnqueue(ops);
-}
-function cloudSnapshotLocal(){
-  return {profiles:cloudRead(PROFILE_STORAGE_KEY,[]),categories:cloudRead(CUSTOM_CATEGORIES_KEY,[]),words:cloudRead(CUSTOM_WORDS_KEY,[]),settings:[],history:[]};
-}
 function applyLibraryData(data){
   for(const key of Object.keys(bank))delete bank[key];
   for(const [key,value] of Object.entries(baseBank))Object.defineProperty(bank,key,{value:JSON.parse(JSON.stringify(value)),enumerable:true,writable:true,configurable:true});
@@ -672,7 +593,6 @@ function applyLibraryData(data){
   categories=new Set([...categories].filter(c=>categoryHasWords(c)));
   if(!categories.size)categories=new Set(Object.keys(bank).filter(categoryHasWords).slice(0,4));
   if(impostorSettings.category&&!categoryHasWords(impostorSettings.category))impostorSettings.category="";
-  cloud.history=Array.isArray(data.history)?data.history:[];
 }
 function cloudGetSettings(game){
   if(game==="taboo")return {id:"taboo",...tabooSettings};
@@ -714,159 +634,34 @@ function cloudApplySettings(settings){
     if(typeof imp.hint==="boolean")impostorSettings.hint=imp.hint;
   }
 }
-function cloudSaveSettings(game){if(cloud.group)try{cloudEnqueue([{kind:"settings",item_key:game,payload:cloudGetSettings(game)}])}catch(error){cloud.error=error.message}}
-function cloudRecordHistory(game,winners,players,extra={}){
-  if(!cloud.group)return;
-  const item={id:crypto.randomUUID(),game,date:new Date().toISOString(),winners,players,...extra};
-  try{cloudEnqueue([{kind:"history",item_key:item.id,payload:item}]);cloud.history.push(item)}catch(error){cloud.error=error.message}
-}
-async function cloudLoadFamilies(){
-  cloud.families=await cloudRequest("/rest/v1/families?select=id,name,owner_id&order=created_at.asc")||[];
-}
-async function cloudLoadGroup(group,refresh=false){
-  if(cloud.group&&cloud.queue.length)await cloudFlush();
-  const rows=[];
-  for(let offset=0;offset<10000;offset+=500){
-    const batch=await cloudRequest("/rest/v1/family_items?"+cloudFamilyFilter(group.id)+"&select=kind,item_key,payload&order=kind.asc,item_key.asc&limit=500&offset="+offset)||[];
-    rows.push(...batch);if(batch.length<500)break;
-  }
-  // Do not switch the active group until its data has loaded successfully.
-  const groupChanged=cloud.group?.id!==group.id;
-  const nextQueue=groupChanged?cloudRead("sangui-cloud-outbox-v1:"+cloud.user.id+":"+group.id,[]):cloud.queue;
-  const byKey=new Map(rows.map(row=>[row.kind+":"+row.item_key,row]));
-  for(const op of nextQueue){
-    const key=op.kind+":"+op.item_key;
-    if(op.deleted)byKey.delete(key);else byKey.set(key,op);
-  }
-  const data={profiles:[],categories:[],words:[],settings:[],history:[]};
-  for(const row of byKey.values())if(Object.hasOwn(data,row.kind))data[row.kind].push(row.payload);
-  applyLibraryData(data);if(groupChanged){names=["Jugador 1","Jugador 2"];impostorSettings.category="";cloudApplySettings(localDefaultSettings)}cloudApplySettings(data.settings);
-  cloud.group=group;cloud.queue=nextQueue;localStorage.setItem(CLOUD_GROUP_KEY,group.id);
-  cloud.error="";if(cloud.queue.length)cloudFlush().catch(()=>{});
-}
-async function cloudSelectGroup(id){const group=cloud.families.find(f=>f.id===id);if(!group)throw new Error("No tienes acceso a esa familia.");await cloudLoadGroup(group)}
-async function cloudImportLocal(){
-  if(!cloud.group)throw new Error("Selecciona una familia.");
-  const local=cloudSnapshotLocal();
-  if(!confirm("¿Añadir a esta familia los perfiles, categorías y palabras guardados en ESTE navegador? No se eliminarán los datos locales ni se sobrescribirán duplicados."))return;
-  const prior={profiles:[...profiles],categories:[...customCategories],words:[...customWords]};
-  const merged={profiles:[...prior.profiles,...local.profiles],categories:[...prior.categories,...local.categories],words:[...prior.words,...local.words],history:cloud.history};
-  applyLibraryData(merged);
-  try{
-    for(const [kind,key,next] of [["profiles",PROFILE_STORAGE_KEY,profiles],["categories",CUSTOM_CATEGORIES_KEY,customCategories],["words",CUSTOM_WORDS_KEY,customWords]])persistGameData(kind,key,next,prior[kind]);
-    await cloudFlush();
-  }catch(error){throw new Error("Importación pendiente: "+error.message)}
-}
-function cloudStatus(){if(cloud.error)return cloud.error;if(cloud.queue.length)return "Sincronizando "+cloud.queue.length+" cambio(s)…";return cloud.group?"Familia: "+cloud.group.name+" · Datos compartidos":cloud.user?"Cuenta conectada · selecciona una familia":"Datos locales · conecta una familia para compartirlos"}
-const statusListeners = new Set();
+const defaultGameSettings = structuredClone(["who", "impostor", "mime", "taboo"].map(cloudGetSettings));
 
-export function subscribeToFamilyStatus(listener) {
-  statusListeners.add(listener);
-  return () => statusListeners.delete(listener);
-}
-
-function cloudUpdateStatus() {
-  const status = app.querySelector("#cloud-status");
-  if (status) status.textContent = cloudStatus();
-  for (const listener of statusListeners) listener();
-}
-
-function cloudFormButton(label){return '<button class="primary" type="submit">'+label+'</button>'}
-function renderCloudPanel(){
-  if(cloud.busy){return;}
-  cloud.panel=true;activeGame=null;
-  const group=cloud.group;
-  app.innerHTML='<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button class="home-link" id="cloud-back">Menú de juegos</button></div><h1>Familia y datos</h1><p class="cloud-info">Comparte perfiles, palabras, reglas e historial desde cualquier dispositivo. También puedes jugar sin cuenta.</p><div class="cloud-status-panel" id="cloud-status" role="status">'+escapeHtml(cloudStatus())+'</div>'+
-  (!cloud.user?'<section class="panel cloud-section"><h2>Iniciar sesión</h2><form id="cloud-login"><label>Correo electrónico<input id="cloud-email" type="email" required autocomplete="email"></label><label>Contraseña<input id="cloud-password" type="password" required minlength="8" autocomplete="current-password"></label>'+cloudFormButton("Iniciar sesión")+'<button id="cloud-signup" type="button" class="secondary">Crear cuenta</button></form><p class="small">Si creas una cuenta, confirma el correo antes de iniciar sesión. Utiliza una contraseña de al menos 8 caracteres.</p></section>':
-  '<section class="panel cloud-section"><h2>Mis familias</h2><p class="small">'+escapeHtml(cloud.user.email||"Cuenta conectada")+'</p>'+cloud.families.map(f=>'<button class="secondary cloud-family" data-id="'+escapeHtml(f.id)+'">'+escapeHtml(f.name)+(group?.id===f.id?' · Activa':'')+'</button>').join("")+'<form id="cloud-create"><label>Nombre de la nueva familia<input id="cloud-name" required minlength="2" maxlength="60" placeholder="Mi familia"></label>'+cloudFormButton("Crear familia")+'</form><form id="cloud-join"><label>Código de invitación<input id="cloud-code" required placeholder="Pega el código de la familia"></label>'+cloudFormButton("Unirme a una familia")+'</form><button class="secondary" id="cloud-logout">Cerrar sesión</button></section>'+
-  (group?'<section class="panel cloud-section"><h2>'+escapeHtml(group.name)+'</h2><button class="secondary" id="cloud-reload">Actualizar datos</button><button class="secondary" id="cloud-import">Importar datos de este dispositivo</button>'+(group.owner_id===cloud.user.id?'<button class="secondary" id="cloud-invite">Mostrar código de invitación</button><button class="secondary" id="cloud-rotate">Generar nuevo código</button><p id="cloud-invite-result" class="cloud-code" aria-live="polite"></p>':'')+'<button class="secondary" id="cloud-history">Historial y estadísticas</button></section>':''));
-  document.getElementById("cloud-back").onclick=()=>{cloud.panel=false;renderHome()};
-  if(!cloud.user){
-    const submit=async(signup)=>cloudAction(async()=>{
-      const email=document.getElementById("cloud-email").value.trim(),password=document.getElementById("cloud-password").value;
-      if(!email||password.length<8)throw new Error("Escribe un correo y una contraseña de al menos 8 caracteres.");
-      const data=await cloudRequest(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent(CLOUD_CONFIG.redirectUrl):"/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});
-      if(!data.access_token){cloud.error="Revisa tu correo para confirmar la cuenta. Después inicia sesión aquí.";return}
-      cloudSaveSession(data);await cloudGetUser();await cloudLoadFamilies();
-      const id=localStorage.getItem(CLOUD_GROUP_KEY);if(cloud.families.some(f=>f.id===id))await cloudSelectGroup(id);cloud.error="";
-    });
-    document.getElementById("cloud-login").onsubmit=e=>{e.preventDefault();submit(false)};
-    document.getElementById("cloud-signup").onclick=()=>submit(true);
-  }else{
-    document.querySelectorAll(".cloud-family").forEach(button=>button.onclick=()=>cloudAction(()=>cloudSelectGroup(button.dataset.id)));
-    document.getElementById("cloud-create").onsubmit=e=>{e.preventDefault();const family_name=document.getElementById("cloud-name").value.trim();cloudAction(async()=>{if(cloud.queue.length)await cloudFlush();const id=await cloudRpc("create_family",{family_name});await cloudLoadFamilies();await cloudSelectGroup(id)})};
-    document.getElementById("cloud-join").onsubmit=e=>{e.preventDefault();const invite_code=document.getElementById("cloud-code").value.trim();cloudAction(async()=>{if(cloud.queue.length)await cloudFlush();const id=await cloudRpc("join_family",{invite_code});await cloudLoadFamilies();await cloudSelectGroup(id)})};
-    document.getElementById("cloud-logout").onclick=()=>cloudAction(async()=>{
-      if(cloud.queue.length)await cloudFlush();
-      try{await cloudRequest("/auth/v1/logout",{method:"POST"})}catch{}
-      cloudSaveSession(null);cloud.user=null;cloud.group=null;cloud.queue=[];cloud.families=[];cloud.error="";applyLibraryData(cloudSnapshotLocal());cloudApplySettings(localDefaultSettings);names=["Jugador 1","Jugador 2"];
-    });
-    if(group){
-      document.getElementById("cloud-reload").onclick=()=>cloudAction(()=>cloudLoadGroup(group,true));
-      document.getElementById("cloud-import").onclick=()=>cloudAction(cloudImportLocal);
-      const showInvite=async(rotate_code)=>{
-        try{if(rotate_code&&!confirm("¿Invalidar el código anterior? Los miembros actuales conservarán el acceso."))return;const code=await cloudRpc("get_family_invite",{target_family:group.id,rotate_code});document.getElementById("cloud-invite-result").textContent=code}catch(error){cloud.error=error.message;cloudUpdateStatus()}
-      };
-      if(group.owner_id===cloud.user.id){document.getElementById("cloud-invite").onclick=()=>showInvite(false);document.getElementById("cloud-rotate").onclick=()=>showInvite(true)}
-      document.getElementById("cloud-history").onclick=renderCloudHistory;
+export const familyService = createFamilyService(CLOUD_CONFIG, localStorage, {
+  read: () => ({ profiles: [...profiles], categories: [...customCategories], words: [...customWords] }),
+  apply: (data, reset) => {
+    applyLibraryData(data);
+    if (reset) {
+      names = ["Jugador 1", "Jugador 2"];
+      impostorSettings.category = "";
+      cloudApplySettings(defaultGameSettings);
     }
-  }
-  window.scrollTo(0,0);
-}
-async function cloudAction(action){
-  if(cloud.busy)return;cloud.busy=true;cloud.error="";
-  const buttons=app.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);cloudUpdateStatus();
-  try{await action()}catch(error){cloud.error=error.message||"No se pudo conectar a la familia."}
-  finally{cloud.busy=false;if(cloud.panel)renderCloudPanel();else cloudUpdateStatus()}
-}
-function renderCloudHistory(){
-  const history=cloud.history.filter(x=>x&&typeof x.date==="string"&&Array.isArray(x.players)&&Array.isArray(x.winners)).sort((a,b)=>b.date.localeCompare(a.date));
-  const who=history.filter(x=>x.game==="who");const imp=history.filter(x=>x.game==="impostor");const mime=history.filter(x=>x.game==="mime");const taboo=history.filter(x=>x.game==="taboo");
-  const counts=new Map();for(const match of history)for(const name of match.winners)if(typeof name==="string")counts.set(name,(counts.get(name)||0)+1);
-  app.innerHTML='<div class="top"><div class="brand">Historial</div><button class="home-link" id="history-back">Volver</button></div><section class="panel cloud-section"><h2>Estadísticas</h2><p>¿Quién soy?: '+who.length+' partidas · Impostor: '+imp.length+' partidas · Mímica: '+mime.length+' partidas · Tabú: '+taboo.length+' partidas</p><h3>Victorias</h3>'+([...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([name,count])=>'<div class="alive-row"><span>'+escapeHtml(name)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="small">Todavía no hay partidas.</p>')+'</section><section class="panel cloud-section"><h2>Partidas recientes</h2>'+history.slice(0,100).map(x=>'<div class="cloud-match"><strong>'+(x.game==="who"?"¿Quién soy?":x.game==="mime"?"Mímica":x.game==="taboo"?"Tabú":"Impostor")+'</strong><span class="small">'+escapeHtml(new Date(x.date).toLocaleString("es-CR"))+'</span><p>Ganadores: '+x.winners.map(escapeHtml).join(", ")+'</p><p class="small">'+x.players.map(p=>escapeHtml(p?.name||"")+(Number.isFinite(p?.score)?" · "+p.score+" pts":"")).join(", ")+'</p></div>').join("")+'</section>';
-  document.getElementById("history-back").onclick=renderCloudPanel;
-}
-export async function initializeLegacyAuth(){
-  cloud.session=cloudRead(CLOUD_SESSION_KEY,null);
-  const hash=new URLSearchParams(location.hash.slice(1));
-  if(hash.get("access_token")&&hash.get("refresh_token")){
-    cloudSaveSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});
-    history.replaceState(null,"",location.pathname+location.search);
-  }
-  if(!cloud.session)return;
-  cloud.busy=true;
-  try{await cloudGetUser();await cloudLoadFamilies();const id=localStorage.getItem(CLOUD_GROUP_KEY);if(cloud.families.some(f=>f.id===id))await cloudSelectGroup(id)}
-  catch(error){cloud.error="No se pudo conectar. "+error.message}
-  finally{cloud.busy=false}
-  cloudUpdateStatus();
-}
-export function openLegacyFamily() {
-  if (cloud.busy) return false;
-  renderCloudPanel();
-  app.hidden = false;
-  return true;
+    cloudApplySettings(data.settings);
+  },
+  settings: cloudGetSettings,
+});
+
+export function initializeLegacyAuth() {
+  return familyService.initialize(consumeAuthFragment(location, history));
 }
 
 export async function openLegacyGame(game, isCurrent) {
-  if (cloud.busy) return false;
-  if (cloud.group) {
-    cloud.busy = true;
-    try {
-      await cloudLoadGroup(cloud.group, true);
-    } catch (error) {
-      cloud.error = error.message;
-      cloudUpdateStatus();
-      if (isCurrent()) {
-        alert("No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.");
-      }
-      return false;
-    } finally {
-      cloud.busy = false;
-    }
-  }
+  const ready = await familyService.refreshForGame();
   if (!isCurrent()) return false;
+  if (!ready) {
+    alert("No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.");
+    return false;
+  }
   activeGame = game;
-  cloud.panel = false;
   if (game === "who") renderSetup();
   else if (game === "mime") renderMimeSetup();
   else if (game === "taboo") renderTabooSetup();
@@ -878,5 +673,3 @@ export async function openLegacyGame(game, isCurrent) {
   window.scrollTo(0, 0);
   return true;
 }
-
-export { cloudStatus as getFamilyStatus };

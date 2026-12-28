@@ -1,14 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { FamilyPage } from "../features/family/FamilyPage";
 import { HomePage } from "../features/home/HomePage";
 import { games } from "../features/home/games";
 import {
-  getFamilyStatus,
-  openLegacyFamily,
+  familyService,
   openLegacyGame,
   resetLegacyScreen,
   setHomeNavigation,
-  subscribeToFamilyStatus,
 } from "../legacy/app.js";
 
 const familyPath = "/familia";
@@ -17,9 +16,9 @@ export function App({ authReady }: { authReady: Promise<void> }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [showHome, setShowHome] = useState(pathname === "/");
-  const familyStatus = useSyncExternalStore(
-    subscribeToFamilyStatus,
-    getFamilyStatus,
+  const { status: familyStatus } = useSyncExternalStore(
+    familyService.subscribe,
+    familyService.getSnapshot,
   );
 
   useEffect(() => setHomeNavigation(() => navigate("/")), [navigate]);
@@ -34,16 +33,18 @@ export function App({ authReady }: { authReady: Promise<void> }) {
         setShowHome(true);
         return;
       }
+      if (pathname === familyPath) {
+        setShowHome(false);
+        return;
+      }
       const game = games.find((entry) => entry.path === pathname);
-      if (!game && pathname !== familyPath) {
+      if (!game) {
         void navigate("/", { replace: true });
         return;
       }
       await authReady;
       if (!current) return;
-      const opened = game
-        ? await openLegacyGame(game.id, () => current)
-        : openLegacyFamily();
+      const opened = await openLegacyGame(game.id, () => current);
       if (!current) return;
       if (opened) setShowHome(false);
       else void navigate("/", { replace: true });
@@ -53,6 +54,11 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     };
   }, [authReady, navigate, pathname]);
 
+  if (pathname === familyPath) {
+    return (
+      <FamilyPage service={familyService} onHome={() => void navigate("/")} />
+    );
+  }
   if (!showHome) return null;
   return (
     <HomePage
