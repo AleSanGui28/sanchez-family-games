@@ -11,9 +11,10 @@
 - [x] Fijar el original y preparar pruebas iniciales de caracterización y regresión visual en Windows.
 - [x] Incorporar React, TypeScript estricto y Vite. Migrar la portada y validar su paridad.
 - [x] Migrar configuración, guía y pantallas de partida de ¿Quién soy? a React y comparar con el original.
-- [ ] Extraer el controlador restante de ¿Quién soy? y migrar Impostor, Mímica y Tabú con Playwright MCP.
-- [ ] Ampliar pruebas de reglas, equipos, sensores y componentes. Arrancar la configuración de Supabase local con Docker, conectar el frontend y validar Auth y RLS.
-- [ ] Fijar entorno visual y cobertura de CI, validar el build de Pages y preparar despliegue y reversión para aprobación.
+- [x] Migrar Impostor, Mímica y Tabú y extraer los cuatro controladores a TypeScript.
+- [x] Preparar calidad, cobertura inicial, CI y publicación manual con reversión.
+- [ ] Migrar el panel familiar y separar el repositorio de datos. Arrancar Supabase con Docker y validar Auth, RLS y sincronización reales.
+- [ ] Probar sensores físicos y ampliar cobertura del flujo completo. Ejecutar CI en GitHub y solicitar autorización de publicación.
 
 ## Propuestas, no aprobadas para implementar
 - Considerar otros juegos familiares solo si el usuario los solicita.

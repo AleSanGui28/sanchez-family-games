@@ -24,4 +24,6 @@ npx supabase db query --read-only "select schemaname, tablename, rowsecurity fro
 
 La consulta debe devolver cuatro tablas con `rowsecurity` habilitado. Usa `npm run db:stop` para detener la instancia. `npm run db:status` muestra las direcciones y claves generadas localmente. Mantén las claves administrativas fuera del repositorio y del navegador.
 
-El frontend conserva su configuración de Supabase publicada incluso cuando se abre desde localhost. Para probar de extremo a extremo con esta instancia falta conectar la configuración local del frontend.
+Para conectar el frontend, copia `.env.example` a `.env.local-supabase.local`, coloca la clave **publishable** local en `VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY` y ejecuta `npm run dev:local`. Abre `http://127.0.0.1:5174/sanchez-family-games/`. Ese modo usa el puerto 54321 y su origen separado mantiene las sesiones locales fuera del modo de desarrollo habitual. Usa cuentas ficticias.
+
+`npm run test:supabase` comprueba Auth real, creación de dos familias, bloqueo de lecturas y escrituras cruzadas y acceso tras una invitación. La prueba se comunica solo con loopback y crea dos cuentas y dos familias ficticias en cada ejecución. Requiere los servicios locales iniciados y confirmación de correo desactivada en la configuración local.

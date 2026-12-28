@@ -15,6 +15,9 @@
 | Referencia fijada a Git | Servir el commit `d5c4e099ed20687c38206c24571ea706da2313af` en pruebas para reproducir el original después de actualizar GitHub Pages. |
 | Portada React y juegos en transición | Usar raíces DOM separadas para migrar por funcionalidad y mantener el mismo estado de sesión y partidas dentro de la aplicación. |
 | Navegación con fragmentos | Permitir enlaces directos en GitHub Pages. Consumir primero el fragmento heredado de Supabase Auth. |
+| Controladores de juego tipados | Separar flujo y datos visibles. Compartir turnos y reloj entre Mímica y Tabú, con cartas y penalizaciones específicas. |
+| CI visual contra el original | Renderizar el commit fijado y el candidato en el mismo runner Linux. Las capturas reproducibles de Windows permanecen versionadas. |
+| Supabase de desarrollo en origen separado | Usar una URL fija de loopback y una clave publicable local, aislando el almacenamiento del navegador y el retorno de Auth. |
 | ChatGPT + VS Code | Ambos editan el repo con Git; documentación pública segura actúa como contexto compartido. |
 
 Al decidir cambios futuros, registrar el motivo y distinguir decisiones aprobadas de propuestas. Evitar incluir datos privados.

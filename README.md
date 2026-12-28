@@ -15,12 +15,15 @@ En la rama de migración, abre http://127.0.0.1:5173/sanchez-family-games/. Usa 
 
 ## Pruebas de caracterización
 
-Con Node.js 22.13 o posterior dentro de la serie 22:
+Con la versión de Node.js indicada en `.node-version`:
 
 ```bash
 npm ci
 npx playwright install chromium firefox webkit
 npm test
+npm run lint
+npm run format:check
+npm run test:coverage
 npm run test:e2e
 npm run test:visual
 ```
@@ -43,3 +46,5 @@ Consulta [la guía de pruebas](docs/TESTING.md) para reproducir el original y co
 - ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
 
 Ambos frontends apuntan a la misma base de datos. GitHub Pages se despliega desde main; ChatGPT Sites requiere publicación separada. Los sensores de inclinación requieren HTTPS y permisos del navegador.
+
+Consulta [publicación y reversión](docs/DEPLOYMENT.md) para la rama de migración.

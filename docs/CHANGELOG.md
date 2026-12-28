@@ -2,6 +2,13 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Controladores y pantallas de los cuatro juegos
+
+- Migrar Impostor, Mímica y Tabú a React y extraer los controladores de los cuatro juegos a TypeScript.
+- Añadir pruebas de voto privado, empate, pausa, rotación por equipos y términos prohibidos.
+- Configurar formato, lint, cobertura de lógica pura, CI, publicación manual y build de reversión. La ejecución remota de workflows queda pendiente.
+- Incorporar el modo local de Supabase y una prueba de Auth y RLS que requiere la instancia local iniciada.
+
 ## Pantallas de ¿Quién soy? en React
 
 - Migrar configuración, guía, perfiles, equipos, palabra personalizada, turnos, pausa, recuperación, marcador y resultados.
