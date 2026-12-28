@@ -3,7 +3,7 @@
 ## Frontend actual
 
 - En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el bloque principal y estilos compatibles en `src/app/styles/legacy.css`.
-- Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base `/sanchez-family-games/`.
+- Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base de cada compilación.
 - `src/features/who-am-i/` renderiza en React la configuración, la guía y todas las pantallas de turno de ¿Quién soy?. Un adaptador entrega modelos de vista y acciones al módulo. Al salir, el router desmonta la raíz y detiene los efectos de la partida.
 - Los cuatro juegos usan controladores TypeScript. ¿Quién soy? y el flujo de roles/votos de Impostor tienen controladores propios. Mímica y Tabú comparten el ciclo de reloj, pausa, turno y marcador, con diferencias explícitas para sus mazos y penalizaciones.
 - `src/legacy/app.js` mantiene el banco, perfiles, ajustes y candidatos de mazo. Adapta esos datos a los controladores de juego y al servicio familiar. La ruta `#/familia` monta el panel React en la raíz de navegación.
@@ -31,6 +31,9 @@ Supabase Auth + PostgreSQL. La migración original está en `supabase/migrations
 ## Publicación y desarrollo local
 
 GitHub Pages publica main, sin dominio comprado. ChatGPT Sites tiene un despliegue separado, aunque puede apuntar al mismo backend. Un commit en GitHub no actualiza por sí solo ChatGPT Sites.
+
+- `npm run build` genera `dist/` para GitHub Pages bajo `/sanchez-family-games/`. El workflow manual admite la compilación candidata y la reversión al original. Antes de fusionar la migración, cambiar la fuente de Pages a GitHub Actions.
+- `npm run build:sites` genera `dist/` para la raíz del sitio existente de ChatGPT Sites. Cada compilación solicita su propia URL pública de retorno para Supabase Auth. Ambas URLs deben estar autorizadas en Supabase antes de publicar.
 
 ```bash
 git clone https://github.com/AleSanGui28/sanchez-family-games.git

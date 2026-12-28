@@ -28,6 +28,8 @@ La migración del panel familiar pasó 41 pruebas de Vitest, 57 E2E y 17 casos v
 
 Supabase arrancó con Docker Desktop y WSL 2 en Windows. `npm run test:supabase` pasó con cuentas ficticias y PostgreSQL confirmó RLS en las cuatro tablas de datos familiares. Con Playwright MCP se crearon dos cuentas en sesiones aisladas, se guardó un perfil de ¿Quién soy? y se comprobó que la cuenta invitada podía verlo tras unirse a la familia y recargar el juego.
 
+La vista previa de `npm run build:sites` cargó los logos desde la raíz y abrió ¿Quién soy? tras recargar su enlace directo. En Playwright MCP se interceptó el registro para comprobar la URL de retorno enviada a Supabase sin crear cuentas alojadas.
+
 ## Comparación visual
 
 Inspecciona original y candidato con Playwright MCP, usando la misma resolución y estado. Para probar el build del candidato, ejecuta `npm run build` y `npm run preview`. Luego establece `PLAYWRIGHT_TARGET_URL` a `http://127.0.0.1:4173/sanchez-family-games/` y ejecuta las suites E2E y visual. El escenario de navegación hash solo se ejecuta contra el candidato. Compara capturas en el mismo sistema operativo, con la misma versión de Chromium y las mismas fuentes.

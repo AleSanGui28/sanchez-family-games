@@ -569,7 +569,13 @@ const impostorController = createImpostorController({
 });
 
 // Family cloud sync. The project URL and publishable key are safe to expose; authorization is enforced by RLS.
-const CLOUD_CONFIG = getLocalCloudConfig(import.meta.env.MODE, import.meta.env.VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY) ?? { ...{"url": "https://rezpoztdijcwzhdzywkw.supabase.co", "key": "sb_publishable_v1Aevh4G7d8CChUv2TGdMg_yGpU-1Rc"}, redirectUrl: "https://alesangui28.github.io/sanchez-family-games/" };
+const CLOUD_CONFIG = getLocalCloudConfig(import.meta.env.MODE, import.meta.env.VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY) ?? {
+  url: "https://rezpoztdijcwzhdzywkw.supabase.co",
+  key: "sb_publishable_v1Aevh4G7d8CChUv2TGdMg_yGpU-1Rc",
+  redirectUrl: import.meta.env.MODE === "sites"
+    ? "https://quien-soy-ale.justcarrot128.chatgpt.site/"
+    : "https://alesangui28.github.io/sanchez-family-games/",
+};
 function applyLibraryData(data){
   for(const key of Object.keys(bank))delete bank[key];
   for(const [key,value] of Object.entries(baseBank))Object.defineProperty(bank,key,{value:JSON.parse(JSON.stringify(value)),enumerable:true,writable:true,configurable:true});

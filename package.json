@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "dev:local": "vite --host 127.0.0.1 --mode local-supabase",
     "build": "tsc --noEmit && vite build",
+    "build:sites": "tsc --noEmit && vite build --mode sites",
     "build:original": "node scripts/build-original.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",

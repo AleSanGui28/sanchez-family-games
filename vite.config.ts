@@ -14,7 +14,7 @@ export default defineConfig(({ mode, command }) => {
     getLocalCloudConfig(mode, env.VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY);
   }
   return {
-    base: "/sanchez-family-games/",
+    base: mode === "sites" ? "/" : "/sanchez-family-games/",
     plugins: [react()],
     server:
       mode === localSupabaseMode

@@ -2,8 +2,10 @@
 
 ## Confirmados / pendientes de revisión
 
-- [ ] Verificar la configuración de Site URL y redirect allowlist de Supabase Auth después del cambio a https://alesangui28.github.io/sanchez-family-games/. La redirección del frontend de GitHub ya fue actualizada; la configuración del backend quedó pendiente de verificar/ajustar. Requiere autorización para realizar cambios.
-- [ ] Si hace falta, actualizar/publicar ChatGPT Sites por separado para que mantenga paridad con el repo y el enlace de autenticación. No hacerlo como efecto secundario de una edición documental.
+- [ ] Confirmar que Supabase Auth permite las URLs de retorno `https://alesangui28.github.io/sanchez-family-games/` y `https://quien-soy-ale.justcarrot128.chatgpt.site/`. Verificar un enlace real de confirmación en cada sitio al publicar.
+- [ ] Cambiar la fuente de GitHub Pages a GitHub Actions antes del merge y ejecutar el workflow manual de publicación desde `main`.
+- [ ] Publicar la compilación raíz en el proyecto existente de ChatGPT Sites a partir del mismo commit de lanzamiento.
+- [x] Confirmar en Supabase alojado las tablas de familia, RLS activo y las firmas RPC que usa el frontend. La migración local crea un esquema desde cero y el backend alojado ya tiene esas tablas.
 - [ ] Hacer pruebas de regresión de los cuatro módulos, especialmente sensores reales en horizontal, pausa, equipos, duplicados, perfiles y datos compartidos. No asumir cobertura de pruebas automatizadas.
 
 ## Migración React aprobada

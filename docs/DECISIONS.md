@@ -10,6 +10,7 @@
 | Palabras personalizadas reutilizables | Guardado explícito, categoría seleccionada o nueva y validación de duplicados. |
 | Perfiles reutilizables | Distinguir eliminar a un jugador de la partida de borrar su perfil guardado. |
 | GitHub público y Pages gratuito | URL https://alesangui28.github.io/sanchez-family-games/; no hay dominio comprado. |
+| Compilaciones por destino | GitHub Pages sirve bajo `/sanchez-family-games/` y ChatGPT Sites sirve desde la raíz. Ambos usan el backend compartido y cada destino solicita su propia URL de retorno de Auth. |
 | Supabase como backend compartido | Una fuente de datos de familia para las publicaciones, con Auth/RLS y modo local. |
 | Migración React y TypeScript aprobada | Caracterizar el comportamiento y el diseño del original antes de incorporar React y Vite. |
 | Referencia fijada a Git | Servir el commit `d5c4e099ed20687c38206c24571ea706da2313af` en pruebas para reproducir el original después de actualizar GitHub Pages. |

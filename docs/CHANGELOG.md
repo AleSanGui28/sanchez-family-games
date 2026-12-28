@@ -2,6 +2,10 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Preparación de publicación
+
+- Añadir la compilación para la raíz de ChatGPT Sites, con retorno de Auth para su propio dominio, e incluirla en CI.
+
 ## Validación de Supabase local
 
 - Verificar Auth, aislamiento entre familias por RLS y persistencia de un perfil compartido entre dos sesiones de navegador con Supabase local.
