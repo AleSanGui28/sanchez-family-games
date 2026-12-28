@@ -1,8 +1,11 @@
-import { renderWhoSetup, renderWhoTurn, unmountWhoScreen } from "../features/who-am-i/mount-who-screen";
-import { getWordScore, getTurnProgress } from "../features/who-am-i/domain/turn-rules";
-import { gameLogos } from "../shared/game-logos";
+import { getLocalCloudConfig } from "../shared/local-cloud";
+import { createImpostorController, renderImpostorSettings } from "../features/impostor/controller";
+import { maxImpostors } from "../features/impostor/domain/ballot";
+import { unmountGameScreen } from "../shared/mount-game-screen";
+import { renderWhoSetup } from "../features/who-am-i/mount-who-screen";
+import { createWhoController } from "../features/who-am-i/controller";
+import { createTimedGameController, renderTimedSetup } from "../features/timed-turns/controller";
 import { cleanWord, normalizeWord, validCategoryName } from "../shared/words/normalization";
-import { createTiltDetector } from "../features/who-am-i/domain/tilt-detector";
 
 "use strict";
 const bank={
@@ -111,53 +114,8 @@ function addWordToCategory(value,category,level="easy"){
   return {ok:true,message:"Palabra guardada en "+category+" ("+(level==="easy"?"fácil":"difícil")+")."};
 }
 const app=document.getElementById("app");
-let motionAvailable=false,motionRequested=false,motionSampled=false,motionTimeout=null,feedbackTimeout=null,tiltStatus="";
-const tiltDetector=createTiltDetector(direction=>gestureAnswer(direction==="up"));
-let gestureFeedback = null;
-function setTiltStatus(message) {
-  if (tiltStatus === message) return;
-  tiltStatus = message;
-  if (state?.phase === "playing" && mode === "forehead") renderPlay();
-}
-function gestureAnswer(correct) {
-  if (!state || state.phase !== "playing" || mode !== "forehead") return;
-  tiltDetector.reset();
-  gestureFeedback = correct ? "correct" : "pass";
-  answer(correct);
-  if (navigator.vibrate) navigator.vibrate(correct ? 70 : [40, 30, 40]);
-  if (state.phase === "playing") {
-    clearTimeout(feedbackTimeout);
-    feedbackTimeout = setTimeout(() => {
-      gestureFeedback = null;
-      if (state?.phase === "playing") renderPlay();
-    }, 350);
-  }
-}
-function handleOrientation(event){
-  if(!state||state.phase!=="playing"||mode!=="forehead"||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
-  motionSampled=true;motionAvailable=true;clearTimeout(motionTimeout);
-  const armed=tiltDetector.sample(event.beta,event.gamma,performance.now());
-  setTiltStatus(armed?"Listo · ↑ acierto / ↓ pasar":"Vuelve a la pantalla perpendicular al suelo");
-}
-function resetOnScreenRotation(){
-  if(!state||state.phase!=="playing"||mode!=="forehead")return;
-  tiltDetector.reset();setTiltStatus("Vuelve a la pantalla perpendicular al suelo");
-}
-async function enableMotion(){
-  if(motionRequested)return;
-  motionRequested=true;
-  try {
-    if(typeof DeviceOrientationEvent==="undefined")throw new Error("Unsupported");
-    if(typeof DeviceOrientationEvent.requestPermission==="function"){
-      const permission=await DeviceOrientationEvent.requestPermission();
-      if(permission!=="granted")throw new Error("Denied");
-    }
-    window.addEventListener("deviceorientation",handleOrientation,true);
-    motionAvailable=true;
-  }catch(error){motionAvailable=false}
-}
 let timeLimited=true,attemptLimit=0,bonusSeconds=0,passPenalty=0,recoverEnabled=false,tieEnabled=false,winTarget=0;
-let mode="classic", wordSource="random", competition="individual", teamNames=["Equipo 1","Equipo 2"], teamAssignments=[0,1], categories=new Set(["Personajes","Videojuegos","Fútbol","Películas y series"]), names=["Jugador 1","Jugador 2"], duration=60, rounds=3, difficulty="mixed", state=null, clock=null;
+let mode="classic", wordSource="random", competition="individual", teamNames=["Equipo 1","Equipo 2"], teamAssignments=[0,1], categories=new Set(["Personajes","Videojuegos","Fútbol","Películas y series"]), names=["Jugador 1","Jugador 2"], duration=60, rounds=3, difficulty="mixed";
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const shuffle=array=>{for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}return array};
 const PROFILE_STORAGE_KEY="quien-soy-player-profiles-v1";
@@ -219,17 +177,6 @@ function removeProfile(id){
   if(!confirm("¿Eliminar el perfil de "+profile.name+"?"))return;
   if(writeProfiles(profiles.filter(item=>item.id!==id))){editingProfileId=null;profileMessage="Perfil eliminado. Los jugadores de esta partida no cambian."}
   renderSetup();
-}
-function profilePanel(){
-  return `<section class="profile-panel"><div class="profile-heading"><h3>Perfiles guardados</h3><span class="small">${profiles.length}</span></div><p class="small profile-description">Guarda un jugador con su botón «Guardar», y úsalo en tus próximas partidas.</p><div class="profile-list">${profiles.length?profiles.map(profile=>`<div class="profile-item"><span class="profile-avatar" aria-hidden="true">${escapeHtml(initials(profile.name))}</span>${editingProfileId===profile.id?`<form class="profile-edit" data-edit-form="${escapeHtml(profile.id)}"><input aria-label="Editar nombre del perfil" maxlength="24" value="${escapeHtml(profile.name)}" required><div class="profile-edit-actions"><button type="submit" class="profile-use">Guardar</button><button type="button" class="profile-link" data-cancel-edit>Cancelar</button></div></form>`:`<div class="profile-name"><strong>${escapeHtml(profile.name)}</strong><div class="profile-edit-actions"><button type="button" class="profile-link" data-edit-profile="${escapeHtml(profile.id)}">Editar</button><button type="button" class="profile-link" data-delete-profile="${escapeHtml(profile.id)}">Eliminar</button></div></div><button type="button" class="profile-use" data-use-profile="${escapeHtml(profile.id)}">Usar</button>`}</div>`).join(""):`<div class="profile-empty">Todavía no tienes perfiles guardados.</div>`}</div><p class="small profile-description">${cloud.group?"Se sincronizan con tu familia.":"Se guardan únicamente en este navegador."}</p><div class="profile-notice" role="status">${escapeHtml(profileMessage)}</div></section>`;
-}
-function bindProfiles(){
-  app.querySelectorAll("[data-save-player]").forEach(button=>button.onclick=()=>savePlayerProfile(Number(button.dataset.savePlayer)));
-  app.querySelectorAll("[data-use-profile]").forEach(button=>button.onclick=()=>useProfile(button.dataset.useProfile));
-  app.querySelectorAll("[data-edit-profile]").forEach(button=>button.onclick=()=>{editingProfileId=button.dataset.editProfile;profileMessage="";renderSetup();app.querySelector("[data-edit-form] input")?.focus()});
-  app.querySelectorAll("[data-delete-profile]").forEach(button=>button.onclick=()=>removeProfile(button.dataset.deleteProfile));
-  app.querySelectorAll("[data-cancel-edit]").forEach(button=>button.onclick=()=>{editingProfileId=null;renderSetup()});
-  app.querySelectorAll("[data-edit-form]").forEach(form=>form.onsubmit=event=>{event.preventDefault();renameProfile(form.dataset.editForm,form.querySelector("input").value)});
 }
 const teamColors=["#dfff80","#a994ff","#fc8db5","#87d9ff"];
 function syncTeamAssignments(){
@@ -327,22 +274,6 @@ const gameGuides={
     ]
   }
 };
-function gameHelpMarkup(game){
-  const guide=gameGuides[game];
-  return `<button type="button" class="help-button ${game==="impostor"?"help-red":""}" id="open-game-help"><span class="help-icon" aria-hidden="true">?</span><span><strong>Cómo jugar</strong><small>Reglas y guía paso a paso</small></span><span class="help-chevron" aria-hidden="true">›</span></button><dialog class="game-help-dialog ${game==="impostor"?"help-red":""}" id="game-help-dialog" aria-labelledby="game-help-title"><div class="help-dialog-shell"><header class="help-header"><div><div class="small">Sánchez Family Games</div><h2 id="game-help-title">${guide.title}</h2></div><button type="button" class="help-close" id="close-game-help" aria-label="Cerrar instrucciones">✕</button></header><div class="help-content"><p class="help-intro">${guide.intro}</p>${guide.sections.map(section=>`<section class="help-section"><h3>${section.title}</h3>${section.text?`<p>${section.text}</p>`:""}${section.steps?`<ol class="help-steps">${section.steps.map(([heading,description])=>`<li><strong>${heading}</strong><p>${description}</p></li>`).join("")}</ol>`:""}${section.items?`<dl class="help-definitions">${section.items.map(([heading,description])=>`<div><dt>${heading}</dt><dd>${description}</dd></div>`).join("")}</dl>`:""}</section>`).join("")}</div><footer class="help-footer"><button type="button" class="primary" id="help-done">¡Entendido!</button></footer></div></dialog>`;
-}
-function bindGameHelp(){
-  const trigger=document.getElementById("open-game-help"),dialog=document.getElementById("game-help-dialog");
-  if(!trigger||!dialog)return;
-  const close=()=>dialog.close();
-  trigger.onclick=()=>{
-    if(!dialog.open){dialog.showModal();dialog.querySelector(".help-content").scrollTop=0;document.getElementById("close-game-help").focus()}
-  };
-  document.getElementById("close-game-help").onclick=close;
-  document.getElementById("help-done").onclick=close;
-  dialog.addEventListener("click",event=>{if(event.target===dialog)close()});
-  dialog.addEventListener("close",()=>trigger.focus());
-}
 function startConfiguredWhoGame() {
   if (names.length < 2) return { section: "players", message: "Necesitas al menos 2 jugadores para empezar." };
   if (competition === "teams") {
@@ -364,7 +295,7 @@ function startConfiguredWhoGame() {
     };
   }
   names = names.map((name, index) => name.trim() || "Jugador " + (index + 1));
-  startGame();
+  whoController.start();
   return null;
 }
 
@@ -382,8 +313,7 @@ function renderSetup() {
   if (activeGame === "mime") { renderMimeSetup(); return; }
   if (activeGame === "impostor") { renderImpostorSetup(); return; }
   activeGame = "who";
-  stopTurnClock();
-  state = null;
+  whoController.reset();
   syncTeamAssignments();
 
   renderWhoSetup(app, {
@@ -428,281 +358,35 @@ function renderSetup() {
   });
 }
 function makeDeck(){const cards=[],seen=new Set();for(const category of categories){const group=bank[category];const words=difficulty==="mixed"?[...group.easy,...group.hard]:group[difficulty];for(const word of words){const key=normalizeWord(word);if(seen.has(key))continue;seen.add(key);cards.push({word,category,icon:group.icon})}}return shuffle(cards)}
-function startGame(){
-  cloudSaveSettings("who");
-  syncTeamAssignments();
-  const players=names.map(name=>({name,score:0}));
-  const teams=competition==="teams"?teamNames.map((_,index)=>({name:displayTeamName(index),color:teamColors[index],members:teamAssignments.flatMap((team,playerIndex)=>team===index?[playerIndex]:[])})):null;
-  state={deck:makeDeck(),players,teams,turn:0,results:[],card:null,phase:"ready",deadline:0,bonusByEntry:{},tie:null,targetReached:false};
-  ready();
-}
-function turnsPerRound(){return state.teams?state.teams.length:state.players.length}
-function totalTurns(){return winTarget>0?Infinity:turnsPerRound()*rounds}
-function activeIndex(){return state.tie?state.tie.indices[state.tie.position]:state.turn%turnsPerRound()}
-function activeTeam(){return state.teams?state.teams[activeIndex()]:null}
-function round(){return state.tie?state.tie.round:Math.floor(state.turn/turnsPerRound())+1}
-function roundLabel(){return state.tie?"Desempate · ronda "+state.tie.round:winTarget>0?"Ronda "+round()+" · Meta "+winTarget+" pts":"Ronda "+round()+"/"+rounds}
-function player(){
-  const team=activeTeam();
-  const rotation=state.tie?Math.floor(state.turn/turnsPerRound())+state.tie.round-1:round()-1;
-  return team?state.players[team.members[rotation%team.members.length]]:state.players[activeIndex()];
-}
-function teamScore(team){return team.members.reduce((total,index)=>total+state.players[index].score,0)}
-function activeScore(){if(state.tie)return state.tie.scores[activeIndex()]||0;const team=activeTeam();return team?teamScore(team):player().score}
-function changeScore(delta){
-  if(state.tie)state.tie.scores[activeIndex()]=(state.tie.scores[activeIndex()]||0)+delta;
-  else player().score+=delta;
-}
-function timed(){return timeLimited}
-function remainingTime(){return timed()?Math.max(0,state.deadline-Date.now()):Infinity}
-function timeText(remaining){return timed()?Math.ceil(remaining/1000):"∞"}
-function turnSeconds(){return duration+(timed()?(state.bonusByEntry[activeIndex()]||0):0)}
-function progressPercent(remaining){return getTurnProgress(remaining,state.turnBudget)}
-function stopTurnClock(){
-  gestureFeedback = null;
-  clearInterval(clock);clearTimeout(motionTimeout);clearTimeout(feedbackTimeout);tiltDetector.reset();
-}
-function setupMotionForTurn(){
-  if(mode!=="forehead")return;
-  tiltDetector.reset();motionSampled=false;clearTimeout(motionTimeout);
-  tiltStatus=motionAvailable?"Mantén la pantalla perpendicular al suelo":"Sensor no disponible · usa botones o desliza";
-  motionTimeout=setTimeout(()=>{if(!motionSampled)setTiltStatus("Sensor no disponible · usa botones o desliza")},1800);
-}
-function startTurnClock(){
-  state.phase="playing";setupMotionForTurn();renderPlay();
-  if(state.phase==="playing"&&timed())clock=setInterval(updateTimer,100);
-}
-function competitionEntries(){
-  const entries=state.teams?state.teams.map(team=>({name:team.name,color:team.color,score:teamScore(team),members:team.members.map(index=>state.players[index].name)})):state.players;
-  return entries.map((entry,index)=>({...entry,index,tieScore:state.tie?.scores[index]||0}));
-}
-function nextCard(){
-  if(state.deferred?.length){const next=state.deferred.shift();state.card=next.card;state.attemptsLeft=next.attemptsLeft;return}
-  if(!state.deck.length){state.deck=makeDeck();if(state.deck.length>1&&state.deck.at(-1).word===state.card?.word)state.deck.unshift(state.deck.pop())}
-  state.card={...state.deck.pop(),recovered:false};state.attemptsLeft=attemptLimit;
-}
-function ready() {
-  clearInterval(clock);
-  state.phase = "ready";
-  state.results = [];
-  state.recoverQueue = [];
-  state.deferred = [];
-  state.attemptsLeft = attemptLimit;
-  state.targetReached = false;
-  if (customWordMode()) state.card = null;
-  else nextCard();
+const whoController = createWhoController({
+  container: app,
+  prepare: () => {
+    syncTeamAssignments();
+    return {
+      settings: { mode, wordSource, competition, difficulty, duration, rounds, timeLimited,
+        attemptLimit, bonusSeconds, passPenalty, recoverEnabled, tieEnabled, winTarget },
+      names: [...names],
+      teams: competition === "teams" ? teamNames.map((_, index) => ({
+        name: displayTeamName(index), color: teamColors[index],
+        members: teamAssignments.flatMap((team, playerIndex) => team === index ? [playerIndex] : []),
+      })) : null,
+    };
+  },
+  makeDeck,
+  getCategories: () => Object.entries(bank).map(([name, category]) => ({ name, icon: category.icon })),
+  icons: customCategoryIcons,
+  findDuplicates: existingWordCategories,
+  createCategory: createCustomCategory,
+  saveWord: addWordToCategory,
+  saveSettings: () => cloudSaveSettings("who"),
+  saveResult: (winners, players, gameMode) => cloudRecordHistory("who", winners, players, { mode: gameMode }),
+  setup: renderSetup,
+  home: renderHome,
+});
 
-  renderWhoTurn(app, {
-    phase: "ready", mode, custom: customWordMode(), player: player().name,
-    round: roundLabel(), team: activeTeam(), seconds: timed() ? turnSeconds() : null,
-    onStart: async () => {
-      if (mode === "classic") {
-        if (customWordMode()) enterCustomWord();
-        else reveal();
-        return;
-      }
-      const match = state;
-      await enableMotion();
-      if (state === match && state.phase === "ready") begin();
-    },
-    onExit: quitWhoMatch,
-  });
-  window.scrollTo(0, 0);
-}
-function saveCustomWord(value,category=""){
-  if(!state||state.phase!=="custom-entry")return false;
-  const word=cleanWord(value);
-  if(!word||word.length>80)return false;
-  const chosen=Object.hasOwn(bank,category)?bank[category]:null;
-  state.card={word,category:chosen?category:"Palabra personalizada",icon:chosen?chosen.icon:"✍️"};
-  return true;
-}
-function enterCustomWord() {
-  state.phase = "custom-entry";
-  renderWhoTurn(app, {
-    phase: "custom-entry",
-    player: player().name,
-    categories: Object.entries(bank).map(([name, category]) => ({ name, icon: category.icon })),
-    icons: customCategoryIcons,
-    findDuplicates: existingWordCategories,
-    createCategory: createCustomCategory,
-    saveWord: addWordToCategory,
-    onSubmit: (word, category) => {
-      if (!saveCustomWord(word, category)) return false;
-      begin();
-      return true;
-    },
-    onExit: quitWhoMatch,
-  });
-}
-
-function reveal() {
-  state.phase = "reveal";
-  renderWhoTurn(app, { phase: "reveal", player: player().name, card: state.card, onStart: begin, onExit: quitWhoMatch });
-}
-function begin(){
-  state.turnBudget=timed()?turnSeconds()*1000:Infinity;
-  state.bonusByEntry[activeIndex()]=0;
-  state.deadline=timed()?Date.now()+state.turnBudget:Infinity;
-  state.attemptsLeft=attemptLimit;startTurnClock();
-}
-function pauseTurn(){
-  if(!state||state.phase!=="playing")return;
-  const remaining=remainingTime();
-  if(remaining===0){updateTimer();return}
-  state.remaining=remaining;state.phase="paused";stopTurnClock();renderPause();
-}
-function turnHeader(remaining) {
-  return {
-    player: player().name, round: roundLabel(), team: activeTeam(),
-    score: activeScore(), time: timeText(remaining), progress: timed() ? progressPercent(remaining) : null,
-  };
-}
-function renderPause() {
-  renderWhoTurn(app, { phase: "pause", header: turnHeader(state.remaining), mode, onResume: resumeTurn, onExit: quitWhoMatch });
-}
-function resumeTurn(){
-  if(!state||state.phase!=="paused")return;
-  state.deadline=timed()?Date.now()+state.remaining:Infinity;
-  startTurnClock();
-}
-function renderPlay(remaining = remainingTime()) {
-  const { icon, category } = state.card;
-  renderWhoTurn(app, {
-    phase: "play", header: turnHeader(remaining), mode,
-    card: { icon, category, word: mode === "forehead" ? state.card.word : "" },
-    cardVersion: state.results.length,
-    attempts: attemptLimit > 0 ? state.attemptsLeft : null,
-    penalty: passPenalty,
-    recoveryCount: recoverEnabled ? state.recoverQueue.length : 0,
-    motionStatus: tiltStatus, feedback: gestureFeedback,
-    onPause: pauseTurn, onAnswer: answer, onSwipe: gestureAnswer, onWrong: wrongGuess,
-    onRecover: recoverWord, onFinish: finishTurn, onExit: quitWhoMatch,
-  });
-}
-function updateTimer() {
-  if (!state || state.phase !== "playing" || !timed()) return;
-  const remaining = remainingTime();
-  if (remaining === 0) {
-    state.results.push({ word: state.card.word, correct: false, timeout: true, delta: 0 });
-    finishTurn();
-  } else renderPlay(remaining);
-}
-function checkActiveTurn(){
-  if(!state||state.phase!=="playing")return false;
-  if(remainingTime()===0){updateTimer();return false}return true;
-}
-function wrongGuess(){
-  if(!checkActiveTurn()||!attemptLimit)return;
-  state.attemptsLeft--;
-  if(state.attemptsLeft<=0)resolveWord("attempts");
-  else renderPlay();
-}
-function answer(correct){if(checkActiveTurn())resolveWord(correct?"correct":"pass")}
-function resolveWord(result){
-  const correct=result==="correct",passed=result==="pass",delta=getWordScore(result,passPenalty);
-  changeScore(delta);
-  state.results.push({word:state.card.word,correct,reason:result,delta});
-  if(correct&&timed()&&bonusSeconds>0){
-    if(mode==="forehead"){state.deadline+=bonusSeconds*1000;state.turnBudget+=bonusSeconds*1000}
-    else state.bonusByEntry[activeIndex()]=(state.bonusByEntry[activeIndex()]||0)+bonusSeconds;
-  }
-  if(!state.tie&&winTarget>0&&activeScore()>=winTarget){state.targetReached=true;finishTurn();return}
-  if(passed&&recoverEnabled&&!state.card.recovered&&remainingTime()>0){
-    const recoverable={card:{...state.card,recovered:true},attemptsLeft:state.attemptsLeft};
-    if(mode==="classic"){
-      state.classicRecovery=recoverable;state.remaining=remainingTime();state.phase="recovery-choice";stopTurnClock();renderRecoveryChoice();return;
-    }
-    state.recoverQueue.push(recoverable);
-  }
-  if(mode==="classic"){finishTurn();return}
-  nextCard();renderPlay();
-}
-function renderRecoveryChoice() {
-  renderWhoTurn(app, {
-    phase: "recovery", time: timeText(state.remaining), penalty: passPenalty,
-    onRecover: recoverWord, onFinish: finishTurn, onExit: quitWhoMatch,
-  });
-}
-function recoverWord(){
-  if(state.phase==="recovery-choice"){
-    const saved=state.classicRecovery;state.classicRecovery=null;
-    state.card=saved.card;state.attemptsLeft=saved.attemptsLeft;
-    state.deadline=timed()?Date.now()+state.remaining:Infinity;startTurnClock();return;
-  }
-  if(!checkActiveTurn()||!state.recoverQueue.length)return;
-  state.deferred.unshift({card:state.card,attemptsLeft:state.attemptsLeft});
-  const saved=state.recoverQueue.shift();state.card=saved.card;state.attemptsLeft=saved.attemptsLeft;
-  tiltDetector.reset();renderPlay();
-}
-function tieRank(entry){
-  if(!state.tie)return 0;
-  return state.tie.indices.includes(entry.index)?Number.MAX_SAFE_INTEGER:(state.tie.eliminated?.[entry.index]||0);
-}
-function sortedEntries(){return [...competitionEntries()].sort((a,b)=>b.score-a.score||tieRank(b)-tieRank(a)||b.tieScore-a.tieScore)}
-function leadingEntries(){const entries=sortedEntries();return entries.filter(entry=>entry.score===entries[0].score&&tieRank(entry)===tieRank(entries[0])&&entry.tieScore===entries[0].tieScore)}
-function scoreSnapshot() {
-  const leaders = new Set(leadingEntries().map(entry => entry.index));
-  return sortedEntries().map(entry => ({
-    ...entry, leader: leaders.has(entry.index), showTie: Boolean(state.tie && Object.hasOwn(state.tie.scores, entry.index)),
-  }));
-}
-function finishTurn() {
-  stopTurnClock();
-  state.phase = "summary";
-  const delta = state.results.reduce((sum, result) => sum + result.delta, 0);
-  const isFinal = state.targetReached || (!state.tie && state.turn + 1 >= totalTurns());
-  renderWhoTurn(app, {
-    phase: "summary", player: player().name, team: activeTeam(), delta,
-    target: state.targetReached ? winTarget : null, results: state.results,
-    penalty: passPenalty, scores: scoreSnapshot(), final: isFinal, onNext: advanceTurn, onExit: quitWhoMatch,
-  });
-  window.scrollTo(0, 0);
-}
-function advanceTurn(){
-  if(state.targetReached){endGame();return}
-  if(state.tie){
-    state.tie.position++;
-    if(state.tie.position<state.tie.indices.length){ready();return}
-    const max=Math.max(...state.tie.indices.map(index=>state.tie.scores[index]||0));
-    const leaders=state.tie.indices.filter(index=>(state.tie.scores[index]||0)===max);
-    for(const index of state.tie.indices)if(!leaders.includes(index))state.tie.eliminated[index]=state.tie.round;
-    state.tie.indices=leaders;
-    if(leaders.length===1){endGame(leaders);return}
-    state.tie.position=0;state.tie.round++;ready();return;
-  }
-  state.turn++;
-  if(state.turn<totalTurns()){ready();return}
-  const leaders=leadingEntries();
-  if(tieEnabled&&leaders.length>1){
-    const indices=leaders.map(entry=>entry.index);
-    state.tie={indices,position:0,round:1,scores:Object.fromEntries(indices.map(index=>[index,0])),eliminated:{}};
-    ready();return;
-  }
-  endGame();
-}
-function endGame(winnerIndices = null) {
-  stopTurnClock();
-  state.phase = "finished";
-  const scores = scoreSnapshot();
-  const winners = winnerIndices ? scores.filter(entry => winnerIndices.includes(entry.index)) : scores.filter(entry => entry.leader);
-  if (!state.historySaved) {
-    state.historySaved = true;
-    cloudRecordHistory("who", winners.map(entry => entry.name), scores.map(entry => ({ name: entry.name, score: entry.score })), { mode });
-  }
-  renderWhoTurn(app, {
-    phase: "finished", winners, scores, teams: Boolean(state.teams), tie: Boolean(state.tie),
-    onAgain: startGame,
-    onSettings: () => { renderSetup(); window.scrollTo(0, 0); },
-    onHome: renderHome,
-  });
-}
-function quitWhoMatch() {
-  if (confirm("¿Quieres terminar la partida y ver el marcador?")) endGame();
-}
 let activeGame=null;
 const mimeDefaults={style:"individual",seconds:60,rounds:3,category:"Acciones",difficulty:"mixed",penalty:0,bonus:0};
-let mimeSettings={...mimeDefaults},mimeGame=null,mimeClock=null;
+let mimeSettings={...mimeDefaults};
 gameGuides.mime={
   title:"Cómo jugar Mímica",intro:"Representa palabras sin hablar, escribir ni hacer sonidos. Los demás intentan adivinar lo que estás actuando.",
   sections:[
@@ -712,38 +396,6 @@ gameGuides.mime={
     {title:"Controles",items:[["Celular","Usa los botones de la pantalla."],["Laptop","Flecha arriba: acierto. Flecha abajo: pasar. P: pausa o reanudación."]]}
   ]
 };
-function mimeCategoryOptions(){
-  return Object.entries(bank).filter(([key])=>categoryHasWords(key)).map(([key,value])=>'<option value="'+escapeHtml(key)+'" '+(mimeSettings.category===key?'selected':'')+'>'+value.icon+' '+escapeHtml(key)+'</option>').join("");
-}
-function mimeOptions(values,current,format){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+format(v)+'</option>').join("")}
-function renderMimeSetup(){
-  activeGame="mime";clearInterval(mimeClock);mimeGame=null;state=null;impostorGame=null;
-  if(mimeSettings.category&&!categoryHasWords(mimeSettings.category))mimeSettings.category="";
-  const teams=mimeSettings.style==="teams";
-  app.innerHTML=`<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button class="home-link" id="home-menu">Menú de juegos</button></div>
-  <section class="hero mime-hero who-hero"><h1 class="visually-hidden">Mímica</h1><img class="who-hero-logo" src="${gameLogos.mime}" alt="" width="1254" height="1254"><p>¡Sin palabras! Actúa, adivina y gana puntos.</p></section>${gameHelpMarkup("mime")}
-  <h2>Forma de jugar</h2><div class="mode-grid"><button class="choice" data-mime-style="individual" aria-pressed="${!teams}"><span class="emoji">👤</span><strong>Individual</strong><span class="small">Cada actor suma sus puntos.</span></button><button class="choice" data-mime-style="teams" aria-pressed="${teams}"><span class="emoji">👥</span><strong>Dos equipos</strong><span class="small">Los compañeros adivinan.</span></button></div>
-  <h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teams?'<p class="small">Se reparten alternadamente entre Equipo 1 y Equipo 2. Agrega al menos 4 jugadores, dos por equipo.</p>':""}
-  ${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida">✕</button></div>${teams?'<span class="mime-team-tag">Equipo '+(i%2+1)+'</span>':""}</div>`).join("")}
-  <button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert"></div>${profilePanel()}</div>
-  <h2>Configuración</h2><div class="panel imp-settings">
-  <label>Categoría<select id="mime-category"><option value="" ${!mimeSettings.category?"selected":""}>Todas las categorías</option>${mimeCategoryOptions()}</select></label>
-  <label>Dificultad<select id="mime-difficulty">${mimeOptions(["mixed","easy","hard"],mimeSettings.difficulty,v=>({mixed:"Mixta",easy:"Fácil",hard:"Difícil"})[v])}</select></label>
-  <label>Tiempo por turno<select id="mime-seconds">${mimeOptions([0,30,45,60,90,120],mimeSettings.seconds,v=>v?v+" segundos":"Sin límite")}</select></label>
-  <label>Rondas por ${teams?"equipo":"jugador"}<select id="mime-rounds">${mimeOptions([1,2,3,5,10],mimeSettings.rounds,v=>v)}</select></label>
-  <label>Penalización al pasar<select id="mime-penalty">${mimeOptions([0,1,2,3],mimeSettings.penalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
-  <label>Tiempo extra por acierto<select id="mime-bonus" ${mimeSettings.seconds===0?"disabled":""}>${mimeOptions([0,5,10,15],mimeSettings.bonus,v=>v?"+"+v+" segundos":"Sin tiempo extra")}</select></label>
-  </div><div class="notice" id="mime-error" role="alert"></div><div class="sticky"><button class="primary mime-primary" id="mime-start">Empezar Mímica</button></div>`;
-  bindHome();bindProfiles();bindGameHelp();
-  app.querySelectorAll("[data-mime-style]").forEach(b=>b.onclick=()=>{mimeSettings.style=b.dataset.mimeStyle;renderMimeSetup()});
-  app.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>names[Number(x.dataset.name)]=x.value);
-  app.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removePlayer(Number(b.dataset.remove)));
-  document.getElementById("add").onclick=addRosterPlayer;
-  for(const field of ["category","difficulty","seconds","rounds","penalty","bonus"]){
-    document.getElementById("mime-"+field).onchange=e=>{mimeSettings[field]=["category","difficulty"].includes(field)?e.target.value:Number(e.target.value);if(field==="seconds")document.getElementById("mime-bonus").disabled=mimeSettings.seconds===0};
-  }
-  document.getElementById("mime-start").onclick=startMime;
-}
 function makeMimeDeck(){
   const keys=mimeSettings.category?[mimeSettings.category]:Object.keys(bank).filter(categoryHasWords);
   const cards=[],seen=new Set();
@@ -752,93 +404,8 @@ function makeMimeDeck(){
     for(const word of words){const normalized=normalizeWord(word);if(seen.has(normalized))continue;seen.add(normalized);cards.push({word,category:key,icon:group.icon})}
   }return shuffle(cards);
 }
-function startMime(){
-  const cleaned=names.map((n,i)=>n.trim()||"Jugador "+(i+1));
-  const teams=mimeSettings.style==="teams",minimum=teams?4:2;
-  const problem=cleaned.length<minimum?"Se necesitan al menos "+minimum+" jugadores.":new Set(cleaned.map(normalizeProfileName)).size!==cleaned.length?"Usa nombres diferentes para cada jugador.":"";
-  if(problem){const e=document.getElementById("player-error");if(e)e.textContent=problem;return}
-  const deck=makeMimeDeck();if(!deck.length){const e=document.getElementById("mime-error");if(e)e.textContent="No hay palabras en esa categoría y dificultad.";return}
-  names=cleaned;cloudSaveSettings("mime");clearInterval(mimeClock);
-  const entries=teams?[{name:"Equipo 1",members:cleaned.filter((_,i)=>i%2===0),score:0},{name:"Equipo 2",members:cleaned.filter((_,i)=>i%2===1),score:0}]:cleaned.map(name=>({name,members:[name],score:0}));
-  mimeGame={entries,settings:{...mimeSettings},deck,round:0,index:0,phase:"ready",historySaved:false,card:null,turn:[],lastWord:null};
-  renderMimeReady();
-}
-function mimeEntry(){return mimeGame.entries[mimeGame.index]}
-function mimeActor(){const members=mimeEntry().members;return members[mimeGame.round%members.length]}
-function mimeScores(){return mimeGame.entries.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+' pts</strong></div>').join("")}
-function renderMimeReady(){
-  const g=mimeGame;g.phase="ready";clearInterval(mimeClock);g.turn=[];g.card=null;
-  app.innerHTML=`<section class="stage mime-stage"><div class="tag">Ronda ${g.round+1} de ${g.settings.rounds}</div><div class="bigemoji">🎭</div><h1>Turno de ${escapeHtml(mimeActor())}</h1><p>${g.settings.style==="teams"?escapeHtml(mimeEntry().name)+" · ":""}Solo el actor puede mirar la pantalla. ¡Los demás, prepárense para adivinar!</p><div class="panel alive-list">${mimeScores()}</div><button class="primary mime-primary" id="mime-go">Iniciar turno</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
-  document.getElementById("mime-go").onclick=beginMimeTurn;bindMimeQuit();window.scrollTo(0,0);
-}
-function nextMimeCard(){
-  const g=mimeGame;
-  if(!g.deck.length){g.deck=makeMimeDeck();if(g.deck.length>1&&g.deck[0].word===g.lastWord)g.deck.push(g.deck.shift())}
-  g.card=g.deck.shift()||null;if(g.card)g.lastWord=g.card.word;
-}
-function beginMimeTurn(){
-  const g=mimeGame;if(!g||g.phase!=="ready")return;
-  nextMimeCard();g.remaining=g.settings.seconds*1000;g.deadline=Date.now()+g.remaining;g.phase="playing";renderMimePlay();startMimeClock();
-}
-function mimeTime(){const g=mimeGame;return g.settings.seconds?Math.max(0,Math.ceil((g.phase==="playing"?g.deadline-Date.now():g.remaining)/1000)):"∞"}
-function startMimeClock(){
-  clearInterval(mimeClock);if(!mimeGame.settings.seconds)return;
-  mimeClock=setInterval(()=>{
-    if(!mimeGame||mimeGame.phase!=="playing")return;
-    const left=mimeTime(),el=document.getElementById("mime-timer");if(el)el.textContent=left+" s";
-    if(left<=0)finishMimeTurn();
-  },150);
-}
-function renderMimePlay(){
-  const g=mimeGame,paused=g.phase==="paused",card=g.card;
-  app.innerHTML=`<section class="game-area mime-play"><div class="game-head"><div><div class="small">Ronda ${g.round+1} de ${g.settings.rounds}</div><h3>${escapeHtml(mimeActor())}</h3><div class="small">${g.settings.style==="teams"?escapeHtml(mimeEntry().name):"Actor"}</div></div><div class="timer" id="mime-timer">${mimeTime()}${g.settings.seconds?" s":""}</div><div class="tag">★ ${mimeEntry().score} pts</div></div>
-  <div class="game-card mime-word-card"><div class="category">${paused?"Temporizador detenido":card.icon+" "+escapeHtml(card.category)}</div><div class="word">${paused?"En pausa":escapeHtml(card.word)}</div><div class="small">${paused?"La palabra está oculta.":"Solo para el actor · ¡sin hablar!"}</div></div>
-  ${paused?'<button class="primary mime-primary" id="mime-pause">Reanudar</button>':'<div class="actions"><button class="secondary" id="mime-pass">Pasar ↓</button><button class="primary mime-primary" id="mime-correct">¡Acierto! ↑</button></div><button class="secondary" id="mime-pause">Pausar</button>'}
-  <button class="secondary" id="mime-end-turn">Finalizar turno</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
-  document.getElementById("mime-pause").onclick=toggleMimePause;
-  if(!paused){document.getElementById("mime-correct").onclick=()=>mimeAnswer(true);document.getElementById("mime-pass").onclick=()=>mimeAnswer(false)}
-  document.getElementById("mime-end-turn").onclick=finishMimeTurn;bindMimeQuit();
-}
-function mimeAnswer(correct){
-  const g=mimeGame;if(!g||g.phase!=="playing")return;
-  if(g.settings.seconds&&Date.now()>=g.deadline){finishMimeTurn();return}
-  const points=correct?1:-g.settings.penalty;mimeEntry().score+=points;
-  g.turn.push({word:g.card.word,correct,points});
-  if(correct&&g.settings.seconds)g.deadline+=g.settings.bonus*1000;
-  nextMimeCard();renderMimePlay();
-}
-function toggleMimePause(){
-  const g=mimeGame;if(!g)return;
-  if(g.phase==="playing"){
-    if(g.settings.seconds&&Date.now()>=g.deadline){finishMimeTurn();return}
-    g.remaining=Math.max(0,g.deadline-Date.now());g.phase="paused";clearInterval(mimeClock);renderMimePlay();
-  }else if(g.phase==="paused"){g.deadline=Date.now()+g.remaining;g.phase="playing";renderMimePlay();startMimeClock()}
-}
-function finishMimeTurn(){
-  const g=mimeGame;if(!g||!["playing","paused"].includes(g.phase))return;
-  clearInterval(mimeClock);g.phase="summary";
-  const correct=g.turn.filter(x=>x.correct).length,passed=g.turn.length-correct;
-  app.innerHTML=`<section class="stage mime-stage"><div class="bigemoji">🎉</div><h1>¡Turno terminado!</h1><p>${escapeHtml(mimeActor())} · ${correct} aciertos · ${passed} pasadas</p><div class="panel alive-list">${g.turn.length?g.turn.map(x=>'<div class="alive-row"><span>'+escapeHtml(x.word)+'</span><strong>'+(x.correct?"+1":x.points)+" pts</strong></div>").join(""):"<p>No se marcaron palabras en este turno.</p>"}</div><div class="panel alive-list">${mimeScores()}</div><button class="primary mime-primary" id="mime-next">${g.round+1===g.settings.rounds&&g.index===g.entries.length-1?"Ver resultado final":"Siguiente turno"}</button><button class="exit" id="mime-quit">Terminar partida</button></section>`;
-  document.getElementById("mime-next").onclick=()=>{if(g.phase!=="summary")return;g.index++;if(g.index>=g.entries.length){g.index=0;g.round++}if(g.round>=g.settings.rounds)endMime();else renderMimeReady()};bindMimeQuit();
-}
-function bindMimeQuit(){document.getElementById("mime-quit").onclick=()=>{if(confirm("¿Terminar la partida y ver el marcador?"))endMime()}}
-function endMime(){
-  const g=mimeGame;if(!g||g.phase==="finished")return;clearInterval(mimeClock);g.phase="finished";
-  const ranked=[...g.entries].sort((a,b)=>b.score-a.score),winners=ranked.filter(e=>e.score===ranked[0].score);
-  if(!g.historySaved){g.historySaved=true;cloudRecordHistory("mime",winners.map(e=>e.name),ranked.map(e=>({name:e.name,score:e.score})),{style:g.settings.style})}
-  app.innerHTML=`<section class="stage mime-stage"><div class="bigemoji">🏆</div><h1>${winners.length>1?"¡Empate!":"¡Tenemos ganador!"}</h1><p>${winners.map(e=>escapeHtml(e.name)).join(" y ")} · ${ranked[0].score} pts</p><div class="panel alive-list">${ranked.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+" pts</strong></div>").join("")}</div><button class="primary mime-primary" id="mime-again">Jugar otra vez</button><button class="secondary" id="mime-setup">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></section>`;
-  document.getElementById("mime-again").onclick=startMime;document.getElementById("mime-setup").onclick=renderMimeSetup;bindHome();
-}
-function handleMimeKey(event){
-  if(activeGame!=="mime"||!mimeGame||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(event.target?.tagName))return;
-  if(!["playing","paused"].includes(mimeGame.phase))return;
-  if(event.key.toLowerCase()==="p"){event.preventDefault();toggleMimePause()}
-  else if(mimeGame.phase==="playing"&&["ArrowUp","ArrowDown"].includes(event.key)){event.preventDefault();mimeAnswer(event.key==="ArrowUp")}
-}
-document.addEventListener("keydown",handleMimeKey);
-
 const tabooDefaults={style:"individual",seconds:60,rounds:3,category:"",difficulty:"mixed",penalty:0,bonus:0,violationPenalty:1};
-let tabooSettings={...tabooDefaults},tabooGame=null,tabooClock=null;
+let tabooSettings={...tabooDefaults};
 const tabooCards={"Animales":[["Perro","ladrido","mascota","hueso","gato","cola"],["Elefante","trompa","grande","colmillos","gris","África"],["Jirafa","cuello","alta","manchas","sabana","árbol"],["Pingüino","hielo","ave","Antártida","negro","nadar"],["Tortuga","caparazón","lenta","reptil","mar","concha"],["Mono","plátano","árbol","selva","primate","trepar"],["Delfín","mar","inteligente","mamífero","salto","aleta"],["Abeja","miel","flor","picadura","colmena","amarillo"],["Pulpo","tentáculos","ocho","mar","tinta","ventosas"],["Camaleón","color","reptil","camuflaje","lengua","ojos"],["Murciélago","noche","alas","cueva","vampiro","volar"],["Perezoso","lento","árbol","dormir","Costa Rica","garras"]],"Comidas":[["Pizza","queso","masa","horno","tomate","Italia"],["Hamburguesa","carne","pan","papas","rápida","lechuga"],["Helado","frío","postre","cono","sabores","derretir"],["Gallo pinto","arroz","frijoles","desayuno","Costa Rica","salsa"],["Tamal","hoja","masa","Navidad","maíz","vapor"],["Sushi","arroz","pescado","Japón","alga","rollo"],["Espagueti","pasta","fideos","Italia","salsa","tenedor"],["Ensalada","verduras","lechuga","tomate","saludable","aderezo"],["Palomitas","maíz","cine","mantequilla","explotar","sal"],["Ceviche","pescado","limón","cebolla","mariscos","crudo"],["Panqueque","desayuno","masa","miel","sartén","redondo"],["Croqueta","frito","empanizado","relleno","bolita","crujiente"]],"Objetos":[["Paraguas","lluvia","agua","mojar","abrir","techo"],["Cepillo de dientes","boca","pasta","limpiar","dental","baño"],["Reloj","hora","tiempo","muñeca","minuto","segundo"],["Tijeras","cortar","papel","dos","filo","manualidades"],["Espejo","reflejo","cara","vidrio","mirar","baño"],["Maleta","viaje","ropa","ruedas","equipaje","avión"],["Linterna","luz","oscuridad","pilas","encender","mano"],["Almohada","cama","cabeza","dormir","suave","funda"],["Brújula","norte","dirección","aguja","mapa","orientar"],["Cerradura","llave","puerta","seguridad","abrir","metal"],["Termómetro","temperatura","fiebre","grados","calor","medir"],["Colador","agujeros","cocina","escurrir","pasta","agua"]],"Profesiones":[["Bombero","fuego","manguera","incendio","camión","rescate"],["Veterinario","animal","mascota","perro","médico","clínica"],["Cocinero","comida","cocina","receta","restaurante","chef"],["Piloto","avión","volar","cabina","aeropuerto","viajar"],["Docente","escuela","alumno","clase","enseñar","pizarra"],["Dentista","dientes","boca","caries","consulta","cepillo"],["Carpintero","madera","muebles","martillo","serrucho","taller"],["Fotógrafo","cámara","foto","imagen","lente","flash"],["Jardinero","plantas","flores","césped","riego","podar"],["Arquitecto","edificio","planos","diseño","construcción","casa"],["Astronauta","espacio","cohete","Luna","traje","planeta"],["Traductor","idioma","palabras","texto","inglés","lenguaje"]],"Acciones":[["Bostezar","sueño","boca","cansancio","dormir","abrir"],["Nadar","agua","piscina","brazos","mar","flotar"],["Estornudar","nariz","salud","polvo","pañuelo","gripe"],["Bailar","música","ritmo","mover","fiesta","pasos"],["Barrer","escoba","suelo","polvo","limpiar","basura"],["Silbar","boca","sonido","labios","aire","melodía"],["Aplaudir","manos","palmas","público","celebrar","sonido"],["Regatear","precio","dinero","negociar","comprar","descuento"],["Hornear","horno","calor","cocinar","pan","pastel"],["Remar","bote","remo","agua","brazo","lago"],["Malabarear","pelotas","circo","lanzar","manos","atrapar"],["Meditar","respirar","calma","mente","silencio","relajar"]],"Deportes":[["Fútbol","balón","gol","cancha","portero","equipo"],["Baloncesto","canasta","pelota","aro","bote","NBA"],["Tenis","raqueta","pelota","red","saque","cancha"],["Natación","piscina","agua","estilo","nadar","carril"],["Ciclismo","bicicleta","pedal","ruedas","casco","carretera"],["Voleibol","red","pelota","manos","saque","arena"],["Boxeo","guantes","golpe","ring","round","puño"],["Béisbol","bate","pelota","base","guante","carrera"],["Gimnasia","equilibrio","salto","flexibilidad","acrobacia","colchoneta"],["Esgrima","espada","máscara","duelo","toque","arma"],["Surf","tabla","olas","mar","equilibrio","playa"],["Boliche","bola","pinos","pista","derribar","zapatos"]],"Naturaleza":[["Volcán","lava","erupción","montaña","cráter","ceniza"],["Arcoíris","colores","lluvia","sol","cielo","siete"],["Cascada","agua","caída","río","altura","roca"],["Desierto","arena","calor","cactus","seco","dunas"],["Huracán","viento","tormenta","lluvia","ciclón","ojo"],["Bosque","árboles","naturaleza","verde","madera","sendero"],["Isla","agua","mar","tierra","rodeada","playa"],["Glaciar","hielo","frío","montaña","derretir","nieve"],["Geiser","agua","caliente","vapor","erupción","tierra"],["Constelación","estrellas","cielo","noche","figura","astronomía"],["Eclipse","Sol","Luna","sombra","ocultar","cielo"],["Coral","arrecife","mar","colores","océano","organismo"]],"Costa Rica":[["Guaria morada","flor","nacional","orquídea","morado","símbolo"],["Saprissa","morado","fútbol","estadio","equipo","monstruo"],["Pura vida","saludo","frase","tico","bien","Costa Rica"],["Volcán Poás","cráter","Alajuela","laguna","parque","volcán"],["Carreta típica","bueyes","ruedas","pintura","tradición","madera"],["Marimba","música","madera","instrumento","baquetas","teclas"],["Guanacaste","provincia","playa","calor","sabana","Liberia"],["Montezuma","playa","Puntarenas","cascada","pueblo","península"],["Romería","Cartago","peregrinación","Virgen","caminar","agosto"],["Teatro Nacional","San José","escenario","edificio","arte","espectáculo"],["Cimarrona","música","comparsa","fiesta","instrumentos","desfile"],["Puntarenas","provincia","puerto","mar","ferry","Churchill"]],"Tecnología":[["Teléfono","llamar","pantalla","mensaje","celular","móvil"],["Computadora","teclado","pantalla","mouse","programa","internet"],["Contraseña","clave","seguridad","cuenta","secreta","acceso"],["Robot","máquina","automático","metal","inteligencia","programar"],["Dron","volar","hélice","cámara","control","aire"],["Wi-Fi","internet","red","conexión","inalámbrico","router"],["Código QR","cuadrado","escanear","cámara","enlace","barras"],["Impresora","papel","tinta","documento","hoja","imprimir"],["Batería","energía","carga","electricidad","porcentaje","pila"],["Videollamada","cámara","pantalla","llamada","internet","video"],["GPS","mapa","ubicación","satélite","ruta","navegación"],["Proyector","imagen","pantalla","luz","presentación","pared"]],"Fiestas y celebraciones":[["Cumpleaños","pastel","velas","regalos","edad","fiesta"],["Navidad","árbol","regalos","diciembre","Santa","luces"],["Boda","novios","anillo","vestido","matrimonio","ceremonia"],["Graduación","diploma","birrete","estudios","título","universidad"],["Karaoke","cantar","micrófono","canción","letra","música"],["Piñata","dulces","golpear","papel","fiesta","venda"],["Carnaval","disfraz","desfile","música","comparsa","fiesta"],["Brindis","vaso","celebrar","salud","bebida","copas"],["Fotocabina","foto","cámara","accesorios","fiesta","retrato"],["Confeti","papel","colores","lanzar","fiesta","pedacitos"],["Disfraz","ropa","personaje","máscara","Halloween","vestir"],["Sorpresa","secreto","inesperado","regalo","emoción","ocultar"]]};
 gameGuides.taboo={
   title:"Cómo jugar Tabú · Palabras prohibidas",
@@ -850,39 +417,6 @@ gameGuides.taboo={
     {title:"Controles",items:[["Celular","Acierto, Pasar, Infracción y Pausa desde los botones."],["Laptop","↑ acierto, ↓ pasar, X infracción y P pausa o reanudación."]]}
   ]
 };
-function tabooCategoryOptions(){
-  return Object.entries(tabooCards).map(([key,rows])=>'<option value="'+escapeHtml(key)+'" '+(tabooSettings.category===key?'selected':'')+'>'+ (bank[key]?.icon||"🗣️")+' '+escapeHtml(key)+' ('+rows.length+' tarjetas)</option>').join("");
-}
-function tabooOptions(values,current,format){return values.map(v=>'<option value="'+v+'" '+(v===current?'selected':'')+'>'+format(v)+'</option>').join("")}
-function renderTabooSetup(){
-  activeGame="taboo";clearInterval(tabooClock);tabooGame=null;state=null;impostorGame=null;
-  if(tabooSettings.category&&!Object.hasOwn(tabooCards,tabooSettings.category))tabooSettings.category="";
-  const teams=tabooSettings.style==="teams";
-  app.innerHTML=`<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button class="home-link" id="home-menu">Menú de juegos</button></div>
-  <section class="hero taboo-hero who-hero"><h1 class="visually-hidden">Tabú</h1><img class="who-hero-logo" src="${gameLogos.taboo}" alt="" width="1254" height="1254"><p>Describe la palabra sin mencionar los términos prohibidos.</p></section>${gameHelpMarkup("taboo")}
-  <h2>Forma de jugar</h2><div class="mode-grid"><button class="choice" data-taboo-style="individual" aria-pressed="${!teams}"><span class="emoji">👤</span><strong>Individual</strong><span class="small">Cada persona suma sus puntos.</span></button><button class="choice" data-taboo-style="teams" aria-pressed="${teams}"><span class="emoji">👥</span><strong>Dos equipos</strong><span class="small">Los compañeros adivinan.</span></button></div>
-  <h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2><div class="panel">${teams?'<p class="small">Se reparten alternadamente entre Equipo 1 y Equipo 2. Agrega al menos 4 jugadores, dos por equipo.</p>':""}
-  ${names.map((name,i)=>`<div class="player-block"><div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida">✕</button></div>${teams?'<span class="taboo-team-tag">Equipo '+(i%2+1)+'</span>':""}</div>`).join("")}
-  <button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert"></div>${profilePanel()}</div>
-  <h2>Configuración</h2><div class="panel imp-settings">
-  <label>Categoría<select id="taboo-category"><option value="" ${!tabooSettings.category?"selected":""}>Todas las categorías</option>${tabooCategoryOptions()}</select></label>
-  <p class="small">120 tarjetas originales · 10 categorías. Las palabras personalizadas de otros juegos no tienen términos prohibidos asignados.</p><label>Dificultad<select id="taboo-difficulty">${tabooOptions(["mixed","easy","hard"],tabooSettings.difficulty,v=>({mixed:"Mixta (3 o 5 prohibidas)",easy:"Fácil (3 prohibidas)",hard:"Difícil (5 prohibidas)"})[v])}</select></label>
-  <label>Tiempo por turno<select id="taboo-seconds">${tabooOptions([0,30,45,60,90,120],tabooSettings.seconds,v=>v?v+" segundos":"Sin límite")}</select></label>
-  <label>Rondas por ${teams?"equipo":"jugador"}<select id="taboo-rounds">${tabooOptions([1,2,3,5,10],tabooSettings.rounds,v=>v)}</select></label>
-  <label>Penalización al pasar<select id="taboo-penalty">${tabooOptions([0,1,2,3],tabooSettings.penalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
-  <label>Penalización por infracción<select id="taboo-violationPenalty">${tabooOptions([0,1,2,3],tabooSettings.violationPenalty,v=>v?"−"+v+" puntos":"Sin penalización")}</select></label>
-  <label>Tiempo extra por acierto<select id="taboo-bonus" ${tabooSettings.seconds===0?"disabled":""}>${tabooOptions([0,5,10,15],tabooSettings.bonus,v=>v?"+"+v+" segundos":"Sin tiempo extra")}</select></label>
-  </div><div class="notice" id="taboo-error" role="alert"></div><div class="sticky"><button class="primary taboo-primary" id="taboo-start">Empezar Tabú</button></div>`;
-  bindHome();bindProfiles();bindGameHelp();
-  app.querySelectorAll("[data-taboo-style]").forEach(b=>b.onclick=()=>{tabooSettings.style=b.dataset.tabooStyle;renderTabooSetup()});
-  app.querySelectorAll("[data-name]").forEach(x=>x.oninput=()=>names[Number(x.dataset.name)]=x.value);
-  app.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removePlayer(Number(b.dataset.remove)));
-  document.getElementById("add").onclick=addRosterPlayer;
-  for(const field of ["category","difficulty","seconds","rounds","penalty","bonus","violationPenalty"]){
-    document.getElementById("taboo-"+field).onchange=e=>{tabooSettings[field]=["category","difficulty"].includes(field)?e.target.value:Number(e.target.value);if(field==="seconds")document.getElementById("taboo-bonus").disabled=tabooSettings.seconds===0};
-  }
-  document.getElementById("taboo-start").onclick=startTaboo;
-}
 function makeTabooDeck(){
   const keys=tabooSettings.category?[tabooSettings.category]:Object.keys(tabooCards);
   const cards=[],seen=new Set();
@@ -894,94 +428,56 @@ function makeTabooDeck(){
     }
   }return shuffle(cards);
 }
-function startTaboo(){
-  const cleaned=names.map((n,i)=>n.trim()||"Jugador "+(i+1));
-  const teams=tabooSettings.style==="teams",minimum=teams?4:2;
-  const problem=cleaned.length<minimum?"Se necesitan al menos "+minimum+" jugadores.":new Set(cleaned.map(normalizeProfileName)).size!==cleaned.length?"Usa nombres diferentes para cada jugador.":"";
-  if(problem){const e=document.getElementById("player-error");if(e)e.textContent=problem;return}
-  const deck=makeTabooDeck();if(!deck.length){const e=document.getElementById("taboo-error");if(e)e.textContent="No hay palabras en esa categoría y dificultad.";return}
-  names=cleaned;cloudSaveSettings("taboo");clearInterval(tabooClock);
-  const entries=teams?[{name:"Equipo 1",members:cleaned.filter((_,i)=>i%2===0),score:0},{name:"Equipo 2",members:cleaned.filter((_,i)=>i%2===1),score:0}]:cleaned.map(name=>({name,members:[name],score:0}));
-  tabooGame={entries,settings:{...tabooSettings},deck,round:0,index:0,phase:"ready",historySaved:false,card:null,turn:[],lastWord:null};
-  renderTabooReady();
+const mimeController = makeTimedController("mime", () => mimeSettings, makeMimeDeck);
+const tabooController = makeTimedController("taboo", () => tabooSettings, makeTabooDeck);
+
+function makeTimedController(id, getSettings, makeDeck) {
+  return createTimedGameController({
+    id, container: app, getSettings, makeDeck,
+    saveSettings: () => cloudSaveSettings(id),
+    saveResult: (winners, scores, style) => cloudRecordHistory(id, winners, scores, { style }),
+    setup: () => renderTimedGameSetup(id), home: renderHome,
+  });
 }
-function tabooEntry(){return tabooGame.entries[tabooGame.index]}
-function tabooActor(){const members=tabooEntry().members;return members[tabooGame.round%members.length]}
-function tabooScores(){return tabooGame.entries.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+' pts</strong></div>').join("")}
-function renderTabooReady(){
-  const g=tabooGame;g.phase="ready";clearInterval(tabooClock);g.turn=[];g.card=null;
-  app.innerHTML=`<section class="stage taboo-stage"><div class="tag">Ronda ${g.round+1} de ${g.settings.rounds}</div><div class="bigemoji">🤫</div><h1>Turno de ${escapeHtml(tabooActor())}</h1><p>${g.settings.style==="teams"?escapeHtml(tabooEntry().name)+" · ":""}Solo quien da pistas y quien supervisa pueden mirar la pantalla. ¡Los demás, prepárense para adivinar!</p><div class="panel alive-list">${tabooScores()}</div><button class="primary taboo-primary" id="taboo-go">Iniciar turno</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
-  document.getElementById("taboo-go").onclick=beginTabooTurn;bindTabooQuit();window.scrollTo(0,0);
+
+function renderMimeSetup() { renderTimedGameSetup("mime"); }
+function renderTabooSetup() { renderTimedGameSetup("taboo"); }
+
+function renderTimedGameSetup(id) {
+  const mime = id === "mime";
+  const settings = mime ? mimeSettings : tabooSettings;
+  const controller = mime ? mimeController : tabooController;
+  activeGame = id;
+  controller.reset();
+  if (settings.category && (mime ? !categoryHasWords(settings.category) : !Object.hasOwn(tabooCards, settings.category))) {
+    settings.category = "";
+  }
+  const categoryOptions = mime
+    ? Object.entries(bank).filter(([name]) => categoryHasWords(name)).map(([name, group]) => ({ name, label: group.icon + " " + name }))
+    : Object.entries(tabooCards).map(([name, rows]) => ({ name, label: (bank[name]?.icon || "🗣️") + " " + name + " (" + rows.length + " tarjetas)" }));
+  renderTimedSetup(app, id, {
+    settings: { ...settings }, categories: categoryOptions, guide: gameGuides[id], roster: rosterView(),
+    onSettings: patch => { Object.assign(settings, patch); renderTimedGameSetup(id); },
+    onStart: () => {
+      const cleaned = names.map((name, index) => name.trim() || "Jugador " + (index + 1));
+      const minimum = settings.style === "teams" ? 4 : 2;
+      if (cleaned.length < minimum) return { field: "players", message: "Se necesitan al menos " + minimum + " jugadores." };
+      if (new Set(cleaned.map(normalizeProfileName)).size !== cleaned.length) return { field: "players", message: "Usa nombres diferentes para cada jugador." };
+      if (!controller.start(cleaned)) return { field: "deck", message: "No hay palabras en esa categoría y dificultad." };
+      names = cleaned;
+      return null;
+    },
+    onHome: renderHome,
+  });
 }
-function nextTabooCard(){
-  const g=tabooGame;
-  if(!g.deck.length){g.deck=makeTabooDeck();if(g.deck.length>1&&g.deck[0].word===g.lastWord)g.deck.push(g.deck.shift())}
-  g.card=g.deck.shift()||null;if(g.card)g.lastWord=g.card.word;
-}
-function beginTabooTurn(){
-  const g=tabooGame;if(!g||g.phase!=="ready")return;
-  nextTabooCard();g.remaining=g.settings.seconds*1000;g.deadline=Date.now()+g.remaining;g.phase="playing";renderTabooPlay();startTabooClock();
-}
-function tabooTime(){const g=tabooGame;return g.settings.seconds?Math.max(0,Math.ceil((g.phase==="playing"?g.deadline-Date.now():g.remaining)/1000)):"∞"}
-function startTabooClock(){
-  clearInterval(tabooClock);if(!tabooGame.settings.seconds)return;
-  tabooClock=setInterval(()=>{
-    if(!tabooGame||tabooGame.phase!=="playing")return;
-    const left=tabooTime(),el=document.getElementById("taboo-timer");if(el)el.textContent=left+" s";
-    if(left<=0)finishTabooTurn();
-  },150);
-}
-function renderTabooPlay(){
-  const g=tabooGame,paused=g.phase==="paused",card=g.card;
-  app.innerHTML=`<section class="game-area taboo-play"><div class="game-head"><div><div class="small">Ronda ${g.round+1} de ${g.settings.rounds}</div><h3>${escapeHtml(tabooActor())}</h3><div class="small">${g.settings.style==="teams"?escapeHtml(tabooEntry().name):"Da pistas"}</div></div><div class="timer" id="taboo-timer">${tabooTime()}${g.settings.seconds?" s":""}</div><div class="tag">★ ${tabooEntry().score} pts</div></div>
-  <div class="game-card taboo-word-card"><div class="category">${paused?"Temporizador detenido":card.icon+" "+escapeHtml(card.category)}</div><div class="word">${paused?"En pausa":escapeHtml(card.word)}</div>${paused?'<div class="small">La tarjeta está oculta.</div>':'<div class="taboo-forbidden"><strong>NO PUEDES DECIR</strong><div class="taboo-terms">'+card.forbidden.map(term=>'<span>'+escapeHtml(term)+'</span>').join("")+'</div></div>'}</div>
-  ${paused?'<button class="primary taboo-primary" id="taboo-pause">Reanudar</button>':'<div class="actions"><button class="secondary" id="taboo-pass">Pasar ↓</button><button class="primary taboo-primary" id="taboo-correct">¡Acierto! ↑</button></div><button class="taboo-violation" id="taboo-violation">Infracción · palabra prohibida (X)</button><button class="secondary" id="taboo-pause">Pausar</button>'}
-  <button class="secondary" id="taboo-end-turn">Finalizar turno</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
-  document.getElementById("taboo-pause").onclick=toggleTabooPause;
-  if(!paused){document.getElementById("taboo-correct").onclick=()=>tabooAnswer("correct");document.getElementById("taboo-pass").onclick=()=>tabooAnswer("pass");document.getElementById("taboo-violation").onclick=()=>tabooAnswer("violation")}
-  document.getElementById("taboo-end-turn").onclick=finishTabooTurn;bindTabooQuit();
-}
-function tabooAnswer(result){
-  if(!["correct","pass","violation"].includes(result))return;const correct=result==="correct";
-  const g=tabooGame;if(!g||g.phase!=="playing")return;
-  if(g.settings.seconds&&Date.now()>=g.deadline){finishTabooTurn();return}
-  const points=correct?1:result==="violation"?-g.settings.violationPenalty:-g.settings.penalty;tabooEntry().score+=points;
-  g.turn.push({word:g.card.word,correct,result,points});
-  if(correct&&g.settings.seconds)g.deadline+=g.settings.bonus*1000;
-  nextTabooCard();renderTabooPlay();
-}
-function toggleTabooPause(){
-  const g=tabooGame;if(!g)return;
-  if(g.phase==="playing"){
-    if(g.settings.seconds&&Date.now()>=g.deadline){finishTabooTurn();return}
-    g.remaining=Math.max(0,g.deadline-Date.now());g.phase="paused";clearInterval(tabooClock);renderTabooPlay();
-  }else if(g.phase==="paused"){g.deadline=Date.now()+g.remaining;g.phase="playing";renderTabooPlay();startTabooClock()}
-}
-function finishTabooTurn(){
-  const g=tabooGame;if(!g||!["playing","paused"].includes(g.phase))return;
-  clearInterval(tabooClock);g.phase="summary";
-  const correct=g.turn.filter(x=>x.correct).length,passed=g.turn.filter(x=>x.result==="pass").length,violations=g.turn.filter(x=>x.result==="violation").length;
-  app.innerHTML=`<section class="stage taboo-stage"><div class="bigemoji">🎉</div><h1>¡Turno terminado!</h1><p>${escapeHtml(tabooActor())} · ${correct} aciertos · ${passed} pasadas · ${violations} infracciones</p><div class="panel alive-list">${g.turn.length?g.turn.map(x=>'<div class="alive-row"><span>'+escapeHtml(x.word)+' <small>· '+({correct:'Acierto',pass:'Pasada',violation:'Infracción'})[x.result]+'</small></span><strong>'+(x.correct?"+1":x.points)+" pts</strong></div>").join(""):"<p>No se marcaron palabras en este turno.</p>"}</div><div class="panel alive-list">${tabooScores()}</div><button class="primary taboo-primary" id="taboo-next">${g.round+1===g.settings.rounds&&g.index===g.entries.length-1?"Ver resultado final":"Siguiente turno"}</button><button class="exit" id="taboo-quit">Terminar partida</button></section>`;
-  document.getElementById("taboo-next").onclick=()=>{if(g.phase!=="summary")return;g.index++;if(g.index>=g.entries.length){g.index=0;g.round++}if(g.round>=g.settings.rounds)endTaboo();else renderTabooReady()};bindTabooQuit();
-}
-function bindTabooQuit(){document.getElementById("taboo-quit").onclick=()=>{if(confirm("¿Terminar la partida y ver el marcador?"))endTaboo()}}
-function endTaboo(){
-  const g=tabooGame;if(!g||g.phase==="finished")return;clearInterval(tabooClock);g.phase="finished";
-  const ranked=[...g.entries].sort((a,b)=>b.score-a.score),winners=ranked.filter(e=>e.score===ranked[0].score);
-  if(!g.historySaved){g.historySaved=true;cloudRecordHistory("taboo",winners.map(e=>e.name),ranked.map(e=>({name:e.name,score:e.score})),{style:g.settings.style})}
-  app.innerHTML=`<section class="stage taboo-stage"><div class="bigemoji">🏆</div><h1>${winners.length>1?"¡Empate!":"¡Tenemos ganador!"}</h1><p>${winners.map(e=>escapeHtml(e.name)).join(" y ")} · ${ranked[0].score} pts</p><div class="panel alive-list">${ranked.map(e=>'<div class="alive-row"><span>'+escapeHtml(e.name)+'</span><strong>'+e.score+" pts</strong></div>").join("")}</div><button class="primary taboo-primary" id="taboo-again">Jugar otra vez</button><button class="secondary" id="taboo-setup">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></section>`;
-  document.getElementById("taboo-again").onclick=startTaboo;document.getElementById("taboo-setup").onclick=renderTabooSetup;bindHome();
-}
-function handleTabooKey(event){
-  if(activeGame!=="taboo"||!tabooGame||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.target?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(event.target?.tagName))return;
-  if(!["playing","paused"].includes(tabooGame.phase))return;
-  if(event.key.toLowerCase()==="p"){event.preventDefault();toggleTabooPause()}
-  else if(tabooGame.phase==="playing"&&["ArrowUp","ArrowDown","x","X"].includes(event.key)){event.preventDefault();tabooAnswer(event.key==="ArrowUp"?"correct":event.key==="ArrowDown"?"pass":"violation")}
-}
-document.addEventListener("keydown",handleTabooKey);
+
+document.addEventListener("keydown", event => {
+  if (activeGame === "who") whoController.keydown(event);
+  if (activeGame === "mime") mimeController.keydown(event);
+  if (activeGame === "taboo") tabooController.keydown(event);
+});
 
 let impostorSettings={count:1,category:"",seconds:90,hint:false};
-let impostorGame=null,impostorClock=null;
 let onHomeRequested = () => {};
 
 function renderHome() {
@@ -994,63 +490,62 @@ export function setHomeNavigation(handler) {
 }
 
 export function resetLegacyScreen() {
-  unmountWhoScreen();
-  gestureFeedback = null;
+  unmountGameScreen();
+  impostorController.reset();
+  whoController.reset();
   activeGame = null;
   cloud.panel = false;
-  clearInterval(tabooClock);
-  clearInterval(mimeClock);
-  clearInterval(clock);
-  clearInterval(impostorClock);
-  clearTimeout(motionTimeout);
-  clearTimeout(feedbackTimeout);
-  tiltDetector.reset();
-  tabooGame = null;
-  mimeGame = null;
-  state = null;
-  impostorGame = null;
+  tabooController.reset();
+  mimeController.reset();
   app.hidden = true;
   app.replaceChildren();
   window.scrollTo(0, 0);
 }
 
-function bindHome(){const button=document.getElementById("home-menu");if(button)button.onclick=renderHome}
 function addRosterPlayer(){
   if(names.length>=12)return;
   let number=1;while(names.some(name=>normalizeProfileName(name)===normalizeProfileName("Jugador "+number)))number++;
   names.push("Jugador "+number);renderSetup();
 }
-function maxImpostors(){return Math.max(1,Math.min(3,Math.floor((names.length-1)/2)))}
-function impCategoryOptions(){return Object.entries(bank).filter(([key])=>categoryHasWords(key)).map(([key,group])=>`<option value="${escapeHtml(key)}" ${impostorSettings.category===key?"selected":""}>${group.icon} ${escapeHtml(key)}</option>`).join("")}
-function renderImpostorSetup(){
-  activeGame="impostor";clearInterval(impostorClock);impostorGame=null;state=null;syncTeamAssignments();impostorSettings.count=Math.min(impostorSettings.count,maxImpostors());
-  app.innerHTML=`<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button class="home-link" id="home-menu">Menú de juegos</button></div>
-  <section class="hero imp-hero who-hero"><h1 class="visually-hidden">Impostor</h1><img class="who-hero-logo" src="${gameLogos.impostor}" alt="" width="1254" height="1254"><p>Da pistas sin revelar la palabra. Descubre quién finge conocerla.</p></section>${gameHelpMarkup("impostor")}
-  <h2 id="players-heading">Jugadores <span class="small">· ${names.length} de 12</span></h2>
-  <div class="panel">${names.map((name,i)=>`<div class="player-row"><input maxlength="24" aria-label="Nombre del jugador ${i+1}" value="${escapeHtml(name)}" data-name="${i}"><button class="profile-save" data-save-player="${i}" aria-label="Guardar perfil del jugador ${i+1}">Guardar</button><button class="remove" data-remove="${i}" aria-label="Quitar de la partida">✕</button></div>`).join("")}
-  <button class="add" id="add" ${names.length>=12?"disabled":""}>+ Añadir jugador</button><div class="notice" id="player-error" role="alert">${names.length<3?"Se necesitan al menos 3 jugadores.":""}</div>${profilePanel()}</div>
-  <h2>Configuración</h2><div class="imp-settings panel"><label>Número de impostores<select id="imp-count">${Array.from({length:maxImpostors()},(_,i)=>i+1).map(n=>`<option value="${n}" ${impostorSettings.count===n?"selected":""}>${n} impostor${n>1?"es":""}</option>`).join("")}</select></label>
-  <label>Categoría de la palabra<select id="imp-category"><option value="">Todas las categorías</option>${impCategoryOptions()}</select></label>
-  <label>Tiempo de discusión<select id="imp-seconds">${[0,30,60,90,120,180].map(n=>`<option value="${n}" ${impostorSettings.seconds===n?"selected":""}>${n===0?"Sin límite":n+" segundos"}</option>`).join("")}</select></label>
-  <label class="rule-switch imp-hint"><span>Mostrar categoría al impostor<small>Sirve como pista, pero no revela la palabra.</small></span><input id="imp-hint" type="checkbox" ${impostorSettings.hint?"checked":""}></label></div>
-  <div class="sticky"><button class="primary imp-primary" id="start-imp">Empezar Impostor</button></div>`;
-  bindHome();bindProfiles();bindGameHelp();
-  app.querySelectorAll("[data-name]").forEach(input=>input.oninput=()=>names[Number(input.dataset.name)]=input.value);
-  app.querySelectorAll("[data-remove]").forEach(button=>button.onclick=()=>removePlayer(Number(button.dataset.remove)));
-  document.getElementById("add").onclick=addRosterPlayer;
-  document.getElementById("imp-count").onchange=e=>impostorSettings.count=Number(e.target.value);
-  document.getElementById("imp-category").onchange=e=>impostorSettings.category=e.target.value;
-  document.getElementById("imp-seconds").onchange=e=>impostorSettings.seconds=Number(e.target.value);
-  document.getElementById("imp-hint").onchange=e=>impostorSettings.hint=e.target.checked;
-  document.getElementById("start-imp").onclick=()=>{
-    const cleaned=names.map((name,index)=>name.trim()||"Jugador "+(index+1));
-    if(cleaned.length<3||new Set(cleaned.map(normalizeProfileName)).size!==cleaned.length){
-      document.getElementById("player-error").textContent=cleaned.length<3?"Se necesitan al menos 3 jugadores.":"Usen nombres diferentes para identificar cada voto.";
-      document.getElementById("players-heading").scrollIntoView({behavior:"smooth",block:"start"});return;
-    }
-    names=cleaned;startImpostor();
+function rosterView() {
+  return {
+    names: [...names],
+    profiles: profiles.map(profile => ({ ...profile, initials: initials(profile.name) })),
+    profileNotice: profileMessage,
+    editingProfileId,
+    sharedProfiles: Boolean(cloud.group),
+    onAdd: addRosterPlayer,
+    onRemove: removePlayer,
+    onName: (index, name) => { names[index] = name; renderSetup(); },
+    onSaveProfile: savePlayerProfile,
+    onUseProfile: useProfile,
+    onEditProfile: id => { editingProfileId = id; if (id) profileMessage = ""; renderSetup(); },
+    onRenameProfile: renameProfile,
+    onRemoveProfile: removeProfile,
   };
 }
+
+function renderImpostorSetup() {
+  activeGame = "impostor";
+  impostorController.reset();
+  syncTeamAssignments();
+  impostorSettings.count = Math.min(impostorSettings.count, maxImpostors(names.length));
+  renderImpostorSettings(app, {
+    roster: rosterView(), guide: gameGuides.impostor, settings: { ...impostorSettings },
+    categories: Object.entries(bank).filter(([key]) => categoryHasWords(key)).map(([name, group]) => ({ name, icon: group.icon })),
+    onSettings: patch => { Object.assign(impostorSettings, patch); renderImpostorSetup(); },
+    onStart: () => {
+      const cleaned = names.map((name, index) => name.trim() || "Jugador " + (index + 1));
+      if (cleaned.length < 3) return "Se necesitan al menos 3 jugadores.";
+      if (new Set(cleaned.map(normalizeProfileName)).size !== cleaned.length) return "Usen nombres diferentes para identificar cada voto.";
+      names = cleaned;
+      impostorController.start();
+      return "";
+    },
+    onHome: renderHome,
+  });
+}
+
 let previousImpostorWord=null;
 function pickImpostorWord(){
   const keys=impostorSettings.category&&categoryHasWords(impostorSettings.category)?[impostorSettings.category]:Object.keys(bank).filter(categoryHasWords);
@@ -1062,131 +557,21 @@ function pickImpostorWord(){
   const pool=preferred.length?preferred:cards;
   const card=pool[Math.floor(Math.random()*pool.length)];if(card)previousImpostorWord=normalizeWord(card.word);return card;
 }
-function startImpostor(){
-  clearInterval(impostorClock);
-  const count=Math.min(impostorSettings.count,maxImpostors()),card=pickImpostorWord();
-  if(names.length<3||!card){renderImpostorSetup();return}
-  cloudSaveSettings("impostor");
-  const impostors=new Set(shuffle(names.map((_,index)=>index)).slice(0,count));
-  impostorGame={players:names.map((name,index)=>({name,impostor:impostors.has(index),alive:true})),card,roleIndex:0,round:1,phase:"role-pass",votes:[],voters:[],voteIndex:0,candidates:[],selected:null,discussionDeadline:0,discussionRemaining:0,discussionPaused:false,history:[],speaker:null};
-  renderRolePass();
-}
-function impHeader(title){return `<div class="imp-stage-header"><span class="tag imp-tag">Impostor · ${escapeHtml(title)}</span><button class="exit" id="imp-quit">Salir</button></div>`}
-function bindImpQuit(){document.getElementById("imp-quit").onclick=()=>{if(confirm("¿Salir de esta partida de Impostor?")){clearInterval(impostorClock);renderImpostorSetup();window.scrollTo(0,0)}}}
-function renderRolePass(){
-  const game=impostorGame,player=game.players[game.roleIndex];game.phase="role-pass";
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Reparto de roles")}<div class="role-progress">${game.roleIndex+1} de ${game.players.length}</div><div class="bigemoji">🔒</div><h1>${escapeHtml(player.name)}</h1><p>Entrega el celular a esta persona. Los demás deben mirar hacia otro lado.</p><button class="primary imp-primary" id="reveal-role">Ver mi rol</button></section>`;
-  document.getElementById("reveal-role").onclick=renderRole;bindImpQuit();
-}
-function renderRole(){
-  const game=impostorGame,player=game.players[game.roleIndex];game.phase="role-reveal";
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Solo tú puedes mirar")}<div class="role-card ${player.impostor?"role-impostor":"role-civil"}"><div class="bigemoji">${player.impostor?"🕵️":"🤫"}</div><h1>${player.impostor?"¡Eres impostor!":"Tu palabra es…"}</h1>${player.impostor?`<p>Finge conocer la palabra. Escucha las pistas y evita que te descubran.</p>${impostorSettings.hint?`<div class="role-clue">Categoría: ${escapeHtml(game.card.category)}</div>`:""}`:`<div class="secret-word">${escapeHtml(game.card.word)}</div><div class="role-clue">${game.card.icon} ${escapeHtml(game.card.category)}</div><p>Da una pista sin decir la palabra ni revelar tu rol.</p>`}</div><button class="primary imp-primary" id="hide-role">Ocultar y pasar celular</button></section>`;
-  document.getElementById("hide-role").onclick=()=>{
-    game.roleIndex++;
-    if(game.roleIndex===game.players.length)startDiscussion();else renderRolePass();
-  };
-  bindImpQuit();
-}
-function aliveIndices(){return impostorGame.players.flatMap((player,index)=>player.alive?[index]:[])}
-function startDiscussion(){
-  clearInterval(impostorClock);const game=impostorGame;game.phase="discussion";game.discussionPaused=false;game.discussionRemaining=impostorSettings.seconds*1000;game.discussionDeadline=Date.now()+game.discussionRemaining;
-  const active=aliveIndices();game.speaker=active[Math.floor(Math.random()*active.length)];
-  renderDiscussion();if(impostorSettings.seconds>0)impostorClock=setInterval(updateDiscussionTimer,200);
-}
-function discussionRemaining(){const game=impostorGame;return game.discussionPaused?game.discussionRemaining:Math.max(0,game.discussionDeadline-Date.now())}
-function renderDiscussion(){
-  const game=impostorGame,remaining=discussionRemaining();
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Discusión · ronda "+game.round)}<div class="bigemoji">💬</div><h1>¡Den sus pistas!</h1><p>Empieza ${escapeHtml(game.players[game.speaker].name)}. Cada persona da una pista. No digan la palabra secreta.</p><div class="discussion-clock" id="discussion-clock">${impostorSettings.seconds?Math.ceil(remaining/1000):"∞"}</div><div class="small" id="discussion-status">${game.discussionPaused?"En pausa":impostorSettings.seconds?"Segundos de discusión":"Sin límite de tiempo"}</div><div class="panel alive-list">${game.players.map((player,index)=>`<div class="alive-row ${player.alive?"":"eliminated"}"><span>${escapeHtml(player.name)}</span><span class="small">${player.alive?(index===game.speaker?"Empieza":"En juego"):"Expulsado"}</span></div>`).join("")}</div><button class="primary imp-primary" id="start-vote">Comenzar votación</button>${impostorSettings.seconds>0?`<button class="secondary" id="pause-discussion">${game.discussionPaused?"Reanudar":"Pausar tiempo"}</button>`:""}</section>`;
-  document.getElementById("start-vote").onclick=()=>startVoting();
-  if(impostorSettings.seconds>0)document.getElementById("pause-discussion").onclick=()=>{
-    if(game.discussionPaused){game.discussionDeadline=Date.now()+game.discussionRemaining;game.discussionPaused=false;clearInterval(impostorClock);impostorClock=setInterval(updateDiscussionTimer,200)}
-    else{game.discussionRemaining=discussionRemaining();game.discussionPaused=true;clearInterval(impostorClock)}
-    renderDiscussion();
-  };
-  bindImpQuit();
-}
-function updateDiscussionTimer(){
-  const game=impostorGame;if(!game||game.phase!=="discussion"||game.discussionPaused)return;
-  const remaining=discussionRemaining();document.getElementById("discussion-clock").textContent=Math.ceil(remaining/1000);
-  if(remaining===0){clearInterval(impostorClock);document.getElementById("discussion-status").textContent="¡Tiempo! Es momento de votar.";document.getElementById("pause-discussion").hidden=true}
-}
-function startVoting(candidates=null){
-  clearInterval(impostorClock);const game=impostorGame;const alive=aliveIndices();
-  game.candidates=candidates?candidates.filter(index=>alive.includes(index)):alive;
-  if(game.candidates.length<2)game.candidates=alive;
-  game.voters=shuffle([...alive]);game.voteIndex=0;game.votes=[];game.selected=null;renderVotePass();
-}
-function renderVotePass(){
-  const game=impostorGame,index=game.voters[game.voteIndex];game.phase="vote-pass";game.selected=null;
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Voto secreto")}<div class="role-progress">Voto ${game.voteIndex+1} de ${game.voters.length}</div><div class="bigemoji">🗳️</div><h1>${escapeHtml(game.players[index].name)}</h1><p>Solo tú puedes mirar la pantalla. Elige a quien creas que es impostor.</p><button class="primary imp-primary" id="open-ballot">Votar</button></section>`;
-  document.getElementById("open-ballot").onclick=renderBallot;bindImpQuit();
-}
-function renderBallot(){
-  const game=impostorGame,index=game.voters[game.voteIndex];game.phase="ballot";
-  const options=game.candidates.filter(candidate=>candidate!==index&&game.players[candidate].alive);
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Voto de "+game.players[index].name)}<h1>¿Quién es<br>el impostor?</h1><p>Tu voto es privado.</p><div class="ballot-list">${options.map(candidate=>`<button type="button" class="choice ballot-choice" data-vote="${candidate}" aria-pressed="${game.selected===candidate}"><span class="profile-avatar">${escapeHtml(initials(game.players[candidate].name))}</span><strong>${escapeHtml(game.players[candidate].name)}</strong></button>`).join("")}</div><button class="primary imp-primary" id="confirm-vote" ${game.selected===null?"disabled":""}>Confirmar voto</button></section>`;
-  app.querySelectorAll("[data-vote]").forEach(button=>button.onclick=()=>{
-    game.selected=Number(button.dataset.vote);
-    app.querySelectorAll("[data-vote]").forEach(other=>other.setAttribute("aria-pressed",String(other===button)));
-    document.getElementById("confirm-vote").disabled=false;
-  });
-  document.getElementById("confirm-vote").onclick=()=>castVote(game.selected);
-  bindImpQuit();
-}
-function castVote(candidate){
-  const game=impostorGame,voter=game.voters[game.voteIndex];
-  if(game.phase!=="ballot"||!game.candidates.includes(candidate)||candidate===voter||!game.players[candidate]?.alive)return false;
-  game.votes.push({voter,candidate});game.voteIndex++;
-  if(game.voteIndex>=game.voters.length)finishVote();else renderVotePass();
-  return true;
-}
-function voteTally(){
-  const game=impostorGame;const tally=game.candidates.map(index=>({index,count:game.votes.filter(vote=>vote.candidate===index).length}));
-  return tally.sort((a,b)=>b.count-a.count);
-}
-function finishVote(){
-  const game=impostorGame,tally=voteTally(),top=tally.filter(item=>item.count===tally[0].count);
-  game.phase="vote-result";game.lastTally=tally;
-  if(top.length>1){
-    app.innerHTML=`<section class="stage imp-stage">${impHeader("Resultado de la votación")}<div class="bigemoji">⚖️</div><h1>¡Empate!</h1><p>No se expulsa a nadie. Vuelvan a votar entre las personas empatadas.</p>${renderTally(tally)}<button class="primary imp-primary" id="vote-again">Desempatar votación</button><button class="secondary" id="discuss-again">Volver a discutir</button></section>`;
-    document.getElementById("vote-again").onclick=()=>startVoting(top.map(item=>item.index));
-    document.getElementById("discuss-again").onclick=startDiscussion;bindImpQuit();return;
-  }
-  const eliminated=top[0].index,player=game.players[eliminated];player.alive=false;game.history.push({round:game.round,index:eliminated,impostor:player.impostor});
-  const remainingImpostors=game.players.filter(item=>item.alive&&item.impostor).length,remainingCivilians=game.players.filter(item=>item.alive&&!item.impostor).length;
-  const winner=remainingImpostors===0?"civil":remainingImpostors>=remainingCivilians?"impostor":null;
-  app.innerHTML=`<section class="stage imp-stage">${impHeader("Resultado de la votación")}<div class="bigemoji">${player.impostor?"🕵️":"😬"}</div><h1>${escapeHtml(player.name)}</h1><div class="verdict ${player.impostor?"correct-verdict":"wrong-verdict"}">${player.impostor?"¡Era impostor!":"No era el impostor."}</div>${renderTally(tally)}<p>Quedan ${remainingImpostors} impostor${remainingImpostors===1?"":"es"} y ${remainingCivilians} jugadores.</p><button class="primary imp-primary" id="continue-imp">${winner?"Ver resultado final":"Siguiente ronda"}</button></section>`;
-  document.getElementById("continue-imp").onclick=()=>{if(winner)endImpostor(winner);else{game.round++;startDiscussion()}};
-  bindImpQuit();
-}
-function renderTally(tally){
-  return `<div class="panel alive-list">${tally.map(item=>`<div class="alive-row"><span>${escapeHtml(impostorGame.players[item.index].name)}</span><strong>${item.count} voto${item.count===1?"":"s"}</strong></div>`).join("")}</div>`;
-}
-function endImpostor(winner){
-  clearInterval(impostorClock);const game=impostorGame;game.phase="finished";
-  if(!game.historySaved){game.historySaved=true;cloudRecordHistory("impostor",game.players.filter(p=>winner==="impostor"?p.impostor:!p.impostor).map(p=>p.name),game.players.map(p=>({name:p.name})),{winner});}
-  app.innerHTML=`<section class="stage imp-stage"><div class="bigemoji">🏆</div><h1>${winner==="civil"?"¡Gana el grupo!":"¡Ganan los impostores!"}</h1><p>La palabra secreta era</p><div class="final-word">${escapeHtml(game.card.word)}</div><div class="small">${game.card.icon} ${escapeHtml(game.card.category)}</div><div class="panel alive-list">${game.players.map(player=>`<div class="alive-row"><span>${escapeHtml(player.name)}</span><strong class="${player.impostor?"impostor-label":"civil-label"}">${player.impostor?"Impostor":"Grupo"}</strong></div>`).join("")}</div><button class="primary imp-primary" id="again-imp">Jugar otra vez</button><button class="secondary" id="setup-imp">Cambiar configuración</button><button class="exit" id="home-menu">Menú de juegos</button></section>`;
-  document.getElementById("again-imp").onclick=startImpostor;document.getElementById("setup-imp").onclick=renderImpostorSetup;bindHome();
-}
+const impostorController = createImpostorController({
+  container: app,
+  getSettings: () => impostorSettings,
+  getNames: () => names,
+  pickWord: pickImpostorWord,
+  shuffle,
+  initials,
+  saveSettings: () => cloudSaveSettings("impostor"),
+  saveResult: (winner, winners, players) => cloudRecordHistory("impostor", winners, players, { winner }),
+  setup: renderImpostorSetup,
+  home: renderHome,
+});
 
-function handleGameKey(event){
-  if(activeGame!=="who"||!state||event.repeat||event.ctrlKey||event.metaKey||event.altKey)return;
-  const target=event.target;
-  if(target?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(target?.tagName))return;
-  if(!["playing","paused"].includes(state.phase))return;
-  if(event.key.toLowerCase()==="p"){
-    event.preventDefault();if(state.phase==="playing")pauseTurn();else resumeTurn();return;
-  }
-  if(state.phase!=="playing")return;
-  if(event.key==="ArrowUp"||event.key==="ArrowDown"){
-    event.preventDefault();answer(event.key==="ArrowUp");
-  }
-}
-document.addEventListener("keydown",handleGameKey);
-window.addEventListener("orientationchange",resetOnScreenRotation);
-if(typeof screen!=="undefined"&&screen.orientation?.addEventListener)screen.orientation.addEventListener("change",resetOnScreenRotation);
 // Family cloud sync. The project URL and publishable key are safe to expose; authorization is enforced by RLS.
-const CLOUD_CONFIG={"url": "https://rezpoztdijcwzhdzywkw.supabase.co", "key": "sb_publishable_v1Aevh4G7d8CChUv2TGdMg_yGpU-1Rc"};
+const CLOUD_CONFIG = getLocalCloudConfig(import.meta.env.MODE, import.meta.env.VITE_SUPABASE_LOCAL_PUBLISHABLE_KEY) ?? { ...{"url": "https://rezpoztdijcwzhdzywkw.supabase.co", "key": "sb_publishable_v1Aevh4G7d8CChUv2TGdMg_yGpU-1Rc"}, redirectUrl: "https://alesangui28.github.io/sanchez-family-games/" };
 const CLOUD_SESSION_KEY="sangui-cloud-session-v1";
 const CLOUD_GROUP_KEY="sangui-cloud-family-v1";
 const cloud={session:null,user:null,group:null,families:[],history:[],busy:false,error:"",queue:[],flushPromise:null,panel:false};
@@ -1389,7 +774,7 @@ function cloudUpdateStatus() {
 function cloudFormButton(label){return '<button class="primary" type="submit">'+label+'</button>'}
 function renderCloudPanel(){
   if(cloud.busy){return;}
-  cloud.panel=true;activeGame=null;state=null;impostorGame=null;
+  cloud.panel=true;activeGame=null;
   const group=cloud.group;
   app.innerHTML='<div class="top"><div class="brand app-brand">Sánchez <span>Family Games</span></div><button class="home-link" id="cloud-back">Menú de juegos</button></div><h1>Familia y datos</h1><p class="cloud-info">Comparte perfiles, palabras, reglas e historial desde cualquier dispositivo. También puedes jugar sin cuenta.</p><div class="cloud-status-panel" id="cloud-status" role="status">'+escapeHtml(cloudStatus())+'</div>'+
   (!cloud.user?'<section class="panel cloud-section"><h2>Iniciar sesión</h2><form id="cloud-login"><label>Correo electrónico<input id="cloud-email" type="email" required autocomplete="email"></label><label>Contraseña<input id="cloud-password" type="password" required minlength="8" autocomplete="current-password"></label>'+cloudFormButton("Iniciar sesión")+'<button id="cloud-signup" type="button" class="secondary">Crear cuenta</button></form><p class="small">Si creas una cuenta, confirma el correo antes de iniciar sesión. Utiliza una contraseña de al menos 8 caracteres.</p></section>':
@@ -1400,7 +785,7 @@ function renderCloudPanel(){
     const submit=async(signup)=>cloudAction(async()=>{
       const email=document.getElementById("cloud-email").value.trim(),password=document.getElementById("cloud-password").value;
       if(!email||password.length<8)throw new Error("Escribe un correo y una contraseña de al menos 8 caracteres.");
-      const data=await cloudRequest(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent("https://alesangui28.github.io/sanchez-family-games/"):"/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});
+      const data=await cloudRequest(signup?"/auth/v1/signup?redirect_to="+encodeURIComponent(CLOUD_CONFIG.redirectUrl):"/auth/v1/token?grant_type=password",{method:"POST",body:{email,password},auth:false});
       if(!data.access_token){cloud.error="Revisa tu correo para confirmar la cuenta. Después inicia sesión aquí.";return}
       cloudSaveSession(data);await cloudGetUser();await cloudLoadFamilies();
       const id=localStorage.getItem(CLOUD_GROUP_KEY);if(cloud.families.some(f=>f.id===id))await cloudSelectGroup(id);cloud.error="";

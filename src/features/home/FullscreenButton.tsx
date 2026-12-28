@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
 export function FullscreenButton() {
-  const [active, setActive] = useState(() => Boolean(document.fullscreenElement));
+  const [active, setActive] = useState(() =>
+    Boolean(document.fullscreenElement),
+  );
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -10,7 +12,8 @@ export function FullscreenButton() {
       setFailed(false);
     }
     document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+    return () =>
+      document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
 
   async function toggleFullscreen() {
@@ -33,7 +36,10 @@ export function FullscreenButton() {
       type="button"
       className="fullscreen-button"
       id="fullscreen-toggle"
-      hidden={!document.fullscreenEnabled || !document.documentElement.requestFullscreen}
+      hidden={
+        !document.fullscreenEnabled ||
+        !document.documentElement.requestFullscreen
+      }
       onClick={toggleFullscreen}
     >
       {label}

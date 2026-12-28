@@ -6,5 +6,5 @@ export function getWordScore(result: WordResult, passPenalty: number): number {
 }
 
 export function getTurnProgress(remaining: number, budget: number): number {
-  return Math.min(100, remaining / Math.max(1, budget) * 100);
+  return Math.min(100, (remaining / Math.max(1, budget)) * 100);
 }

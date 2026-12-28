@@ -1,15 +1,8 @@
 import { createServer } from "node:http";
-import { readOriginal } from "./original-source.mjs";
-
-const assetPaths = [
-  "assets/quien-soy-logo.png",
-  "assets/impostor-logo.png",
-  "assets/mimica-logo.png",
-  "assets/tabu-logo.png",
-];
+import { originalAssets, readOriginal } from "./original-source.mjs";
 const files = new Map([
   ["/", { type: "text/html; charset=utf-8", body: readOriginal("index.html") }],
-  ...assetPaths.map((path) => [
+  ...originalAssets.map((path) => [
     `/${path}`,
     { type: "image/png", body: readOriginal(path) },
   ]),

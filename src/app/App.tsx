@@ -17,7 +17,10 @@ export function App({ authReady }: { authReady: Promise<void> }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [showHome, setShowHome] = useState(pathname === "/");
-  const familyStatus = useSyncExternalStore(subscribeToFamilyStatus, getFamilyStatus);
+  const familyStatus = useSyncExternalStore(
+    subscribeToFamilyStatus,
+    getFamilyStatus,
+  );
 
   useEffect(() => setHomeNavigation(() => navigate("/")), [navigate]);
 
@@ -38,12 +41,16 @@ export function App({ authReady }: { authReady: Promise<void> }) {
       }
       await authReady;
       if (!current) return;
-      const opened = game ? await openLegacyGame(game.id, () => current) : openLegacyFamily();
+      const opened = game
+        ? await openLegacyGame(game.id, () => current)
+        : openLegacyFamily();
       if (!current) return;
       if (opened) setShowHome(false);
       else void navigate("/", { replace: true });
     });
-    return () => { current = false; };
+    return () => {
+      current = false;
+    };
   }, [authReady, navigate, pathname]);
 
   if (!showHome) return null;

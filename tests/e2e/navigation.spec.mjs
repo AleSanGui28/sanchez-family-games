@@ -1,6 +1,7 @@
 import { expect, test } from "../fixtures/browser.mjs";
 
-test.skip(!process.env.PLAYWRIGHT_TARGET_URL, "Hash routes are available in the React candidate.");
+test.skip(!process.env.PLAYWRIGHT_TARGET_URL && process.env.PLAYWRIGHT_CANDIDATE !== "1",
+  "Hash routes are available in the React candidate.");
 
 test("a direct game route reloads and returns to the home screen", async ({ page }) => {
   await page.goto("./#/mimica");
