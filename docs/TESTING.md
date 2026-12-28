@@ -24,7 +24,9 @@ La fase de ¿Quién soy? añadió recorridos de equipos y recuperación, agotami
 
 La siguiente fase añadió casos de separación de roles, privacidad y desempate de votos, pausa con vencimiento, rotación de actores y términos prohibidos ocultos durante la pausa. Pasaron 39 pruebas de Vitest, 54 E2E y 15 casos visuales. La cobertura de reglas puras y normalización fue 95,16% en sentencias, 91,48% en ramas, 96% en funciones y 96,22% en líneas. Playwright MCP comparó los estados de entrega y voto de Impostor y partida y pausa de Mímica y Tabú. Las nuevas capturas se generaron desde el original.
 
-La migración del panel familiar pasó 41 pruebas de Vitest, 57 E2E y 17 casos visuales. Con Playwright MCP se compararon el formulario móvil y el historial de la versión original y del candidato con cuentas ficticias. Las nuevas pruebas cubren renovación concurrente de sesión, reintento de la cola, invitación, importación y retorno al perfil local. El arranque de Supabase en este equipo sigue bloqueado por la falta de Docker o Podman.
+La migración del panel familiar pasó 41 pruebas de Vitest, 57 E2E y 17 casos visuales. Con Playwright MCP se compararon el formulario móvil y el historial de la versión original y del candidato con cuentas ficticias. Las nuevas pruebas cubren renovación concurrente de sesión, reintento de la cola, invitación, importación y retorno al perfil local.
+
+Supabase arrancó con Docker Desktop y WSL 2 en Windows. `npm run test:supabase` pasó con cuentas ficticias y PostgreSQL confirmó RLS en las cuatro tablas de datos familiares. Con Playwright MCP se crearon dos cuentas en sesiones aisladas, se guardó un perfil de ¿Quién soy? y se comprobó que la cuenta invitada podía verlo tras unirse a la familia y recargar el juego.
 
 ## Comparación visual
 
@@ -36,4 +38,4 @@ La prueba regular requiere referencias existentes. Para generar referencias en o
 
 ## Límites
 
-Las pruebas de navegador bloquean solicitudes externas y simulan el retorno de Supabase. Para validar RLS y sincronización reales, arranca [Supabase local](../supabase/README.md) y ejecuta `npm run test:supabase`. Falta comprobar la recuperación de la cola en un navegador conectado a esa base. Usa teléfonos físicos con HTTPS para comprobar permisos, calibración y gestos de En la frente.
+Las pruebas automatizadas de navegador bloquean solicitudes externas y simulan el retorno de Supabase. Para validar Auth y RLS reales, arranca [Supabase local](../supabase/README.md) y ejecuta `npm run test:supabase`. Falta comprobar la recuperación de la cola en un navegador conectado a esa base. Usa teléfonos físicos con HTTPS para comprobar permisos, calibración y gestos de En la frente.

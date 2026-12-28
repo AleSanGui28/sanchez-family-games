@@ -14,7 +14,8 @@
 - [x] Migrar Impostor, Mímica y Tabú y extraer los cuatro controladores a TypeScript.
 - [x] Preparar calidad, cobertura inicial, CI y publicación manual con reversión.
 - [x] Migrar el panel familiar y separar el cliente y repositorio de datos.
-- [ ] Arrancar Supabase local y validar Auth, RLS y sincronización con instancias reales.
+- [x] Validar Auth, RLS y sincronización de perfiles entre dos sesiones con Supabase local.
+- [ ] Validar en el navegador la recuperación de cambios pendientes tras perder y recuperar la conexión a Supabase local.
 - [ ] Probar sensores físicos y ampliar cobertura del flujo completo. Ejecutar CI en GitHub y solicitar autorización de publicación.
 
 ## Propuestas, no aprobadas para implementar

@@ -2,6 +2,10 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Validación de Supabase local
+
+- Verificar Auth, aislamiento entre familias por RLS y persistencia de un perfil compartido entre dos sesiones de navegador con Supabase local.
+
 ## Panel «Familia y datos» en React
 
 - Migrar acceso, familias, invitaciones, importación e historial a React. Separar el cliente Supabase, la coordinación familiar y el repositorio local en TypeScript.
