@@ -14,6 +14,14 @@
 - El detector de inclinación usa eventos deviceorientation y calibración; hay controles alternativos. Los temporizadores usan plazos de tiempo y se detienen/reanudan sin perder el tiempo restante.
 - LocalStorage mantiene perfiles, categorías/palabras personalizadas y datos de sesión/sincronización. No renombrar claves existentes sin un plan de migración. No almacenar secretos nuevos en el cliente.
 
+## Pokeno
+
+La raíz del router monta `src/features/pokeno/` en `#/pokeno`, `#/pokeno/baraja` y `#/pokeno/campana/<id>`. Los cuatro módulos anteriores siguen pasando por el adaptador. Pokeno lee identificadores y nombres mediante `getPokenoProfiles` tras inicializar Auth. Un cambio de cuenta o familia vuelve a montar el módulo.
+
+`domain/deck.ts` define el catálogo estable, Fisher-Yates con rechazo de enteros fuera del múltiplo uniforme y una fuente de enteros de 32 bits inyectable. La permutación y el número de extracciones determinan la carta visible, el historial y las restantes. Mantener el orden del catálogo o migrar los índices guardados.
+
+`domain/campaign.ts` separa la lista editable de los participantes registrados al iniciar cada partida. `repository.ts` guarda las campañas y la baraja libre en LocalStorage bajo `pokeno-v1:local` o una clave por cuenta y familia. Cada cambio se escribe antes de mostrarlo. Se rechazan escrituras si el valor leído cambió en otra pestaña. Los datos de partida no pasan a la cola de Supabase.
+
 ## Datos compartidos
 
 Supabase Auth + PostgreSQL. La migración original está en `supabase/migrations/`. El cliente `src/features/family/supabase-client.ts` conserva los contratos de Auth, REST y RPC y centraliza la renovación de sesión. `service.ts` coordina la familia activa, los datos y los reintentos. `repository.ts` conserva las claves locales, calcula los cambios y aplica las operaciones pendientes al leer. [Supabase local](../supabase/README.md)

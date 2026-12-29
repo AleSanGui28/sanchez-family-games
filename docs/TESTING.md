@@ -30,6 +30,12 @@ Supabase arrancó con Docker Desktop y WSL 2 en Windows. `npm run test:supabase`
 
 La vista previa de `npm run build:sites` cargó los logos desde la raíz y abrió ¿Quién soy? tras recargar su enlace directo. En Playwright MCP se interceptó el registro para comprobar la URL de retorno enviada a Supabase sin crear cuentas alojadas.
 
+## Pokeno
+
+Ejecutar Vitest y, con el build de Pages generado y `PLAYWRIGHT_CANDIDATE=1`, ejecutar `npx playwright test tests/e2e/pokeno.spec.mjs`. Los escenarios cubren acceso, guía, recuperación, pausa, perfiles, dos partidas, estados de casar, confirmaciones y las 52 extracciones. La comparación histórica de portada oculta únicamente la quinta tarjeta para cotejar el contenido común. El recorrido de Pokeno comprueba por separado el acceso y el ancho de la página con la tarjeta visible.
+
+En la validación local pasaron 50 pruebas Vitest, 66 casos E2E en Chromium, Firefox y WebKit y 17 comparaciones visuales en Chromium. Playwright MCP comprobó una extracción sin conexión con la aplicación cargada y la recuperación al recargar tras reconectar. Las pruebas usan perfiles ficticios y vistas móviles simuladas.
+
 ## Comparación visual
 
 Inspecciona original y candidato con Playwright MCP, usando la misma resolución y estado. Para probar el build del candidato, ejecuta `npm run build` y `npm run preview`. Luego establece `PLAYWRIGHT_TARGET_URL` a `http://127.0.0.1:4173/sanchez-family-games/` y ejecuta las suites E2E y visual. El escenario de navegación hash solo se ejecuta contra el candidato. Compara capturas en el mismo sistema operativo, con la misma versión de Chromium y las mismas fuentes.

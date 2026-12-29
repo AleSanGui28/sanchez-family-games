@@ -4,7 +4,7 @@ Este documento resume las decisiones relevantes de la conversación donde se cre
 
 ## Objetivo
 
-Crear una aplicación web de juegos familiares para reuniones presenciales, usando una pantalla compartida (celular o laptop). El proyecto empezó como ¿Quién soy? y evolucionó a una colección de juegos. El nombre actual es **Sánchez Family Games**; antes se llamaba SanGui Family Games. Los cuatro juegos existentes son ¿Quién soy?, Impostor, Mímica y Tabú.
+Crear una aplicación web de juegos familiares para reuniones presenciales, usando una pantalla compartida (celular o laptop). El proyecto empezó como ¿Quién soy? y evolucionó a una colección de juegos. El nombre actual es **Sánchez Family Games**; antes se llamaba SanGui Family Games. La colección incluye ¿Quién soy?, Impostor, Mímica, Tabú y, en la rama de desarrollo, [Pokeno](games/POKENO.md) para cartones físicos.
 
 El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público gratuito, mantener su código en GitHub y continuar el desarrollo en VS Code con GitHub Desktop/Codex. La intención es que las distintas publicaciones compartan los datos de una misma familia, en vez de mantener bases independientes. Esto no implica que una partida en curso se sincronice en tiempo real entre dispositivos.
 
@@ -39,6 +39,6 @@ El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público 
 
 ## Estado actual y límites
 
-La app pública cargó correctamente con los cuatro juegos tras su renombrado. Los archivos de código contienen las reglas y controles descritos en [REQUIREMENTS.md](REQUIREMENTS.md). La implementación está concentrada en index.html, con imágenes externas dentro de assets y migración SQL independiente. La redirección de autenticación de Supabase tras el cambio de URL se dejó pendiente de verificar y ajustar si hace falta; ChatGPT Sites puede requerir otra publicación. No se han realizado pruebas de todos los flujos en este traspaso documental.
+La fase 1 de Pokeno se desarrolla en React y TypeScript en una rama independiente. Usa almacenamiento local por navegador y contexto familiar. Su incorporación no implica publicar cambios ni modificar el esquema de Supabase. Consulta [REQUIREMENTS.md](REQUIREMENTS.md) para los flujos de juego.
 
 Consulta [ROADMAP.md](ROADMAP.md) antes de empezar mejoras.

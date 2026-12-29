@@ -20,6 +20,11 @@
 - [ ] Validar en el navegador la recuperación de cambios pendientes tras perder y recuperar la conexión a Supabase local.
 - [ ] Probar sensores físicos y ampliar cobertura del flujo completo. Ejecutar CI en GitHub y solicitar autorización de publicación.
 
+## Pokeno
+
+- [ ] Validar en una mesa real con cartones físicos y revisar la ilustración provisional.
+- [ ] Evaluar la digitalización cuando estén disponibles los cartones del juego. La automatización de jugadas y desempates queda para una decisión futura.
+
 ## Propuestas, no aprobadas para implementar
 - Considerar otros juegos familiares solo si el usuario los solicita.
 

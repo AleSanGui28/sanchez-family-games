@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Pokeno, fase 1 en desarrollo local
+
+- Incorporar el quinto módulo, la guía familiar, la baraja libre y campañas con perfiles, repartidor, modalidades y registro manual de casar.
+- Recuperar mazos e historial tras una recarga, con confirmación de reinicio y cierre. Sin despliegue ni cambios de Supabase.
+
 ## Preparación de publicación
 
 - Añadir la compilación para la raíz de ChatGPT Sites, con retorno de Auth para su propio dominio, e incluirla en CI.

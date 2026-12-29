@@ -4,7 +4,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Comunes a los juegos
 
-- Menú principal con los cuatro juegos, logo y descripción de cada uno; usar las identidades aprobadas en la portada y dentro de los módulos.
+- Menú principal con los cinco juegos, logo y descripción de cada uno; usar las identidades aprobadas en la portada y dentro de los módulos.
 - Interfaz en español, responsive para teléfono y laptop, con modo de pantalla completa cuando el navegador lo soporte.
 - Botón «Cómo jugar» en cada módulo, con explicación detallada y pasos cuando corresponda.
 - Perfiles guardados reutilizables; añadir y quitar jugadores de la lista de la partida sin borrar perfiles guardados. Validar participantes y nombres según el juego.
@@ -53,6 +53,12 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 - Modalidad individual o equipos, rondas, duración o sin límite, acierto, pasar e infracción con penalización configurable; pausa y tiempo adicional donde corresponda.
 - Mantener términos prohibidos visibles solo para quienes deben supervisar la pista; incluir marcador y resultado final.
 - Logo propio y guía de juego.
+
+## Pokeno
+
+- [Reglas familiares y alcance de la fase 1](games/POKENO.md). Asistente para cartones físicos con baraja libre sin registro y campañas locales de varias partidas.
+- Configurar participantes, repartidor, cartones y modalidades. Registrar manualmente cada cartón casado, confirmar pendientes, pausar y recuperar campañas, cerrar partidas y revisar el historial.
+- Guardar el orden y el avance después de cada extracción. Confirmar el reinicio de la baraja libre.
 
 ## Pruebas mínimas al cambiar funciones
 

@@ -1,0 +1,51 @@
+# Pokeno en familia
+
+Pokeno acompaña una mesa presencial con cartones físicos. La baraja libre funciona sin cuentas ni jugadores. Una campaña agrupa varias partidas y conserva su preparación e historial.
+
+## Preparación
+
+Cada persona usa uno o más cartones predeterminados de 25 cartas en una cuadrícula de 5 × 5 sin casilla libre. La persona que reparte puede participar o solo repartir. Desmarcar «Participa» permite descansar una partida. Quitar de la campaña no elimina el perfil guardado.
+
+Casar es cubrir la cuota de participación por cartón. Antes de cada partida se marca cada cartón casado. El estado es Pendiente si ninguno está casado, Parcial si falta alguno y Completo si se casaron todos. La mesa puede confirmar el inicio con pendientes. El registro vuelve a cero al preparar la siguiente partida y se conserva el detalle anterior. La app no procesa pagos, calcula apuestas ni reparte premios.
+
+## Baraja y nombres
+
+Son 52 cartas inglesas sin comodines. Cada partida estrena un mazo mezclado. Las cartas se cantan sin la palabra «de».
+
+| Palo | Nombre familiar | Ejemplos |
+| --- | --- | --- |
+| ♥ | Rojo o Roja | Diez Rojo, Ka Roja |
+| ♦ | Oro u Oros | As Oros, 2 Oros |
+| ♣ | Flor | Cuina Flor, 5 Flor |
+| ♠ | Negro | As Negro, 3 Negro |
+
+A se llama As, J se llama Jota, Q se llama Cuina y K se llama Ka. En pantalla se usa Roja para J, Q y K, Rojo para el resto de corazones y Oros para todos los diamantes.
+
+## Jugadas y modalidades
+
+| Jugada | Condición física | Clásica | Final completa | Solo cartón lleno |
+| --- | --- | --- | --- | --- |
+| Centro | Marcar la casilla central | Sí | Sí | No |
+| 4 cartas | Marcar en la fila superior o en la inferior cuatro cartas del mismo valor, una de cada palo | Sí | Sí | No |
+| 4 esquinas | Marcar las cuatro esquinas | Sí | Sí | No |
+| Juego | Completar una línea horizontal, vertical o diagonal de cinco cartas | Cierra | No | No |
+| Cartón lleno | Marcar las 25 cartas | No | Cierra | Cierra |
+
+Las tres primeras jugadas se ajustan individualmente y nunca cierran la partida. Juego y Cartón lleno son excluyentes. La configuración inicial propone partidas clásicas y una última Final completa. Cambiar el número de partidas restablece la propuesta. Con Cartón lleno como final y sin secundarias, la modalidad se llama Solo cartón lleno.
+
+Una carta puede completar varias jugadas. Una persona puede ganar varias veces en la misma partida. Los premios pendientes pueden acumularse entre partidas y se incorporan a la última.
+
+## Resolución manual en la mesa
+
+- En Centro y Juego se divide el premio entre quienes empatan.
+- Para 4 cartas, 4 esquinas y Cartón lleno se usa Carta Más Alta. Cada persona empatada saca una carta de la misma baraja. Gana el valor mayor, con As arriba y 2 abajo, sin prioridad de palos. Si persiste el empate, solo repiten quienes tengan el valor máximo.
+- Las cartas de desempate no se cantan ni se marcan. Se apartan y solo se devuelven al mazo si no quedan suficientes para todas las personas del desempate. La fase 1 no dispone de una extracción separada para este caso. «Siguiente carta» siempre registra una carta cantada.
+- Ante un reclamo tardío se cantan tres cartas adicionales. Si alguien más completa la misma jugada durante esas tres cartas, gana en lugar de quien reclamó. De lo contrario gana quien reclamó. Las otras jugadas siguen vigentes. Se aplican las reglas habituales de empate. No hay penalización por un reclamo incorrecto.
+
+## Alcance de la fase 1
+
+La campaña pasa por configuración, en curso, pausa opcional y finalización. Cada partida pasa de pendiente a preparación, en curso y finalizada. La mesa confirma el cierre, incluso si se agotó la baraja. El historial muestra participantes, repartidor, casados por cartón, jugadas habilitadas y cartas cantadas en orden. ✓ identifica un cartón casado y ○ uno pendiente.
+
+El progreso se guarda tras cada cambio en el navegador del sitio actual. Para recuperar una campaña, usa el mismo sitio, dispositivo, navegador y contexto de cuenta y familia. Borrar los datos del sitio elimina el progreso. La baraja libre conserva su propio orden hasta confirmar el reinicio. Se puede seguir jugando sin red con la página cargada. No se garantiza volver a cargar el sitio sin conexión.
+
+Quedan fuera de esta fase la generación o digitalización de cartones, el marcado digital, la detección de jugadas, la validación de ganadores, la automatización de desempates o reclamos, la gestión de premios y acumulados, los pagos y el multijugador en tiempo real.
