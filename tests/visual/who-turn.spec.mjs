@@ -20,14 +20,12 @@ test("classic custom entry, hidden answer and paused turn match the original", a
   await page.locator("#custom-word").fill("Palabra de prueba");
   await page.locator("#custom-word-form button[type=submit]").click();
   await expect(page.locator(".hidden-word")).toBeVisible();
-  // Chromium on Linux can rasterize one pixel on the edge of the timer glyph differently.
-  await expect(page).toHaveScreenshot("who-classic-hidden-answer.png", {
-    fullPage: true,
-    maxDiffPixels: 1,
-  });
+  // Both turn screens share the same one-pixel timer glyph difference on Linux.
+  const turnScreenshot = { fullPage: true, maxDiffPixels: 1 };
+  await expect(page).toHaveScreenshot("who-classic-hidden-answer.png", turnScreenshot);
   await page.locator("#pause").click();
   await expect(page.locator("#resume")).toBeVisible();
-  await expect(page).toHaveScreenshot("who-classic-pause.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("who-classic-pause.png", turnScreenshot);
 });
 
 test("forehead play and pause match the original in landscape", async ({ page }) => {
