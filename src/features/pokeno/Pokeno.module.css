@@ -1,0 +1,256 @@
+.shell,
+.stack,
+.box,
+.entry {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell {
+  max-width: 800px;
+  overflow-wrap: anywhere;
+  padding-bottom: 60px;
+  --green: #70f4c1;
+}
+.shell h1 {
+  font-size: clamp(30px, 6vw, 46px);
+  line-height: 1.1;
+  margin: 8px 0;
+  letter-spacing: -0.04em;
+  font-weight: 950;
+}
+.shell h2,
+.shell p {
+  margin: 4px 0;
+}
+.shell small,
+.shell label {
+  color: var(--muted);
+  font-size: 15px;
+}
+.shell label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.shell input:not([type="checkbox"]),
+.shell select {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  background: var(--bg);
+  color: white;
+  border: 1px solid #61577b;
+  padding: 12px;
+  border-radius: 12px;
+}
+.row,
+.fields,
+.counts,
+.banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 94px;
+}
+.row label {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--text);
+}
+.row input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--green);
+}
+.banner,
+.table {
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 24px;
+}
+.banner {
+  flex-wrap: nowrap;
+  color: #15152b;
+  background: linear-gradient(130deg, #96ffdd, #34c8a3);
+}
+.banner h1 {
+  font-size: clamp(38px, 9vw, 68px);
+}
+.banner span {
+  font-size: clamp(70px, 20vw, 144px);
+  transform: rotate(14deg);
+  line-height: 1;
+}
+.primary,
+.secondary,
+.entry {
+  width: 100%;
+  font-size: 18px;
+  border-radius: 16px;
+  padding: 16px;
+  font-weight: 850;
+}
+.primary {
+  color: #16152a;
+  background: var(--green);
+  box-shadow: 0 4px #359f88;
+}
+.primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+.primary:active {
+  transform: translateY(2px);
+}
+.secondary,
+.box,
+.history {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.link {
+  color: var(--muted);
+  font-weight: 750;
+  padding: 12px;
+}
+.box,
+.history {
+  padding: 16px;
+  border-radius: 18px;
+}
+.entry {
+  gap: 4px;
+  text-align: left;
+  background: var(--bg);
+  margin-top: 10px;
+  color: var(--green);
+}
+.shell summary {
+  font-weight: 800;
+  cursor: pointer;
+  padding: 5px;
+}
+.table {
+  background: radial-gradient(ellipse at top left, #187961, #093837);
+  text-align: center;
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #389882;
+}
+.card,
+.back {
+  width: min(60vw, 30dvh, 290px);
+  aspect-ratio: 5/7;
+  margin: auto;
+  background: #fffdf6;
+  border-radius: 6%;
+  color: #17132e;
+  box-shadow: 0 9px 20px #05242170;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  container-type: inline-size;
+  padding: 8px;
+}
+.card b {
+  align-self: start;
+  font-size: 18cqw;
+  line-height: 1;
+  font-family: Georgia, serif;
+}
+.card b:last-child {
+  transform: rotate(180deg);
+  align-self: end;
+}
+.card span {
+  font:
+    78cqw/1 Georgia,
+    serif;
+}
+.back {
+  background: repeating-linear-gradient(45deg, #253755 0 5px, #324967 5px 9px);
+  border: 7px solid white;
+  justify-content: center;
+  color: var(--green);
+  font-size: min(30vw, 16dvh);
+}
+.red {
+  color: #c52542;
+}
+.table h2 {
+  font-size: clamp(28px, 5vw, 44px);
+  margin: 10px 0 0;
+  line-height: 1.1;
+}
+.counts {
+  justify-content: space-evenly;
+  font-size: 14px;
+}
+.counts b {
+  display: block;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.history ol {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  background: white;
+  color: var(--bg);
+  font-weight: 850;
+  border-radius: 7px;
+  padding: 9px 6px;
+}
+.history li.red {
+  color: #c52542;
+}
+.error {
+  position: sticky;
+  top: 0;
+  background: #712040;
+  padding: 14px;
+  z-index: 2;
+}
+@media (min-width: 640px), (orientation: landscape) and (min-width: 490px) {
+  .table {
+    grid-template-columns: 1fr 1fr;
+  }
+  .card,
+  .back {
+    width: min(30vw, 39dvh, 290px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .shell {
+    padding-top: 8px;
+    gap: 8px;
+  }
+  .table {
+    padding: 10px;
+  }
+  .table h2 {
+    font-size: 24px;
+  }
+  .stack {
+    gap: 8px;
+  }
+}
+.shell :global(.fullscreen-button):not([hidden]) {
+  display: block;
+}
+.shell input:invalid {
+  border-color: var(--pink);
+}

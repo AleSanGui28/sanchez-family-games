@@ -1,4 +1,6 @@
 import { gameLogos, type GameId } from "../../shared/game-logos";
+import { GameGuide } from "../../shared/components/GameGuide";
+import { guide } from "../pokeno/guide";
 import { FullscreenButton } from "./FullscreenButton";
 import { games, type GameCardInfo } from "./games";
 import styles from "./HomePage.module.css";
@@ -6,6 +8,7 @@ import styles from "./HomePage.module.css";
 interface HomePageProps {
   familyStatus: string;
   onOpenFamily: () => void;
+  onOpenPokeno: () => void;
   onOpenGame: (game: GameCardInfo) => void;
 }
 
@@ -47,6 +50,7 @@ export function HomePage({
   familyStatus,
   onOpenFamily,
   onOpenGame,
+  onOpenPokeno,
 }: HomePageProps) {
   return (
     <main className={styles.homeLayout}>
@@ -97,6 +101,29 @@ export function HomePage({
         {games.map((game) => (
           <GameCard key={game.id} game={game} onOpen={() => onOpenGame(game)} />
         ))}
+        <section className={"game-menu-card " + styles.pokeno} id="pokeno-card">
+          <div className={"menu-art " + styles.cards} aria-hidden="true">
+            <b>♥</b>
+            <b>♠</b>
+          </div>
+          <div className="menu-info">
+            <h3>Pokeno</h3>
+            <p>
+              Organiza tus campañas, prepara los cartones y canta las cartas en
+              familia.
+            </p>
+          </div>
+          <div className={styles.actions}>
+            <button
+              id="open-pokeno"
+              aria-label="Pokeno · Jugar"
+              onClick={onOpenPokeno}
+            >
+              Jugar
+            </button>
+            <GameGuide guide={guide} />
+          </div>
+        </section>
       </div>
     </main>
   );

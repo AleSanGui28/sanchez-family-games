@@ -146,3 +146,12 @@
     height: 90px;
   }
 }
+.pokeno{grid-column:1/-1}
+.pokeno .cards{background:linear-gradient(145deg,#97ffda,#29bb93)}
+.cards b{background:#fffaf2;color:#c52542;border:2px solid #17132e;position:absolute;display:grid;place-items:center;width:46%;height:68%;border-radius:12%;font: bold 0.59em Georgia;transform:translateX(-21%) rotate(-16deg);box-shadow:0 4px 6px #09383242}
+.cards b+b{transform:translateX(20%) rotate(13deg);color:#17132e}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.actions>button{width:auto;padding:9px 14px;border-radius:14px;color:#70f4c1;font-size:15px;font-weight:800;border:1px solid #39776a}
+.actions>button:first-child{background:#70f4c1;color:#17132e}
+.actions>button small,.actions>button span:first-child,.actions>button span:last-child{display:none}
+@media(max-width:480px){.pokeno .cards{grid-row:span 1}.actions{grid-column:1/-1}}

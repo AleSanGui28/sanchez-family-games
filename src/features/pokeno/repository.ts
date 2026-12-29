@@ -1,0 +1,67 @@
+import type { StorageAccess } from "../family/repository";
+import type { Campaign, Player } from "./domain/campaign";
+import { validDeck, type Deck } from "./domain/deck";
+
+function validPlayers(players: Player[]) {
+  return (
+    Array.isArray(players) &&
+    players.every(
+      (p) =>
+        typeof p.id === "string" &&
+        typeof p.name === "string" &&
+        typeof p.active === "boolean" &&
+        Array.isArray(p.boards) &&
+        p.boards.length > 0 &&
+        p.boards.every((b) => typeof b === "boolean"),
+    )
+  );
+}
+function validCampaign(c: Campaign) {
+  return (
+    typeof c.name === "string" &&
+    typeof c.id === "string" &&
+    ["setup", "active", "paused", "finished"].includes(c.status) &&
+    validPlayers(c.players) &&
+    Array.isArray(c.rounds) &&
+    Number.isInteger(c.index) &&
+    !!c.rounds[c.index] &&
+    c.rounds.every((r) => {
+      if (
+        !validPlayers(r.players) ||
+        !["line", "full"].includes(r.rules.end) ||
+        ![r.rules.center, r.rules.four, r.rules.corners].every(
+          (v) => typeof v === "boolean",
+        )
+      )
+        return false;
+      if (r.status === "playing" || r.status === "finished")
+        return r.deck && validDeck(r.deck);
+      return r.status === "preparing" || r.status === "pending";
+    })
+  );
+}
+export type Library = { campaigns: Campaign[]; free?: Deck };
+export function repository(storage: StorageAccess, scope: string) {
+  const key = "pokeno-v1:" + scope;
+  let previous: string | null;
+  return {
+    read(): Library {
+      previous = storage.getItem(key);
+      if (previous === null) return { campaigns: [] };
+      const data: Library = JSON.parse(previous);
+      if (
+        (data.free && !validDeck(data.free)) ||
+        !Array.isArray(data.campaigns) ||
+        !data.campaigns.every(validCampaign)
+      )
+        throw new Error("Invalid saved game");
+      return data;
+    },
+    write(data: Library) {
+      if (storage.getItem(key) !== previous) throw new Error("Stale game");
+      const next = JSON.stringify(data);
+      storage.setItem(key, next);
+      previous = next;
+    },
+  };
+}

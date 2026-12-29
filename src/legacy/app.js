@@ -134,6 +134,9 @@ function readProfiles(){
   }catch(error){return []}
 }
 let profiles=readProfiles();
+export function getPokenoProfiles(){
+  return profiles.map(({id,name})=>({id,name}));
+}
 function writeProfiles(next){
   try{
     familyService.persist("profiles",next,profiles);

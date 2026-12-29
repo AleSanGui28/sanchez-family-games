@@ -1,0 +1,126 @@
+import { expect, test, openGame } from "../fixtures/browser.mjs";
+test.skip(
+  !process.env.PLAYWRIGHT_TARGET_URL &&
+    process.env.PLAYWRIGHT_CANDIDATE !== "1",
+  "Pokeno is available in the React build.",
+);
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const click = (page, name) => button(page, name).click();
+const read = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("pokeno-v1:local")));
+const fits = async (page) =>
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+
+test("free deck survives reload, deals every card once and confirms reset", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGame(page, /Pokeno/u);
+  await click(page, "Baraja libre");
+  await click(page, "Siguiente carta");
+  const before = await read(page);
+  await page.reload();
+  await expect(page.getByText("Historial de cartas (1)")).toBeVisible();
+  expect(await read(page)).toEqual(before);
+  await fits(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(button(page, "Siguiente carta")).toBeInViewport();
+  await fits(page);
+  for (let i = 1; i < 52; i++) await click(page, "Siguiente carta");
+  await expect(button(page, "Baraja agotada")).toBeDisabled();
+  await page.locator("summary").click();
+  expect(new Set(await page.locator("ol li").allTextContents()).size).toBe(52);
+  page.once("dialog", (d) => d.dismiss());
+  await click(page, "Reiniciar baraja");
+  await expect(button(page, "Baraja agotada")).toBeDisabled();
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Reiniciar baraja");
+  await expect(page.getByText("Historial de cartas (0)")).toBeVisible();
+  expect((await read(page)).free.drawn).toBe(0);
+});
+test("two rounds keep independent boards, profiles and decks", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "quien-soy-player-profiles-v1",
+      JSON.stringify([{ id: "p1", name: "Prueba" }]),
+    ),
+  );
+  await openGame(page, /Pokeno/u);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Domingo");
+  await page.getByLabel("Cantidad de partidas").fill("2");
+  await page.getByLabel("Perfiles guardados").selectOption("p1");
+  await page.getByLabel("Cartones", { exact: true }).fill("2");
+  await click(page, "Agregar jugador");
+  await page.getByRole("textbox", { name: "Jugador 2" }).fill("Otra");
+  await page.getByLabel("Repartidor").selectOption({ label: "Otra" });
+  await page.getByRole("combobox", { name: "Partida 2" }).selectOption("only");
+  await click(page, "Preparar partida");
+  await page.getByLabel("Prueba · Casar cartón 1").check();
+  await page.getByLabel("Otra · Casar cartón 1").check();
+  await expect(page.getByText("Prueba · 1/2 · Parcial")).toBeVisible();
+  await expect(page.getByText("Otra · 1/1 · Completo")).toBeVisible();
+  page.once("dialog", (d) => d.dismiss());
+  await click(page, "Iniciar partida");
+  await expect(button(page, "Iniciar partida")).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Iniciar partida");
+  await click(page, "Siguiente carta");
+  const saved = await read(page);
+  await page.reload();
+  await expect(page.getByText("Historial de cartas (1)")).toBeVisible();
+  expect(await read(page)).toEqual(saved);
+  await click(page, "Pausar campaña");
+  await page.reload();
+  await click(page, "Reanudar campaña");
+  await click(page, "Siguiente carta");
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Finalizar partida");
+  await expect(page.getByText("Prueba · 0/2 · Pendiente")).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Partida 2" })).toHaveValue(
+    "only",
+  );
+  await page.getByLabel("Cartones", { exact: true }).first().fill("3");
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Iniciar partida");
+  await expect(page.getByText("Historial de cartas (0)").first()).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Finalizar partida");
+  await expect(page.getByText("Campaña finalizada")).toBeVisible();
+  const [first, second] = (await read(page)).campaigns[0].rounds;
+  expect(first.players[0]).toMatchObject({
+    boards: [true, false],
+    profileId: "p1",
+  });
+  expect(first.deck.drawn).toBe(2);
+  expect(second.players[0].boards).toEqual([false, false, false]);
+  expect(second.dealer).toBe(second.players[1].id);
+});
+test("the fifth tile opens instructions without starting a game", async ({
+  page,
+}) => {
+  await page.goto("./");
+  for (const [width, height] of [
+    [320, 690],
+    [844, 390],
+    [1366, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.locator("#open-pokeno").scrollIntoViewIfNeeded();
+    await fits(page);
+  }
+  await page.locator("#pokeno-card #open-game-help").click();
+  await expect(page.getByRole("dialog")).toHaveAccessibleName(
+    "Cómo jugar Pokeno",
+  );
+  await click(page, "¡Entendido!");
+  await page.locator("#open-pokeno").click();
+  await click(page, "‹ Menú principal");
+  await expect(page.locator("#open-pokeno")).toBeVisible();
+});
