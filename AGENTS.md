@@ -5,11 +5,12 @@ Read this file at the start of each session. For project context, consult [docs/
 - Keep source code, identifiers, file names and commit messages in English. Keep player-facing text and existing game names in Spanish.
 - Preserve the existing branded UI, rules, four game modules, saved data and mobile/laptop support. Do not redesign or add a game unless requested. When asked for ideas only, do not edit files.
 - GitHub is the shared source of truth for ChatGPT and VS Code. Inspect the current Git branch and diff before editing; never overwrite unrelated user work. Do not publish, change database settings or alter production without authorization.
-- This app is currently vanilla HTML/CSS/JavaScript in index.html. Modularization is proposed, not implemented or authorized yet. Keep GitHub Pages compatibility and avoid introducing a build system unnecessarily.
+- The published app uses the original HTML/CSS/JavaScript. The migration branch uses React and TypeScript for the home screen, routing, all four games and the family panel. The legacy module still adapts the word bank, profiles and game settings to the typed family service. Preserve GitHub Pages compatibility and keep the original commit reproducible.
 - Keep Supabase Auth, family-scoped RLS and local play compatible. Never place service-role keys, passwords, tokens, invitation codes or private player data in this public repo.
 - Test affected game flows (including timers, hidden information, scoring, roster and mobile landscape where relevant). Report limitations and untested behavior honestly.
+- Use Playwright MCP to validate visual changes and browser interactions. During migration, compare the same state against the pinned original and the candidate. Use Playwright Test for reproducible checks. See [docs/TESTING.md](docs/TESTING.md).
 - Maintain docs/REQUIREMENTS.md when rules change, docs/ARCHITECTURE.md when implementation changes, docs/DECISIONS.md for meaningful choices, docs/CHANGELOG.md for completed changes, and docs/ROADMAP.md for open work. Keep docs/PROJECT_CONTEXT.md up to date with major decisions. Do not claim a proposed or untested feature is complete.
-- For a local smoke test, run `python -m http.server 8000` from the repository root and open http://localhost:8000. Real device orientation requires HTTPS/secure context and browser permission.
+- For a candidate smoke test, run `npm run dev` and open the URL printed by Vite. Use `node scripts/serve-original.mjs` for the original. Real device orientation requires a secure context and browser permission.
 - The repository contains only public-safe project context; do not copy unrelated ChatGPT conversations or personal details into it.
 
 ## Documentation

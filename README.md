@@ -7,10 +7,28 @@ Juegos familiares para una pantalla: ¿Quién soy?, Impostor, Mímica y Tabú.
 ```bash
 git clone https://github.com/AleSanGui28/sanchez-family-games.git
 cd sanchez-family-games
-python -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Abre http://localhost:8000. Para editar en VS Code: `code .`.
+En la rama de migración, abre http://127.0.0.1:5173/sanchez-family-games/. Usa `npm run build` y `npm run preview` para probar el build estático bajo el mismo subdirectorio que GitHub Pages.
+
+## Pruebas de caracterización
+
+Con la versión de Node.js indicada en `.node-version`:
+
+```bash
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+npm run lint
+npm run format:check
+npm run test:coverage
+npm run test:e2e
+npm run test:visual
+```
+
+Consulta [la guía de pruebas](docs/TESTING.md) para reproducir el original y comparar capturas.
 
 ## Datos compartidos
 
@@ -19,7 +37,7 @@ Abre http://localhost:8000. Para editar en VS Code: `code .`.
 - Los perfiles, categorías, palabras, reglas e historial se comparten dentro de la familia.
 - El modo local sigue disponible. Importa datos del navegador desde Familia y datos.
 - Las políticas RLS limitan el acceso a miembros; nunca coloques claves privadas en el frontend.
-- `family_data_access.sql` contiene la migración del esquema.
+- El esquema está en [supabase/migrations](supabase/migrations). Consulta [Supabase local](supabase/README.md) para configurar un backend aislado de desarrollo.
 - El registro por correo depende de la configuración de correo de Supabase.
 
 ## Publicación
@@ -28,3 +46,5 @@ Abre http://localhost:8000. Para editar en VS Code: `code .`.
 - ChatGPT Sites: https://quien-soy-ale.justcarrot128.chatgpt.site
 
 Ambos frontends apuntan a la misma base de datos. GitHub Pages se despliega desde main; ChatGPT Sites requiere publicación separada. Los sensores de inclinación requieren HTTPS y permisos del navegador.
+
+Consulta [publicación y reversión](docs/DEPLOYMENT.md) para la rama de migración.

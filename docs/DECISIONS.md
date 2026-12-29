@@ -10,8 +10,16 @@
 | Palabras personalizadas reutilizables | Guardado explícito, categoría seleccionada o nueva y validación de duplicados. |
 | Perfiles reutilizables | Distinguir eliminar a un jugador de la partida de borrar su perfil guardado. |
 | GitHub público y Pages gratuito | URL https://alesangui28.github.io/sanchez-family-games/; no hay dominio comprado. |
+| Compilaciones por destino | GitHub Pages sirve bajo `/sanchez-family-games/` y ChatGPT Sites sirve desde la raíz. Ambos usan el backend compartido y cada destino solicita su propia URL de retorno de Auth. |
 | Supabase como backend compartido | Una fuente de datos de familia para las publicaciones, con Auth/RLS y modo local. |
-| Código actual sin framework | Se conservó HTML/CSS/JS estático; modularizar es una propuesta pendiente de aprobación. |
+| Migración React y TypeScript aprobada | Caracterizar el comportamiento y el diseño del original antes de incorporar React y Vite. |
+| Referencia fijada a Git | Servir el commit `d5c4e099ed20687c38206c24571ea706da2313af` en pruebas para reproducir el original después de actualizar GitHub Pages. |
+| Portada React y juegos en transición | Usar raíces DOM separadas para migrar por funcionalidad y mantener el mismo estado de sesión y partidas dentro de la aplicación. |
+| Navegación con fragmentos | Permitir enlaces directos en GitHub Pages. Consumir primero el fragmento heredado de Supabase Auth. |
+| Controladores de juego tipados | Separar flujo y datos visibles. Compartir turnos y reloj entre Mímica y Tabú, con cartas y penalizaciones específicas. |
+| CI visual contra el original | Renderizar el commit fijado y el candidato en el mismo runner Linux. Las capturas reproducibles de Windows permanecen versionadas. |
+| Supabase de desarrollo en origen separado | Usar una URL fija de loopback y una clave publicable local, aislando el almacenamiento del navegador y el retorno de Auth. |
+| Separar interfaz, cliente y cola familiar | React consume una vista del servicio. La renovación de Auth y la cola por usuario y familia se prueban por separado y conservan las claves y formatos anteriores. |
 | ChatGPT + VS Code | Ambos editan el repo con Git; documentación pública segura actúa como contexto compartido. |
 
 Al decidir cambios futuros, registrar el motivo y distinguir decisiones aprobadas de propuestas. Evitar incluir datos privados.

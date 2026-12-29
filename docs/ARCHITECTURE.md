@@ -2,25 +2,28 @@
 
 ## Frontend actual
 
-- index.html contiene HTML, CSS, JavaScript nativo, bancos de palabras, navegación y toda la lógica de juego. No hay un framework ni un proceso de build necesario para ejecutar este archivo.
-- assets/ contiene los logos utilizados por los juegos. Mantener rutas relativas para compatibilidad con GitHub Pages.
-- La aplicación renderiza vistas en el DOM mediante funciones JavaScript; cada juego conserva su propio estado de partida, temporizador y funciones de renderizado. La portada usa renderHome y la configuración usa renderSetup, renderImpostorSetup, renderMimeSetup y renderTabooSetup.
-- ¿Quién soy? usa state, clock, startGame, resolveWord, advanceTurn y funciones de pausa/reanudación.
-- Mímica usa mimeGame, mimeSettings, mimeClock y su propio flujo. Tabú usa tabooGame, tabooSettings, tabooClock y tabooCards. Impostor usa impostorGame, impostorSettings y su reloj de discusión.
+- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el bloque principal y estilos compatibles en `src/app/styles/legacy.css`.
+- Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base de cada compilación.
+- `src/features/who-am-i/` renderiza en React la configuración, la guía y todas las pantallas de turno de ¿Quién soy?. Un adaptador entrega modelos de vista y acciones al módulo. Al salir, el router desmonta la raíz y detiene los efectos de la partida.
+- Los cuatro juegos usan controladores TypeScript. ¿Quién soy? y el flujo de roles/votos de Impostor tienen controladores propios. Mímica y Tabú comparten el ciclo de reloj, pausa, turno y marcador, con diferencias explícitas para sus mazos y penalizaciones.
+- `src/legacy/app.js` mantiene el banco, perfiles, ajustes y candidatos de mazo. Adapta esos datos a los controladores de juego y al servicio familiar. La ruta `#/familia` monta el panel React en la raíz de navegación.
+- Los cuatro juegos se abren mediante rutas hash. Abrir directamente o recargar una ruta de juego muestra su configuración. El inicio lee el fragmento de Auth antes de montar el router.
+- El detector de inclinación y la normalización de palabras son funciones TypeScript utilizadas por los juegos migrados.
+- ¿Quién soy? mantiene rotación, desempates, recuperación y reloj en su controlador TypeScript. Sus listeners de orientación se retiran al abandonar la partida.
 - bank contiene categorías y palabras (fácil/difícil) reutilizadas por ¿Quién soy?, Impostor y Mímica. Tabú define tarjetas propias con términos prohibidos.
 - El detector de inclinación usa eventos deviceorientation y calibración; hay controles alternativos. Los temporizadores usan plazos de tiempo y se detienen/reanudan sin perder el tiempo restante.
 - LocalStorage mantiene perfiles, categorías/palabras personalizadas y datos de sesión/sincronización. No renombrar claves existentes sin un plan de migración. No almacenar secretos nuevos en el cliente.
 
 ## Datos compartidos
 
-Supabase Auth + PostgreSQL; family_data_access.sql contiene el esquema/migración. El frontend usa peticiones REST y RPC, mediante funciones cloud* y la configuración CLOUD_CONFIG. No copiar valores de credenciales a documentación.
+Supabase Auth + PostgreSQL. La migración original está en `supabase/migrations/`. El cliente `src/features/family/supabase-client.ts` conserva los contratos de Auth, REST y RPC y centraliza la renovación de sesión. `service.ts` coordina la familia activa, los datos y los reintentos. `repository.ts` conserva las claves locales, calcula los cambios y aplica las operaciones pendientes al leer. [Supabase local](../supabase/README.md)
 
 - public.families: familias.
 - public.family_members: pertenencia de usuarios autenticados.
 - public.family_items: datos de cada familia, identificados por familia, tipo e identificador del elemento.
 - game_private.family_invites: invitaciones privadas.
 - RLS restringe las lecturas y escrituras a los miembros correspondientes. Las operaciones de familia/invitación usan funciones del backend.
-- La sección «Familia y datos» permite iniciar sesión, crear/unirse a una familia, seleccionar familia y gestionar la sincronización/importación de datos locales. Hay cola local de cambios para enviar al backend.
+- «Familia y datos» permite iniciar sesión, crear y unirse a familias, gestionar invitaciones y consultar el historial. La cola local se guarda por usuario y familia. El cambio de familia espera a que se envíen los cambios de la anterior, y las escrituras pendientes vuelven a intentarse al actualizar.
 - Se comparten perfiles, categorías personalizadas, palabras, configuración de reglas e historial. El juego local sin iniciar sesión sigue disponible.
 - Compartir datos persistentes no equivale a partidas multijugador en vivo. No prometer sincronización instantánea ni merge perfecto sin verificar el código y probarlo.
 - El navegador solo debe contener una clave pública/publishable. No incluir claves service-role ni credenciales de usuarios. No deshabilitar RLS ni ampliar permisos como solución rápida.
@@ -29,14 +32,20 @@ Supabase Auth + PostgreSQL; family_data_access.sql contiene el esquema/migració
 
 GitHub Pages publica main, sin dominio comprado. ChatGPT Sites tiene un despliegue separado, aunque puede apuntar al mismo backend. Un commit en GitHub no actualiza por sí solo ChatGPT Sites.
 
+- `npm run build` genera `dist/` para GitHub Pages bajo `/sanchez-family-games/`. El workflow manual admite la compilación candidata y la reversión al original. Antes de fusionar la migración, cambiar la fuente de Pages a GitHub Actions.
+- `npm run build:sites` genera `dist/` para la raíz del sitio existente de ChatGPT Sites. Cada compilación solicita su propia URL pública de retorno para Supabase Auth. Ambas URLs deben estar autorizadas en Supabase antes de publicar.
+
 ```bash
 git clone https://github.com/AleSanGui28/sanchez-family-games.git
 cd sanchez-family-games
-python -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Abrir http://localhost:8000 y editar con VS Code. Puede utilizarse Live Server como alternativa. Probar movimiento en un teléfono real con HTTPS y los permisos necesarios.
+En la rama de migración, abrir http://127.0.0.1:5173/sanchez-family-games/. El original fijado se sirve con `node scripts/serve-original.mjs`. Probar movimiento en un teléfono real con HTTPS y los permisos necesarios.
 
-## Posible modularización (no realizada)
+## Migración aprobada
 
-Cuando el usuario la apruebe, separar estilos, juegos, servicios de datos, bancos, componentes compartidos y punto de entrada. Mantener compatibilidad estática, URL, datos existentes y funcionalidades. Evitar combinar un refactor con cambios de reglas. No introducir dependencias o frameworks salvo que aporten un beneficio claro y se acuerden.
+La rama de migración añade un servidor de pruebas que lee el HTML y los logos del commit original desde Git. Vitest carga el JavaScript original en un entorno aislado con almacenamiento en memoria. Playwright Test prueba la página con solicitudes externas bloqueadas.
+
+El modo Vite `local-supabase` apunta a Auth y REST en loopback desde un origen separado. La prueba con Supabase real requiere una instancia local activa.

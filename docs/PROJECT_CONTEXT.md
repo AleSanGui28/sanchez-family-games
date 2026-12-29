@@ -26,7 +26,7 @@ El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público 
 6. Diseñar logos originales y coherentes. Se pidió mostrar los logos nuevos antes de aplicarlos. Para Impostor se aprobó un tono rosa más rojizo. Usar esos logos también en la sección «Que empiece la fiesta» de la portada.
 7. Añadir un botón «Cómo jugar» con guía detallada y pasos de cada juego. Hacer que En la frente funcione especialmente bien con el teléfono en horizontal, sin perder compatibilidad con laptop.
 8. Publicar el código en GitHub y usar una URL gratuita; compartir los datos mediante Supabase. Renombrar posteriormente el proyecto a Sánchez Family Games y ajustar el enlace público.
-9. Mantener intacta la app mientras se prepara documentación para compartir el contexto con Codex de VS Code. La separación del archivo HTML en módulos se discutió como posible siguiente paso, pero no se ha autorizado su implementación.
+9. Tras el traspaso documental se aprobó la migración a React y TypeScript. La rama fija el original y contiene la portada, los cuatro juegos y el panel familiar en React. El cliente Supabase y la persistencia local están separados en TypeScript, con un adaptador para el banco y ajustes existentes.
 
 ## Preferencias de colaboración
 

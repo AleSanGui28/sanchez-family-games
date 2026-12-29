@@ -2,14 +2,25 @@
 
 ## Confirmados / pendientes de revisión
 
-- [ ] Verificar la configuración de Site URL y redirect allowlist de Supabase Auth después del cambio a https://alesangui28.github.io/sanchez-family-games/. La redirección del frontend de GitHub ya fue actualizada; la configuración del backend quedó pendiente de verificar/ajustar. Requiere autorización para realizar cambios.
-- [ ] Si hace falta, actualizar/publicar ChatGPT Sites por separado para que mantenga paridad con el repo y el enlace de autenticación. No hacerlo como efecto secundario de una edición documental.
+- [ ] Confirmar que Supabase Auth permite las URLs de retorno `https://alesangui28.github.io/sanchez-family-games/` y `https://quien-soy-ale.justcarrot128.chatgpt.site/`. Verificar un enlace real de confirmación en cada sitio al publicar.
+- [ ] Cambiar la fuente de GitHub Pages a GitHub Actions antes del merge y ejecutar el workflow manual de publicación desde `main`.
+- [ ] Publicar la compilación raíz en el proyecto existente de ChatGPT Sites a partir del mismo commit de lanzamiento.
+- [x] Confirmar en Supabase alojado las tablas de familia, RLS activo y las firmas RPC que usa el frontend. La migración local crea un esquema desde cero y el backend alojado ya tiene esas tablas.
 - [ ] Hacer pruebas de regresión de los cuatro módulos, especialmente sensores reales en horizontal, pausa, equipos, duplicados, perfiles y datos compartidos. No asumir cobertura de pruebas automatizadas.
 
-## Propuestas, no aprobadas para implementar
+## Migración React aprobada
 
-- Modularizar index.html: separar CSS, JavaScript de juegos, funciones comunes, bancos de palabras y servicio de Supabase. Mantener las mismas funcionalidades, diseño, rutas de publicación y datos.
-- Añadir pruebas automatizadas para reglas, temporizadores y normalización de palabras; definir una estrategia de pruebas de navegador antes de incorporar dependencias.
+- [x] Fijar el original y preparar pruebas iniciales de caracterización y regresión visual en Windows.
+- [x] Incorporar React, TypeScript estricto y Vite. Migrar la portada y validar su paridad.
+- [x] Migrar configuración, guía y pantallas de partida de ¿Quién soy? a React y comparar con el original.
+- [x] Migrar Impostor, Mímica y Tabú y extraer los cuatro controladores a TypeScript.
+- [x] Preparar calidad, cobertura inicial, CI y publicación manual con reversión.
+- [x] Migrar el panel familiar y separar el cliente y repositorio de datos.
+- [x] Validar Auth, RLS y sincronización de perfiles entre dos sesiones con Supabase local.
+- [ ] Validar en el navegador la recuperación de cambios pendientes tras perder y recuperar la conexión a Supabase local.
+- [ ] Probar sensores físicos y ampliar cobertura del flujo completo. Ejecutar CI en GitHub y solicitar autorización de publicación.
+
+## Propuestas, no aprobadas para implementar
 - Considerar otros juegos familiares solo si el usuario los solicita.
 
 ## Flujo de trabajo compartido

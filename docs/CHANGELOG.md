@@ -2,6 +2,43 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Preparación de publicación
+
+- Añadir la compilación para la raíz de ChatGPT Sites, con retorno de Auth para su propio dominio, e incluirla en CI.
+
+## Validación de Supabase local
+
+- Verificar Auth, aislamiento entre familias por RLS y persistencia de un perfil compartido entre dos sesiones de navegador con Supabase local.
+
+## Panel «Familia y datos» en React
+
+- Migrar acceso, familias, invitaciones, importación e historial a React. Separar el cliente Supabase, la coordinación familiar y el repositorio local en TypeScript.
+- Añadir regresiones de renovación de sesión, recuperación de cambios pendientes, importación y restauración de datos locales al cerrar sesión.
+
+## Controladores y pantallas de los cuatro juegos
+
+- Migrar Impostor, Mímica y Tabú a React y extraer los controladores de los cuatro juegos a TypeScript.
+- Añadir pruebas de voto privado, empate, pausa, rotación por equipos y términos prohibidos.
+- Configurar formato, lint, cobertura de lógica pura, CI, publicación manual y build de reversión. La ejecución remota de workflows queda pendiente.
+- Incorporar el modo local de Supabase y una prueba de Auth y RLS que requiere la instancia local iniciada.
+
+## Pantallas de ¿Quién soy? en React
+
+- Migrar configuración, guía, perfiles, equipos, palabra personalizada, turnos, pausa, recuperación, marcador y resultados.
+- Extraer el cálculo de puntuación y progreso y añadir regresiones de recuperación, intentos, tiempo, desempate, meta y deslizamiento.
+
+## Portada y base React
+
+- Incorporar Vite, React, TypeScript estricto y rutas hash. Migrar la portada con sus logos, textos, pantalla completa y estado de familia.
+- Mantener disponibles las pantallas de juego existentes y extraer la normalización de palabras y el detector de inclinación a TypeScript.
+
+## Línea base de la migración React
+
+- Preparar Supabase CLI y la configuración local con la migración del esquema existente. El arranque en Windows queda pendiente de un motor de contenedores.
+
+- Añadir pruebas de caracterización con Vitest y Playwright Test, servidor del commit original y referencias visuales de Chromium en Windows.
+- Documentar cómo repetir los recorridos y comparar una implementación candidata con la página original.
+
 ## Traspaso de contexto (2026-12-26)
 
 - Añadir AGENTS.md y documentación: contexto, arquitectura, requisitos, decisiones, historial y roadmap para continuar en Codex/VS Code.
