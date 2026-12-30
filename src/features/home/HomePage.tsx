@@ -78,6 +78,7 @@ export function HomePage({
           {games.map(({ id }) => (
             <GameLogo key={id} id={id} />
           ))}
+          <GameLogo id="pokeno" />
         </div>
       </section>
       <section className="cloud-card">
@@ -102,9 +103,11 @@ export function HomePage({
           <GameCard key={game.id} game={game} onOpen={() => onOpenGame(game)} />
         ))}
         <section className={"game-menu-card " + styles.pokeno} id="pokeno-card">
-          <div className={"menu-art " + styles.cards} aria-hidden="true">
-            <b>♥</b>
-            <b>♠</b>
+          <div
+            className={"menu-art logo-art " + styles.cards}
+            aria-hidden="true"
+          >
+            <GameLogo id="pokeno" />
           </div>
           <div className="menu-info">
             <h3>Pokeno</h3>

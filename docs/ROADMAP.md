@@ -22,7 +22,8 @@
 
 ## Pokeno
 
-- [ ] Validar en una mesa real con cartones físicos y revisar la ilustración provisional.
+- [x] Aprobar e integrar el logo de Pokeno.
+- [ ] Validar en una mesa real con cartones físicos.
 - [ ] Evaluar la digitalización cuando estén disponibles los cartones del juego. La automatización de jugadas y desempates queda para una decisión futura.
 
 ## Propuestas, no aprobadas para implementar

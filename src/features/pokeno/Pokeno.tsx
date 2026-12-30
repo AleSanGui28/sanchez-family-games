@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { gameLogos } from "../../shared/game-logos";
 import { useLocation, useNavigate } from "react-router";
 import { GameGuide } from "../../shared/components/GameGuide";
 import { FullscreenButton } from "../home/FullscreenButton";
@@ -126,7 +127,7 @@ export function Pokeno({
               <h1>Pokeno</h1>
               <strong>Cartones en la mesa, baraja en pantalla.</strong>
             </div>
-            <span aria-hidden="true">♠</span>
+            <img src={gameLogos.pokeno} alt="" width={1254} height={1254} />
           </div>
           {list(false)}
           <button

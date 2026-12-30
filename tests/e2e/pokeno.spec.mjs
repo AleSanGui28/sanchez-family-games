@@ -106,13 +106,21 @@ test("the fifth tile opens instructions without starting a game", async ({
   page,
 }) => {
   await page.goto("./");
+  const logo = page.locator('img[src*="pokeno-logo"]');
+  await expect(logo).toHaveCount(2);
+  await expect(logo.first()).toHaveJSProperty("naturalWidth", 1254);
   for (const [width, height] of [
     [320, 690],
+    [390, 844],
     [844, 390],
+    [900, 650],
     [1366, 768],
   ]) {
     await page.setViewportSize({ width, height });
+    await logo.first().scrollIntoViewIfNeeded();
+    await expect(logo.first()).toBeInViewport({ ratio: 1 });
     await page.locator("#open-pokeno").scrollIntoViewIfNeeded();
+    await expect(logo.last()).toBeInViewport({ ratio: 1 });
     await fits(page);
   }
   await page.locator("#pokeno-card #open-game-help").click();
@@ -121,6 +129,8 @@ test("the fifth tile opens instructions without starting a game", async ({
   );
   await click(page, "¡Entendido!");
   await page.locator("#open-pokeno").click();
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toBeInViewport({ ratio: 1 });
   await click(page, "‹ Menú principal");
   await expect(page.locator("#open-pokeno")).toBeVisible();
 });
