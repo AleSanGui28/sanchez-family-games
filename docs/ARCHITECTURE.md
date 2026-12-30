@@ -18,6 +18,8 @@
 
 Los campos opcionales `openEnded`, `last` y `won` permiten recuperar campañas anteriores como campañas de duración fija. Los registros sin `won` se muestran como «Sin registro». El reinicio reutiliza la preparación y genera una baraja al volver a iniciar.
 
+`restartCampaign` conserva el identificador y la lista actual de jugadores y reconstruye las partidas pendientes solo con sus reglas. En campañas sin límite conserva la primera modalidad. El borrado filtra por identificador en la biblioteca activa. Ambos cambios se guardan antes de actualizar la vista.
+
 `DeckTable` comparte la presentación entre campaña y baraja libre. La mesa usa la altura dinámica de la ventana y dimensiona la carta según su contenedor, conservando la proporción 5:7. El ancho de los formularios y el menú se mantiene independiente.
 
 La raíz del router monta `src/features/pokeno/` en `#/pokeno`, `#/pokeno/baraja` y `#/pokeno/campana/<id>`. Los cuatro módulos anteriores siguen pasando por el adaptador. Pokeno lee identificadores y nombres mediante `getPokenoProfiles` tras inicializar Auth. Un cambio de cuenta o familia vuelve a montar el módulo.

@@ -19,8 +19,58 @@ import {
   toggleWin,
   toggleLast,
   restart,
+  restartCampaign,
   preset,
 } from "../../src/features/pokeno/domain/campaign";
+
+it("resets fixed campaigns in place and keeps custom rules and the current roster", () => {
+  const p = player("Test", "profile");
+  const c = prepare({
+    ...campaign(),
+    name: "Mesa",
+    players: [p],
+    dealer: p.id,
+  });
+  c.rounds[1].rules.center = false;
+  c.players[0].boards = [true, true];
+  const running = start(finish(toggleWin(start(c), "line")));
+  running.players[0].boards = [true, false, true];
+  const reset = restartCampaign({ ...running, status: "paused" });
+  expect(reset).toMatchObject({
+    id: c.id,
+    name: c.name,
+    status: "setup",
+    index: 0,
+    dealer: p.id,
+    players: [{ ...p, boards: [false, false, false] }],
+  });
+  expect(reset.rounds).toEqual(
+    c.rounds.map(({ rules }) => ({
+      rules,
+      status: "pending",
+      players: [],
+      dealer: "",
+    })),
+  );
+  expect(running.rounds[0].won).toEqual(["line"]);
+});
+
+it("keeps an open campaign open without carrying its last round forward", () => {
+  const p = player("Test");
+  const c = prepare({
+    ...campaign(),
+    openEnded: true,
+    name: "Mesa",
+    players: [p],
+    dealer: p.id,
+  });
+  const finished = finish(start(toggleLast(finish(start(c)))));
+  const reset = restartCampaign(finished);
+  expect(reset.openEnded).toBe(true);
+  expect(reset.rounds).toHaveLength(1);
+  expect(reset.rounds[0].rules).toEqual(c.rounds[0].rules);
+  expect(finish(start(prepare(reset))).index).toBe(1);
+});
 
 it("extends an open campaign until a prepared round is marked last", () => {
   const p = player("Test");

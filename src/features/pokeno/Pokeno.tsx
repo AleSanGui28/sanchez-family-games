@@ -5,7 +5,12 @@ import { GameGuide } from "../../shared/components/GameGuide";
 import { FullscreenButton } from "../home/FullscreenButton";
 import { CampaignPage } from "./CampaignPage";
 import { DeckTable } from "./DeckTable";
-import { campaign, type Campaign, type Profile } from "./domain/campaign";
+import {
+  campaign,
+  restartCampaign,
+  type Campaign,
+  type Profile,
+} from "./domain/campaign";
 import { newDeck } from "./domain/deck";
 import { repository, type Library } from "./repository";
 import { guide } from "./guide";
@@ -65,13 +70,36 @@ export function Pokeno({
     const campaigns = library.campaigns.map((item) =>
       item.id === c.id ? c : item,
     );
+    if (!persist({ ...library, campaigns })) return false;
     if (
-      persist({ ...library, campaigns }) &&
-      (current?.status !== c.status ||
-        current.rounds[current.index].status !== c.rounds[c.index].status ||
-        current.index !== c.index)
+      current?.status !== c.status ||
+      current.rounds[current.index].status !== c.rounds[c.index].status ||
+      current.index !== c.index
     )
       window.scrollTo(0, 0);
+    return true;
+  }
+  function reset(c: Campaign) {
+    if (
+      !confirm(
+        `¿Reiniciar la campaña «${c.name || "Sin nombre"}» desde la primera partida? Se conservarán la configuración y los jugadores actuales. Se borrarán todas las partidas jugadas, las cartas, las jugadas ganadas y las marcas de casar. Esta acción no se puede deshacer.`,
+      )
+    )
+      return;
+    const next = restartCampaign(c);
+    if (save(next)) open(next);
+  }
+  function remove(c: Campaign) {
+    if (
+      !confirm(
+        `¿Borrar la campaña «${c.name || "Sin nombre"}»? Se eliminarán su configuración y todo su historial. Los perfiles guardados se conservarán. Esta acción no se puede deshacer.`,
+      )
+    )
+      return;
+    persist({
+      ...library,
+      campaigns: library.campaigns.filter((item) => item.id !== c.id),
+    });
   }
   function list(finished: boolean) {
     const entries = library.campaigns.filter(
@@ -84,23 +112,38 @@ export function Pokeno({
             {finished ? "Campañas finalizadas" : "Continuar campaña"}
           </summary>
           {entries.map((c) => (
-            <button className={s.entry} key={c.id} onClick={() => open(c)}>
-              {c.name || "Sin nombre"}
-              <small>
-                {
+            <div
+              key={c.id}
+              className={s.campaign}
+              role="group"
+              aria-label={c.name || "Sin nombre"}
+            >
+              <button className={s.entry} onClick={() => open(c)}>
+                {c.name || "Sin nombre"}
+                <small>
                   {
-                    setup: "Configuración",
-                    active: "En curso",
-                    paused: "Pausada",
-                    finished: "Finalizada",
-                  }[c.status]
-                }{" "}
-                ·{" "}
-                {c.openEnded
-                  ? "Partida " + (c.index + 1)
-                  : c.index + 1 + "/" + c.rounds.length}
-              </small>
-            </button>
+                    {
+                      setup: "Configuración",
+                      active: "En curso",
+                      paused: "Pausada",
+                      finished: "Finalizada",
+                    }[c.status]
+                  }{" "}
+                  ·{" "}
+                  {c.openEnded
+                    ? "Partida " + (c.index + 1)
+                    : c.index + 1 + "/" + c.rounds.length}
+                </small>
+              </button>
+              <div className={s.actions}>
+                {c.status !== "setup" && (
+                  <button onClick={() => reset(c)}>Reiniciar campaña</button>
+                )}
+                <button className={s.remove} onClick={() => remove(c)}>
+                  Borrar campaña
+                </button>
+              </div>
+            </div>
           ))}
         </details>
       )

@@ -15,6 +15,72 @@ const fits = async (page) =>
     ),
   ).toBe(true);
 
+test("reset and delete require confirmation and leave other campaigns and the free deck intact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openGame(page, /Pokeno/u);
+  await click(page, "Baraja libre");
+  await click(page, "Siguiente carta");
+  const back = () => click(page, "‹ Pokeno");
+  await back();
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Otra");
+  await back();
+  const other = await read(page);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Mesa");
+  await page.getByLabel("Cantidad de partidas").fill("1");
+  await click(page, "Agregar jugador");
+  await page.getByRole("textbox", { name: "Jugador 1" }).fill("Demo");
+  await click(page, "Preparar partida");
+  await page.getByLabel("Demo · Casar cartón 1").check();
+  await click(page, "Iniciar partida");
+  await click(page, "Siguiente carta");
+  await page.getByLabel("Centro").check();
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Finalizar partida");
+  await back();
+  await page.getByText("Campañas finalizadas").click();
+  await fits(page);
+  const saved = await read(page);
+  const group = page.getByRole("group", { name: "Mesa", exact: true });
+  page.once("dialog", (d) => d.dismiss());
+  await click(group, "Reiniciar campaña");
+  expect(await read(page)).toEqual(saved);
+  page.once("dialog", (d) => d.accept());
+  await click(group, "Reiniciar campaña");
+  await expect(page.getByLabel("Nombre de la campaña")).toHaveValue("Mesa");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Jugador 1" })).toHaveValue(
+    "Demo",
+  );
+  const reset = await read(page);
+  expect(reset.campaigns[0]).toMatchObject({
+    id: saved.campaigns[0].id,
+    status: "setup",
+    index: 0,
+    players: [{ boards: [false] }],
+  });
+  expect(reset.campaigns[0].rounds).toEqual([
+    {
+      status: "pending",
+      rules: saved.campaigns[0].rounds[0].rules,
+      players: [],
+      dealer: "",
+    },
+  ]);
+  await back();
+  page.once("dialog", (d) => d.dismiss());
+  await click(group, "Borrar campaña");
+  expect(await read(page)).toEqual(reset);
+  page.once("dialog", (d) => d.accept());
+  await click(group, "Borrar campaña");
+  await page.reload();
+  await expect(group).toHaveCount(0);
+  expect(await read(page)).toEqual(other);
+});
+
 test("open campaign saves wins and resets only its last round", async ({
   page,
 }) => {

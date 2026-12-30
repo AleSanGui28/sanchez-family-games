@@ -43,6 +43,10 @@ En «Jugadas ganadas» se puede marcar o desmarcar cada jugada habilitada. El hi
 
 «Reiniciar partida» requiere confirmación. Devuelve la misma partida a preparación, borra las cartas y las jugadas ganadas y deja todos los cartones pendientes de casar. Se mantienen los participantes, el repartidor, los cartones asignados, la modalidad y la selección de última partida. Se mezcla otra baraja al volver a iniciar. El historial anterior y la baraja libre quedan intactos.
 
+Desde «Continuar campaña» o «Campañas finalizadas», «Reiniciar campaña» devuelve una campaña iniciada a configuración y borra todo su progreso, incluido el historial. Conserva el nombre, los jugadores actuales, sus perfiles, la participación, la cantidad de cartones y el repartidor. En campañas fijas mantiene las modalidades de cada partida. En campañas sin límite conserva la modalidad de la primera y permite volver a elegir la última.
+
+«Borrar campaña» elimina también la configuración y está disponible incluso para borradores. Ambas acciones son irreversibles y requieren confirmación. Las demás campañas, los perfiles guardados y la baraja libre quedan intactos.
+
 ## Resolución manual en la mesa
 
 - En Centro y Juego se divide el premio entre quienes empatan.

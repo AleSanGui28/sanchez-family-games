@@ -94,6 +94,21 @@ export function campaign(): Campaign {
     dealer: "",
   };
 }
+export function restartCampaign(c: Campaign): Campaign {
+  const schedule = c.openEnded ? c.rounds.slice(0, 1) : c.rounds;
+  return {
+    ...c,
+    status: "setup",
+    index: 0,
+    players: c.players.map((p) => ({ ...p, boards: boards(p.boards.length) })),
+    rounds: schedule.map(({ rules }) => ({
+      rules: { ...rules },
+      status: "pending",
+      players: [],
+      dealer: "",
+    })),
+  };
+}
 export function ready(c: Campaign) {
   return (
     !!c.name.trim() &&

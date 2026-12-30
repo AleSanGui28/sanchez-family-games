@@ -28,6 +28,10 @@ export const guide: Guide = {
           "Reinicien si hace falta",
           "Reiniciar partida devuelve la partida actual a preparación. Borra las cartas cantadas y las jugadas ganadas y deja todos los cartones pendientes de casar. Las partidas anteriores se conservan.",
         ],
+        [
+          "Administren las campañas",
+          "Desde el menú de Pokeno, Reiniciar campaña conserva la configuración y los jugadores actuales y borra todo el progreso. Borrar campaña elimina también su configuración. Ambas acciones requieren confirmación.",
+        ],
       ],
     },
     {

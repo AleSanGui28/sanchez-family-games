@@ -134,12 +134,33 @@
   padding: 16px;
   border-radius: 18px;
 }
+.campaign {
+  background: var(--bg);
+  margin-top: 10px;
+  border-radius: 16px;
+}
 .entry {
   gap: 4px;
   text-align: left;
-  background: var(--bg);
-  margin-top: 10px;
   color: var(--green);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.actions button {
+  flex: 1 1 145px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--muted);
+}
+.actions .remove {
+  color: #ff9fae;
+}
+.actions button:hover {
+  text-decoration: underline;
 }
 .shell summary {
   font-weight: 800;

@@ -59,6 +59,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 - [Reglas familiares y alcance de la fase 1](games/POKENO.md). Asistente para cartones físicos con baraja libre sin registro y campañas locales de varias partidas.
 - Configurar participantes, repartidor, cartones y modalidades. Registrar manualmente cada cartón casado, confirmar pendientes, pausar y recuperar campañas, cerrar partidas y revisar el historial.
 - Permitir campañas sin límite, marcar la última partida antes de iniciarla y registrar manualmente las jugadas ganadas. Confirmar el reinicio de la partida actual y restablecer cartas, jugadas y estados de casar sin alterar las anteriores.
+- Permitir reiniciar campañas iniciadas con su configuración y eliminar cualquier campaña, previa confirmación. Preservar las otras campañas, los perfiles guardados y la baraja libre.
 - Guardar el orden y el avance después de cada extracción. Confirmar el reinicio de la baraja libre.
 
 ## Pruebas mínimas al cambiar funciones
