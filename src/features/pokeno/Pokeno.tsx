@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import { useState } from "react";
 import { gameLogos } from "../../shared/game-logos";
 import { useLocation, useNavigate } from "react-router";
@@ -79,21 +80,27 @@ export function Pokeno({
       window.scrollTo(0, 0);
     return true;
   }
-  function reset(c: Campaign) {
+  async function reset(c: Campaign) {
     if (
-      !confirm(
+      !(await confirmAction(
+        "Reiniciar campaña",
         `¿Reiniciar la campaña «${c.name || "Sin nombre"}» desde la primera partida? Se conservarán la configuración y los jugadores actuales. Se borrarán todas las partidas jugadas, las cartas, las jugadas ganadas y las marcas de casar. Esta acción no se puede deshacer.`,
-      )
+        "Reiniciar",
+        true,
+      ))
     )
       return;
     const next = restartCampaign(c);
     if (save(next)) open(next);
   }
-  function remove(c: Campaign) {
+  async function remove(c: Campaign) {
     if (
-      !confirm(
+      !(await confirmAction(
+        "Borrar campaña",
         `¿Borrar la campaña «${c.name || "Sin nombre"}»? Se eliminarán su configuración y todo su historial. Los perfiles guardados se conservarán. Esta acción no se puede deshacer.`,
-      )
+        "Borrar",
+        true,
+      ))
     )
       return;
     persist({
@@ -211,9 +218,14 @@ export function Pokeno({
           />
           <button
             className={s.secondary}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm("¿Reiniciar la baraja y borrar el historial de cartas?")
+                await confirmAction(
+                  "Reiniciar baraja",
+                  "Se borrará el historial de cartas y se mezclará una nueva baraja.",
+                  "Reiniciar",
+                  true,
+                )
               )
                 persist({ ...library, free: newDeck() });
             }}

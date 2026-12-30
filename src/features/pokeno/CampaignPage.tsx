@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import {
   boards,
   enabledPlays,
@@ -409,12 +410,14 @@ export function CampaignPage(props: Props) {
           <button
             disabled={!ready(c)}
             className={s.primary}
-            onClick={() => {
+            onClick={async () => {
               if (
                 !pending ||
-                confirm(
+                (await confirmAction(
+                  "Cartones pendientes",
                   "Hay cartones pendientes de casar. ¿Iniciar la partida de todas formas?",
-                )
+                  "Iniciar",
+                ))
               )
                 save(start(c));
             }}
@@ -447,12 +450,14 @@ export function CampaignPage(props: Props) {
           <RecordSummary round={r} index={c.index} />
           <button
             className={s.secondary}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm(
+                await confirmAction(
+                  "Finalizar partida",
                   isLast(c)
                     ? "¿Finalizar la partida y cerrar la campaña?"
                     : "¿Finalizar esta partida y preparar la siguiente?",
+                  "Finalizar",
                 )
               )
                 save(finish(c));
@@ -462,10 +467,13 @@ export function CampaignPage(props: Props) {
           </button>
           <button
             className={s.link}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm(
-                  "¿Reiniciar esta partida? Se borrarán las cartas cantadas y las jugadas ganadas. Todos los cartones quedarán pendientes de casar. Al empezar de nuevo se mezclará otra baraja. Las partidas anteriores se conservarán.",
+                await confirmAction(
+                  "Reiniciar partida",
+                  "Se borrarán las cartas cantadas y las jugadas ganadas. Todos los cartones quedarán pendientes de casar. Al empezar de nuevo se mezclará otra baraja. Las partidas anteriores se conservarán.",
+                  "Reiniciar",
+                  true,
                 )
               )
                 save(restart(c));

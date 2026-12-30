@@ -14,6 +14,10 @@
 - El detector de inclinación usa eventos deviceorientation y calibración; hay controles alternativos. Los temporizadores usan plazos de tiempo y se detienen/reanudan sin perder el tiempo restante.
 - LocalStorage mantiene perfiles, categorías/palabras personalizadas y datos de sesión/sincronización. No renombrar claves existentes sin un plan de migración. No almacenar secretos nuevos en el cliente.
 
+## Diálogos compartidos
+
+`src/shared/dialogs.ts` usa `dialog.showModal()` para las pantallas React y el módulo heredado. `confirmAction` devuelve la decisión y `showNotice` presenta un aviso. Los textos se insertan con `textContent`. Escape y la navegación del historial cancelan la acción. `src/main.tsx` captura los eventos `invalid` para mostrar el primer campo con errores. Los controladores pausan los turnos activos durante la confirmación de salida y conservan las pausas previas.
+
 ## Pokeno
 
 Los campos opcionales `openEnded`, `last` y `won` permiten recuperar campañas anteriores como campañas de duración fija. Los registros sin `won` se muestran como «Sin registro». El reinicio reutiliza la preparación y genera una baraja al volver a iniciar.

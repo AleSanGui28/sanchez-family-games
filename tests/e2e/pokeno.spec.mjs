@@ -38,18 +38,18 @@ test("reset and delete require confirmation and leave other campaigns and the fr
   await click(page, "Iniciar partida");
   await click(page, "Siguiente carta");
   await page.getByLabel("Centro").check();
-  page.once("dialog", (d) => d.accept());
   await click(page, "Finalizar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await back();
   await page.getByText("Campañas finalizadas").click();
   await fits(page);
   const saved = await read(page);
   const group = page.getByRole("group", { name: "Mesa", exact: true });
-  page.once("dialog", (d) => d.dismiss());
   await click(group, "Reiniciar campaña");
+  await page.getByRole("alertdialog").getByRole("button").first().click();
   expect(await read(page)).toEqual(saved);
-  page.once("dialog", (d) => d.accept());
   await click(group, "Reiniciar campaña");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByLabel("Nombre de la campaña")).toHaveValue("Mesa");
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Jugador 1" })).toHaveValue(
@@ -71,11 +71,11 @@ test("reset and delete require confirmation and leave other campaigns and the fr
     },
   ]);
   await back();
-  page.once("dialog", (d) => d.dismiss());
   await click(group, "Borrar campaña");
+  await page.getByRole("alertdialog").getByRole("button").first().click();
   expect(await read(page)).toEqual(reset);
-  page.once("dialog", (d) => d.accept());
   await click(group, "Borrar campaña");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await page.reload();
   await expect(group).toHaveCount(0);
   expect(await read(page)).toEqual(other);
@@ -103,8 +103,8 @@ test("open campaign saves wins and resets only its last round", async ({
   await page.reload();
   await expect(wins.getByLabel("Centro")).toBeChecked();
   await wins.getByLabel("Centro").uncheck();
-  page.once("dialog", (d) => d.accept());
   await click(page, "Finalizar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   const last = page.getByLabel("Última partida", { exact: true });
   await last.check();
   await board.check();
@@ -114,11 +114,11 @@ test("open campaign saves wins and resets only its last round", async ({
   await wins.getByLabel("Cartón lleno").check();
   await fits(page);
   const saved = await read(page);
-  page.once("dialog", (d) => d.dismiss());
   await click(page, "Reiniciar partida");
+  await page.getByRole("alertdialog").getByRole("button").first().click();
   expect(await read(page)).toEqual(saved);
-  page.once("dialog", (d) => d.accept());
   await click(page, "Reiniciar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await page.reload();
   await expect(last).toBeChecked();
   await expect(board).not.toBeChecked();
@@ -130,8 +130,8 @@ test("open campaign saves wins and resets only its last round", async ({
   expect(first.won).toEqual(["line"]);
   expect(second.deck.drawn).toBe(0);
   expect(second.won).toEqual([]);
-  page.once("dialog", (d) => d.accept());
   await click(page, "Finalizar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByText("Campaña finalizada")).toBeVisible();
 });
 
@@ -182,11 +182,11 @@ test("free deck survives reload, deals every card once and confirms reset", asyn
   await expect(button(page, "Baraja agotada")).toBeDisabled();
   await page.locator("summary").click();
   expect(new Set(await page.locator("ol li").allTextContents()).size).toBe(52);
-  page.once("dialog", (d) => d.dismiss());
   await click(page, "Reiniciar baraja");
+  await page.getByRole("alertdialog").getByRole("button").first().click();
   await expect(button(page, "Baraja agotada")).toBeDisabled();
-  page.once("dialog", (d) => d.accept());
   await click(page, "Reiniciar baraja");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByText("Historial de cartas (0)")).toBeVisible();
   expect((await read(page)).free.drawn).toBe(0);
 });
@@ -214,11 +214,11 @@ test("two rounds keep independent boards, profiles and decks", async ({
   await page.getByLabel("Otra · Casar cartón 1").check();
   await expect(page.getByText("Prueba · 1/2 · Parcial")).toBeVisible();
   await expect(page.getByText("Otra · 1/1 · Completo")).toBeVisible();
-  page.once("dialog", (d) => d.dismiss());
   await click(page, "Iniciar partida");
+  await page.getByRole("alertdialog").getByRole("button").first().click();
   await expect(button(page, "Iniciar partida")).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await click(page, "Iniciar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await click(page, "Siguiente carta");
   const saved = await read(page);
   await page.reload();
@@ -228,18 +228,18 @@ test("two rounds keep independent boards, profiles and decks", async ({
   await page.reload();
   await click(page, "Reanudar campaña");
   await click(page, "Siguiente carta");
-  page.once("dialog", (d) => d.accept());
   await click(page, "Finalizar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByText("Prueba · 0/2 · Pendiente")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Partida 2" })).toHaveValue(
     "only",
   );
   await page.getByLabel("Cartones", { exact: true }).first().fill("3");
-  page.once("dialog", (d) => d.accept());
   await click(page, "Iniciar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByText("Historial de cartas (0)").first()).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await click(page, "Finalizar partida");
+  await page.getByRole("alertdialog").getByRole("button").last().click();
   await expect(page.getByText("Campaña finalizada")).toBeVisible();
   const [first, second] = (await read(page)).campaigns[0].rounds;
   expect(first.players[0]).toMatchObject({

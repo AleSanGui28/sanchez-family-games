@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Avisos y confirmaciones en desarrollo local
+
+- Los juegos, perfiles y el panel familiar usan diálogos con el tema de la aplicación. Las acciones destructivas se distinguen en rosa y «Cancelar» recibe el foco inicial.
+- Los avisos de validación devuelven el foco al campo que requiere corrección. Los atajos de juego quedan inactivos durante la confirmación.
+
 ## Pokeno, fase 1 en desarrollo local
 
 - Permitir reiniciar campañas con su configuración o borrarlas desde el menú, siempre con confirmación.

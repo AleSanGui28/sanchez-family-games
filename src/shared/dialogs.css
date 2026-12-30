@@ -1,0 +1,52 @@
+.app-dialog {
+  margin: auto;
+  width: min(27rem, 92vw);
+  max-height: 90dvh;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, #342658, var(--panel) 65%);
+  color: var(--text);
+  box-shadow: 0 20px 80px #06041999;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.app-dialog::backdrop {
+  background: #0b081cd9;
+  backdrop-filter: blur(6px);
+}
+.app-dialog h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.app-dialog p {
+  margin: 0.8rem 0 1.4rem;
+  color: #e1d9f6;
+  line-height: 1.5;
+}
+.app-dialog div {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.app-dialog button {
+  flex: 1 1 8rem;
+  min-height: 48px;
+  padding: 0.7rem;
+  border-radius: 1rem;
+  font-weight: 800;
+  color: var(--bg);
+  background: var(--lime);
+}
+.app-dialog .cancel {
+  color: var(--text);
+  border: 1px solid #675b87;
+  background: var(--panel);
+}
+.app-dialog .danger {
+  background: var(--pink);
+}
+.app-dialog button:hover {
+  filter: brightness(1.12);
+}

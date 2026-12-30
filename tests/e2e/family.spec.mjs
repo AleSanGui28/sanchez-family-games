@@ -66,8 +66,10 @@ test("shows an owner's invitation, imports local profiles and restores local pla
   await page.getByRole("button", { name: "Familia de prueba" }).click();
   await page.locator("#cloud-invite").click();
   await expect(page.locator("#cloud-invite-result")).toHaveText("fixture-invite");
-  page.once("dialog", dialog => dialog.accept());
+  const candidate = process.env.PLAYWRIGHT_TARGET_URL || process.env.PLAYWRIGHT_CANDIDATE === "1";
+  if (!candidate) page.once("dialog", dialog => dialog.accept());
   await page.locator("#cloud-import").click();
+  if (candidate) await page.getByRole("alertdialog").getByText("Importar", {exact:true}).click();
   await expect.poll(() => written.length).toBe(1);
   expect(written[0]).toMatchObject({ family_id: "fixture-group", kind: "profiles", item_key: "persona local", payload: { id: "local-profile", name: "Persona local" } });
   await page.locator("#cloud-logout").click();
