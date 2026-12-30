@@ -35,7 +35,7 @@ export function DeckTable({
   return (
     <>
       <section className={styles.table}>
-        <div aria-live="polite" aria-atomic="true">
+        <div className={styles.slot} aria-hidden="true">
           {card ? (
             <div
               className={styles.card + " " + (card.red ? styles.red : "")}
@@ -56,10 +56,10 @@ export function DeckTable({
               ♠
             </div>
           )}
-          <h2>{card?.name ?? "Baraja lista"}</h2>
         </div>
         <div className={styles.stack}>
           <strong>{title}</strong>
+          <h2 aria-live="polite">{card?.name ?? "Baraja lista"}</h2>
           <div className={styles.counts}>
             <span>
               Cantadas <b>{deck.drawn}</b>

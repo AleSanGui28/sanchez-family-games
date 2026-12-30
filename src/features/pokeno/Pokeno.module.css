@@ -146,17 +146,68 @@
   cursor: pointer;
   padding: 5px;
 }
+.shell:has(> .table) {
+  --space: clamp(6px, 1.5vmin, 24px);
+  max-width: none;
+  padding: var(--space);
+  gap: var(--space);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.shell:has(> .table) > * {
+  grid-column: 1 / -1;
+}
+.shell:has(> .table) > header {
+  gap: 4px;
+  min-height: 40px;
+}
+.shell:has(> .table) > header button {
+  font-size: clamp(12px, 3.6vw, 15px);
+  padding: 9px;
+}
+.shell > .table + .history:has(+ .secondary),
+.shell > .table + .history + .secondary {
+  grid-column: auto;
+}
+.shell > .table + .history,
+.shell > .table + .history + .secondary {
+  padding: 0 1.5vw;
+  min-height: 48px;
+  width: auto;
+  font-size: clamp(13px, 3.5vw, 18px);
+}
+.table + .history summary {
+  padding: 13px 0;
+}
 .table {
   background: radial-gradient(ellipse at top left, #187961, #093837);
   text-align: center;
   display: grid;
-  align-items: center;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(160px, 1fr) auto;
+  /* Reserve the header, the history row and the four outer gaps. */
+  min-height: calc(100dvh - 92px - 4 * var(--space));
+  padding: clamp(10px, 2vmin, 36px);
+  gap: var(--space);
   border: 1px solid #389882;
+}
+.slot {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.stack {
+  align-self: center;
+  gap: clamp(8px, 1.8vmin, 28px);
+  font-size: clamp(16px, 2.6vmin, 36px);
+}
+.stack .primary {
+  font-size: clamp(19px, 3.8vmin, 60px);
+  padding: clamp(12px, 2.4vmin, 40px);
 }
 .card,
 .back {
-  width: min(60vw, 30dvh, 290px);
+  width: min(100cqw, 100cqh * 5 / 7);
   aspect-ratio: 5/7;
   margin: auto;
   background: #fffdf6;
@@ -167,7 +218,7 @@
   flex-direction: column;
   justify-content: space-between;
   container-type: inline-size;
-  padding: 8px;
+  padding: min(3cqw, 2cqh);
 }
 .card b {
   align-self: start;
@@ -189,23 +240,23 @@
   border: 7px solid white;
   justify-content: center;
   color: var(--green);
-  font-size: min(30vw, 16dvh);
+  font-size: min(60cqw, 43cqh);
 }
 .red {
   color: #c52542;
 }
 .table h2 {
-  font-size: clamp(28px, 5vw, 44px);
-  margin: 10px 0 0;
+  font-size: clamp(28px, 10vmin, 160px);
+  margin: 0;
   line-height: 1.1;
 }
 .counts {
   justify-content: space-evenly;
-  font-size: 14px;
+  font-size: clamp(14px, 2.3vmin, 32px);
 }
 .counts b {
   display: block;
-  font-size: 26px;
+  font-size: clamp(24px, 5.5vmin, 92px);
   font-variant-numeric: tabular-nums;
 }
 .history ol {
@@ -232,13 +283,17 @@
   padding: 14px;
   z-index: 2;
 }
-@media (min-width: 640px), (orientation: landscape) and (min-width: 490px) {
+@media (orientation: landscape) and (min-width: 490px) {
   .table {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
-  .card,
-  .back {
-    width: min(30vw, 39dvh, 290px);
+  .stack {
+    padding-inline: 3vw;
+    gap: 4vmin;
+  }
+  .table h2 {
+    font-size: min(6vw, 11dvh);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -249,11 +304,8 @@
   .table {
     padding: 10px;
   }
-  .table h2 {
-    font-size: 24px;
-  }
   .stack {
-    gap: 8px;
+    gap: 2dvh;
   }
 }
 .shell :global(.fullscreen-button):not([hidden]) {

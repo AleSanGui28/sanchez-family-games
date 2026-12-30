@@ -15,6 +15,34 @@ const fits = async (page) =>
     ),
   ).toBe(true);
 
+test("the deck fills the viewport and keeps the draw button in reach", async ({
+  page,
+}) => {
+  await openGame(page, /Pokeno/u);
+  await click(page, "Baraja libre");
+  const table = page.locator("main > section");
+  const card = table.locator('[aria-hidden="true"]').first().locator("div");
+  for (const [width, height] of [
+    [2042, 1020],
+    [1024, 768],
+    [390, 844],
+    [568, 320],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await fits(page);
+    const bounds = await table.boundingBox();
+    expect(bounds.width).toBeGreaterThan(width * 0.92);
+    expect(bounds.height).toBeGreaterThan(height * 0.6);
+    await expect(card).toBeInViewport({ ratio: 0.99 });
+    await expect(button(page, "Siguiente carta")).toBeInViewport({ ratio: 1 });
+    if (width === 2042)
+      expect((await card.boundingBox()).height).toBeGreaterThan(780);
+    await click(page, "Siguiente carta");
+    await expect(table.getByRole("heading")).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("free deck survives reload, deals every card once and confirms reset", async ({
   page,
 }) => {

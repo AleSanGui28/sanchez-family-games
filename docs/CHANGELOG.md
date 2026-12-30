@@ -4,6 +4,7 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 
 ## Pokeno, fase 1 en desarrollo local
 
+- Ampliar la mesa y las cartas según el espacio de pantalla en baraja libre y campañas. Mantener los controles debajo en vertical y al lado en horizontal.
 - Integrar el logo aprobado de Pokeno en la cabecera, la tarjeta y el menú del juego.
 - Incorporar el quinto módulo, la guía familiar, la baraja libre y campañas con perfiles, repartidor, modalidades y registro manual de casar.
 - Recuperar mazos e historial tras una recarga, con confirmación de reinicio y cierre. Sin despliegue ni cambios de Supabase.

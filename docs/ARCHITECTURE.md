@@ -16,6 +16,8 @@
 
 ## Pokeno
 
+`DeckTable` comparte la presentación entre campaña y baraja libre. La mesa usa la altura dinámica de la ventana y dimensiona la carta según su contenedor, conservando la proporción 5:7. El ancho de los formularios y el menú se mantiene independiente.
+
 La raíz del router monta `src/features/pokeno/` en `#/pokeno`, `#/pokeno/baraja` y `#/pokeno/campana/<id>`. Los cuatro módulos anteriores siguen pasando por el adaptador. Pokeno lee identificadores y nombres mediante `getPokenoProfiles` tras inicializar Auth. Un cambio de cuenta o familia vuelve a montar el módulo.
 
 `domain/deck.ts` define el catálogo estable, Fisher-Yates con rechazo de enteros fuera del múltiplo uniforme y una fuente de enteros de 32 bits inyectable. La permutación y el número de extracciones determinan la carta visible, el historial y las restantes. Mantener el orden del catálogo o migrar los índices guardados.
