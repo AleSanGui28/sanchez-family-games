@@ -5,7 +5,7 @@ import {
   isLast,
   restart,
   toggleLast,
-  toggleWin,
+  labels,
   finish,
   participation,
   player,
@@ -21,16 +21,16 @@ import {
   type Rules,
 } from "./domain/campaign";
 import { DeckHistory, DeckTable } from "./DeckTable";
+import { Results, Ledger, type CampaignProps } from "./Results";
+import { Stats, Humor } from "./Stats";
+import { pendingMessage } from "./domain/statistics";
 import s from "./Pokeno.module.css";
 
-type Props = {
-  campaign: Campaign;
-  save: (c: Campaign) => void;
+type Props = CampaignProps & {
   profiles: Profile[];
 };
 const extras = { center: "Centro", four: "4 cartas", corners: "4 esquinas" };
 const keys = Object.keys(extras) as (keyof typeof extras)[];
-const labels = { ...extras, line: "Juego", full: "Cartón lleno" };
 function RulesEditor({
   rules,
   index,
@@ -254,7 +254,11 @@ function Players({ campaign: c, save, profiles }: Props) {
   );
 }
 
-function RecordSummary({ round: r, index }: { round: Round; index: number }) {
+function RecordSummary({
+  round: r,
+  index,
+  ...props
+}: CampaignProps & { round: Round; index: number }) {
   return (
     <details className={s.box}>
       <summary>
@@ -287,6 +291,12 @@ function RecordSummary({ round: r, index }: { round: Round; index: number }) {
           </p>
         ),
       )}
+      {r.status === "finished" && (
+        <>
+          <Results {...props} index={index} />
+          <Ledger {...props} index={index} />
+        </>
+      )}
       {r.status === "finished" && r.deck && <DeckHistory deck={r.deck} />}
     </details>
   );
@@ -309,6 +319,7 @@ export function CampaignPage(props: Props) {
       <>
         <h1>{c.name}</h1>
         <p>{title} · Pausada</p>
+        <Stats {...props} />
         <button
           className={s.primary}
           onClick={() => save({ ...c, status: "active" })}
@@ -321,6 +332,7 @@ export function CampaignPage(props: Props) {
     return (
       <>
         <h1>Nueva campaña</h1>
+        <Humor {...props} />
         <label>
           Nombre de la campaña
           <input
@@ -382,6 +394,7 @@ export function CampaignPage(props: Props) {
         <>
           <h1>{c.name}</h1>
           <strong>{title} · Preparación</strong>
+          <Stats {...props} />
           {c.openEnded && (
             <div className={s.box}>
               <div className={s.row}>
@@ -433,30 +446,20 @@ export function CampaignPage(props: Props) {
             deck={r.deck}
             onChange={(deck) => save(updateRound(c, { deck }))}
           >
-            <div className={s.plays} role="group" aria-label="Jugadas ganadas">
-              <strong>Jugadas ganadas</strong>
-              {enabledPlays(r.rules).map((key) => (
-                <label key={key}>
-                  <input
-                    type="checkbox"
-                    checked={r.won?.includes(key) ?? false}
-                    onChange={() => save(toggleWin(c, key))}
-                  />
-                  {labels[key]}
-                </label>
-              ))}
-            </div>
+            <Results {...props} index={c.index} />
           </DeckTable>
-          <RecordSummary round={r} index={c.index} />
+          <Stats {...props} />
+          <RecordSummary {...props} round={r} index={c.index} />
           <button
             className={s.secondary}
             onClick={async () => {
               if (
                 await confirmAction(
                   "Finalizar partida",
-                  isLast(c)
-                    ? "¿Finalizar la partida y cerrar la campaña?"
-                    : "¿Finalizar esta partida y preparar la siguiente?",
+                  pendingMessage(r) +
+                    (isLast(c)
+                      ? "¿Finalizar la partida y cerrar la campaña?"
+                      : "¿Finalizar esta partida y preparar la siguiente?"),
                   "Finalizar",
                 )
               )
@@ -487,6 +490,7 @@ export function CampaignPage(props: Props) {
         <>
           <h1>{c.name}</h1>
           <strong>Campaña finalizada</strong>
+          <Stats {...props} />
         </>
       ) : (
         <button
@@ -502,7 +506,7 @@ export function CampaignPage(props: Props) {
       {c.rounds.map(
         (round, i) =>
           round.status === "finished" && (
-            <RecordSummary key={i} round={round} index={i} />
+            <RecordSummary {...props} key={i} round={round} index={i} />
           ),
       )}
     </>

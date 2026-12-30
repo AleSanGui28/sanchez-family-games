@@ -6,8 +6,74 @@ test.skip(
 );
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const click = (page, name) => button(page, name).click();
+async function award(page, name) {
+  await click(page, name);
+  await page.getByRole("dialog").getByLabel("Demo").check();
+  await click(page, "Guardar ganadores");
+}
 const read = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("pokeno-v1:local")));
+test("ties, history corrections, ledger, image and humor survive a finished campaign", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openGame(page, /Pokeno/u);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Demo");
+  await page.getByLabel("Cantidad de partidas").fill("1");
+  for (const [i, name] of ["Sol", "Mar", "Luna"].entries()) {
+    await click(page, "Agregar jugador");
+    await page.getByRole("textbox", { name: "Jugador " + (i + 1) }).fill(name);
+  }
+  await page.getByLabel("Cartones", { exact: true }).first().fill("2");
+  await click(page, "Preparar partida");
+  await click(page, "Iniciar partida");
+  await click(page, "Iniciar");
+  await click(page, "Siguiente carta");
+  const modal = page.getByRole("dialog");
+  await click(page, "Centro");
+  await modal.getByLabel("Sol", { exact: true }).check();
+  await modal.getByLabel("Cartones de Sol").fill("2");
+  await modal.getByLabel("Mar", { exact: true }).check();
+  await click(page, "Guardar ganadores");
+  await click(page, "Siguiente carta");
+  await click(page, "Cartón lleno");
+  await modal.getByLabel("Sol", { exact: true }).check();
+  await click(page, "Guardar ganadores");
+  await click(page, "Finalizar partida");
+  await expect(page.getByRole("alertdialog")).toContainText("4 cartas");
+  await click(page, "Finalizar");
+  await expect(page.getByText("🏆 Podio final")).toBeVisible();
+  const salt = page.getByRole("article").filter({ hasText: "El más salado" });
+  await expect(salt).toContainText("Luna");
+  await expect(salt.locator("em")).toBeVisible();
+  await page.getByLabel(/Modo Vacilón/).uncheck();
+  await page.reload();
+  await expect(salt.locator("em")).toHaveCount(0);
+  await page.getByText("Partida 1 · Finalizada").click();
+  await click(page, "Centro");
+  await modal.getByLabel("Mar", { exact: true }).uncheck();
+  await click(page, "Guardar ganadores");
+  await expect(salt).toContainText("Mar, Luna");
+  await page.getByText(/Balance en colones/).click();
+  await page.getByLabel(/Cuota por cartón/).fill("100");
+  await page.getByLabel(/Recibido por Sol/).fill("400");
+  await click(page, "Guardar balance");
+  await page.getByText("Balance de campaña").click();
+  await expect(page.getByText("₡200", { exact: true }).last()).toBeVisible();
+  const saved = (await read(page)).campaigns[0].rounds[0];
+  expect(saved.results.center).toMatchObject({
+    drawn: 1,
+    winners: [{ count: 2 }],
+  });
+  await fits(page);
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "canShare", { value: () => false }),
+  );
+  const download = page.waitForEvent("download");
+  await click(page, "Compartir o descargar imagen");
+  expect((await download).suggestedFilename()).toBe("pokeno.png");
+});
 const fits = async (page) =>
   expect(
     await page.evaluate(
@@ -37,7 +103,7 @@ test("reset and delete require confirmation and leave other campaigns and the fr
   await page.getByLabel("Demo · Casar cartón 1").check();
   await click(page, "Iniciar partida");
   await click(page, "Siguiente carta");
-  await page.getByLabel("Centro").check();
+  await award(page, "Centro");
   await click(page, "Finalizar partida");
   await page.getByRole("alertdialog").getByRole("button").last().click();
   await back();
@@ -98,11 +164,12 @@ test("open campaign saves wins and resets only its last round", async ({
   await click(page, "Iniciar partida");
   await click(page, "Siguiente carta");
   const wins = page.getByRole("group", { name: "Jugadas ganadas" });
-  await wins.getByLabel("Centro").check();
-  await wins.getByLabel("Juego").check();
+  await award(page, "Centro");
+  await award(page, "Juego");
   await page.reload();
-  await expect(wins.getByLabel("Centro")).toBeChecked();
-  await wins.getByLabel("Centro").uncheck();
+  await expect(button(wins, "Centro")).toHaveAttribute("aria-pressed", "true");
+  await click(wins, "Centro");
+  await click(page, "Volver a pendiente");
   await click(page, "Finalizar partida");
   await page.getByRole("alertdialog").getByRole("button").last().click();
   const last = page.getByLabel("Última partida", { exact: true });
@@ -111,7 +178,7 @@ test("open campaign saves wins and resets only its last round", async ({
   await click(page, "Iniciar partida");
   await expect(last).toHaveCount(0);
   await click(page, "Siguiente carta");
-  await wins.getByLabel("Cartón lleno").check();
+  await award(page, "Cartón lleno");
   await fits(page);
   const saved = await read(page);
   await click(page, "Reiniciar partida");
@@ -124,7 +191,10 @@ test("open campaign saves wins and resets only its last round", async ({
   await expect(board).not.toBeChecked();
   await board.check();
   await click(page, "Iniciar partida");
-  await expect(wins.getByLabel("Cartón lleno")).not.toBeChecked();
+  await expect(button(wins, "Cartón lleno")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
   const [first, second] = (await read(page)).campaigns[0].rounds;
   expect(first).toEqual(saved.campaigns[0].rounds[0]);
   expect(first.won).toEqual(["line"]);

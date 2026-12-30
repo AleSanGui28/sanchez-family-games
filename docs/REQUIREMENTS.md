@@ -56,6 +56,9 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Pokeno
 
+- Registrar uno o varios ganadores por jugada y sus cartones ganadores. Permitir corregir el historial y marcar premios sin reclamar. Distinguir las marcas antiguas sin ganador conocido.
+- Mostrar clasificación por campaña, premios por jugada, fichas, rachas, reconocimientos y resumen final. Permitir desactivar los dichos ticos, registrar montos opcionales y compartir la clasificación como imagen.
+
 - [Reglas familiares y alcance de la fase 1](games/POKENO.md). Asistente para cartones físicos con baraja libre sin registro y campañas locales de varias partidas.
 - Configurar participantes, repartidor, cartones y modalidades. Registrar manualmente cada cartón casado, confirmar pendientes, pausar y recuperar campañas, cerrar partidas y revisar el historial.
 - Permitir campañas sin límite, marcar la última partida antes de iniciarla y registrar manualmente las jugadas ganadas. Confirmar el reinicio de la partida actual y restablecer cartas, jugadas y estados de casar sin alterar las anteriores.

@@ -22,7 +22,11 @@ export const guide: Guide = {
         ],
         [
           "Cierren la partida",
-          "Marquen las jugadas ganadas tras verificarlas en la mesa. Pueden desmarcarlas para corregir errores. Confirmen el cierre manualmente. Los premios pendientes pueden acumularse y pasan a la última partida.",
+          "Toquen la jugada, elijan los ganadores, sus cartones ganadores y la carta. Si nadie reclamó el premio, elijan Premio no reclamado. Confirmen el cierre manualmente. Los acumulados se resuelven en la mesa.",
+        ],
+        [
+          "Consulten las estadísticas",
+          "Juego o Cartón lleno determina la victoria. Cada ganador suma un premio por jugada. En el historial pueden corregir los ganadores y registrar montos opcionales. En Estadísticas de campaña pueden desactivar el Modo Vacilón Tico.",
         ],
         [
           "Reinicien si hace falta",

@@ -7,6 +7,12 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 - Los juegos, perfiles y el panel familiar usan diálogos con el tema de la aplicación. Las acciones destructivas se distinguen en rosa y «Cancelar» recibe el foco inicial.
 - Los avisos de validación devuelven el foco al campo que requiere corrección. Los atajos de juego quedan inactivos durante la confirmación.
 
+## Estadísticas de Pokeno en desarrollo local
+
+- Registro de ganadores, empates, cartones y carta de cada premio, con correcciones desde el historial y aviso de pendientes.
+- Clasificación, fichas, evolución, estadísticas de baraja, balance manual opcional y podio con exportación de la clasificación como imagen.
+- Modo Vacilón Tico opcional con 15 reconocimientos, 150 frases y comentarios entre partidas.
+
 ## Pokeno, fase 1 en desarrollo local
 
 - Permitir reiniciar campañas con su configuración o borrarlas desde el menú, siempre con confirmación.

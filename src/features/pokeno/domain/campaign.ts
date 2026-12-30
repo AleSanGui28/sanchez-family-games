@@ -14,11 +14,26 @@ export type Rules = {
   corners: boolean;
 };
 export type Play = Exclude<keyof Rules, "end"> | Rules["end"];
+export const labels = {
+  center: "Centro",
+  four: "4 cartas",
+  corners: "4 esquinas",
+  line: "Juego",
+  full: "Cartón lleno",
+};
+export type Winner = { id: string; count: number };
+export type Result = { winners: Winner[]; drawn?: number };
+export type Balance = {
+  cost: number;
+  payments: { id: string; amount: number }[];
+};
 export function enabledPlays(rules: Rules): Play[] {
   const extras = ["center", "four", "corners"] as const;
   return [...extras.filter((key) => rules[key]), rules.end];
 }
 export type Round = {
+  results?: Partial<Record<Play, Result>>;
+  balance?: Balance;
   last?: boolean;
   won?: Play[];
   rules: Rules;
@@ -28,6 +43,7 @@ export type Round = {
   dealer: string;
 };
 export type Campaign = {
+  jokes?: boolean;
   openEnded?: boolean;
   id: string;
   name: string;
@@ -181,9 +197,50 @@ export function toggleWin(c: Campaign, key: Play): Campaign {
   )
     return c;
   const won = r.won ?? [];
-  return updateRound(c, {
-    won: won.includes(key) ? won.filter((item) => item !== key) : [...won, key],
-  });
+  if (won.includes(key)) return recordResult(c, c.index, key);
+  const results = { ...r.results };
+  delete results[key];
+  return updateRound(c, { results, won: [...won, key] });
+}
+export function validResult(r: Round, key: Play, result: Result) {
+  return (
+    enabledPlays(r.rules).includes(key) &&
+    Array.isArray(result.winners) &&
+    (result.drawn === undefined ||
+      (Number.isInteger(result.drawn) &&
+        result.drawn >= 1 &&
+        result.drawn <= (r.deck?.drawn ?? 0))) &&
+    new Set(result.winners.map((w) => w.id)).size === result.winners.length &&
+    result.winners.every(
+      (w) =>
+        Number.isInteger(w.count) &&
+        w.count >= 1 &&
+        r.players.some(
+          (p) => p.active && p.id === w.id && p.boards.length >= w.count,
+        ),
+    )
+  );
+}
+export function recordResult(
+  c: Campaign,
+  index: number,
+  key: Play,
+  result?: Result,
+) {
+  const r = c.rounds[index];
+  if (
+    !r ||
+    !["playing", "finished"].includes(r.status) ||
+    !enabledPlays(r.rules).includes(key) ||
+    (result && !validResult(r, key, result))
+  )
+    return c;
+  const results = { ...r.results };
+  if (result) results[key] = result;
+  else delete results[key];
+  const won = (r.won ?? []).filter((k) => k !== key);
+  if (result?.winners.length) won.push(key);
+  return updateRound(c, { results, won }, index);
 }
 export function restart(c: Campaign): Campaign {
   if (c.status !== "active" || c.rounds[c.index].status !== "playing") return c;
@@ -191,6 +248,8 @@ export function restart(c: Campaign): Campaign {
     updateRound(c, {
       status: "pending",
       deck: undefined,
+      results: undefined,
+      balance: undefined,
       won: [],
       players: [],
       dealer: "",

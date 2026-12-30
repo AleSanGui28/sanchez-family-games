@@ -1,5 +1,11 @@
 import type { StorageAccess } from "../family/repository";
-import { enabledPlays, type Campaign, type Player } from "./domain/campaign";
+import {
+  enabledPlays,
+  validResult,
+  type Play,
+  type Campaign,
+  type Player,
+} from "./domain/campaign";
 import { validDeck, type Deck } from "./domain/deck";
 
 function validPlayers(players: Player[]) {
@@ -20,6 +26,7 @@ function validCampaign(c: Campaign) {
   return (
     typeof c.name === "string" &&
     typeof c.id === "string" &&
+    (c.jokes === undefined || typeof c.jokes === "boolean") &&
     (c.openEnded === undefined || typeof c.openEnded === "boolean") &&
     ["setup", "active", "paused", "finished"].includes(c.status) &&
     validPlayers(c.players) &&
@@ -29,6 +36,24 @@ function validCampaign(c: Campaign) {
     c.rounds.every((r) => {
       if (
         !validPlayers(r.players) ||
+        (r.results !== undefined &&
+          !Object.entries(r.results).every(
+            ([key, result]) =>
+              validResult(r, key as Play, result) &&
+              Boolean(result.winners.length) ===
+                Boolean(r.won?.includes(key as Play)),
+          )) ||
+        (r.balance !== undefined &&
+          !(
+            Number.isSafeInteger(r.balance.cost) &&
+            r.balance.cost >= 0 &&
+            r.balance.payments.every(
+              (p) =>
+                Number.isSafeInteger(p.amount) &&
+                p.amount >= 0 &&
+                r.players.some((player) => player.active && player.id === p.id),
+            )
+          )) ||
         (r.last !== undefined && typeof r.last !== "boolean") ||
         (r.won !== undefined &&
           (!Array.isArray(r.won) ||
