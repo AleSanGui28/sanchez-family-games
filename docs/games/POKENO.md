@@ -35,6 +35,26 @@ Las tres primeras jugadas se ajustan individualmente y nunca cierran la partida.
 
 Una carta puede completar varias jugadas. Una persona puede ganar varias veces en la misma partida. Los premios pendientes pueden acumularse entre partidas y se incorporan a la última.
 
+## Campañas y registro de jugadas
+
+Con una cantidad fija se mantiene el calendario configurado. Con «Partidas sin límite» se prepara una partida nueva al cerrar la anterior. Durante la preparación, incluso en la primera partida, se puede marcar «Última partida». Esto propone Cartón lleno y conserva las secundarias elegidas. Se puede ajustar la modalidad antes de iniciar. Al confirmar el cierre de la última partida se finaliza la campaña.
+
+En «Jugadas ganadas», tocar una jugada permite registrar los ganadores, la cantidad de cartones ganadores y la carta cantada, marcar un premio sin reclamar o volver a pendiente. El historial permite corregirlos aun después del cierre. Una marca antigua sin nombre se conserva hasta que la mesa identifique al ganador. Guardar uno o más ganadores de Juego o Cartón lleno cierra la partida y prepara la siguiente o finaliza la campaña. Antes de guardar se muestran los premios pendientes. Las jugadas secundarias, los premios no reclamados y las correcciones del historial no hacen avanzar la campaña.
+
+### Estadísticas de campaña
+
+La clasificación ordena por victorias de Juego o Cartón lleno y luego por premios totales. Si ambas cifras coinciden se comparte la posición. Cada ganador recibe una victoria por jugada de cierre y un premio por cada jugada ganada, incluido el cierre. La efectividad divide los cartones ganadores por los cartones participantes de cada jugada registrada, incluidos los premios sin reclamar. Las jugadas pendientes no aportan oportunidades. Quienes descansan o solo reparten no participan en el cálculo de esa partida.
+
+Los resultados en curso son provisionales. Las rachas cuentan las participaciones finalizadas con resultados registrados. «El más salado» se comparte entre quienes tienen menos premios y oportunidades registradas. El Modo Vacilón Tico permite ocultar los dichos. El historial admite anotar en colones la cuota por cartón participante y lo recibido por cada persona. La clasificación final puede compartirse como PNG desde el dispositivo.
+
+### Reinicios
+
+«Reiniciar partida» requiere confirmación. Devuelve la misma partida a preparación, borra las cartas y las jugadas ganadas y deja todos los cartones pendientes de casar. Se mantienen los participantes, el repartidor, los cartones asignados, la modalidad y la selección de última partida. Se mezcla otra baraja al volver a iniciar. El historial anterior y la baraja libre quedan intactos.
+
+Desde «Continuar campaña» o «Campañas finalizadas», «Reiniciar campaña» devuelve una campaña iniciada a configuración y borra todo su progreso, incluido el historial. Conserva el nombre, los jugadores actuales, sus perfiles, la participación, la cantidad de cartones y el repartidor. En campañas fijas mantiene las modalidades de cada partida. En campañas sin límite conserva la modalidad de la primera y permite volver a elegir la última.
+
+«Borrar campaña» elimina también la configuración y está disponible incluso para borradores. Ambas acciones son irreversibles y requieren confirmación. Las demás campañas, los perfiles guardados y la baraja libre quedan intactos.
+
 ## Resolución manual en la mesa
 
 - En Centro y Juego se divide el premio entre quienes empatan.
@@ -44,7 +64,7 @@ Una carta puede completar varias jugadas. Una persona puede ganar varias veces e
 
 ## Alcance de la fase 1
 
-La campaña pasa por configuración, en curso, pausa opcional y finalización. Cada partida pasa de pendiente a preparación, en curso y finalizada. La mesa confirma el cierre, incluso si se agotó la baraja. El historial muestra participantes, repartidor, casados por cartón, jugadas habilitadas y cartas cantadas en orden. ✓ identifica un cartón casado y ○ uno pendiente.
+La campaña pasa por configuración, en curso, pausa opcional y finalización. Cada partida pasa de pendiente a preparación, en curso y finalizada. Si no hay ganador de cierre, la mesa puede finalizar manualmente, incluso si se agotó la baraja. El historial muestra participantes, repartidor, casados por cartón, jugadas habilitadas y cartas cantadas en orden. ✓ identifica un cartón casado y ○ uno pendiente.
 
 El progreso se guarda tras cada cambio en el navegador del sitio actual. Para recuperar una campaña, usa el mismo sitio, dispositivo, navegador y contexto de cuenta y familia. Borrar los datos del sitio elimina el progreso. La baraja libre conserva su propio orden hasta confirmar el reinicio. Se puede seguir jugando sin red con la página cargada. No se garantiza volver a cargar el sitio sin conexión.
 

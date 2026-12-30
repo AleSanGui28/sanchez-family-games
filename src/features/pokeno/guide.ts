@@ -10,7 +10,7 @@ export const guide: Guide = {
       steps: [
         [
           "Elijan cómo jugar",
-          "Baraja libre solo requiere el mazo. En campaña, elijan jugadores, repartidor, cartones y reglas de cada partida.",
+          "Baraja libre solo requiere el mazo. En campaña, elijan una cantidad fija o Partidas sin límite. En ese caso, marquen Última partida durante la preparación para cerrar la campaña al terminarla.",
         ],
         [
           "Casen los cartones",
@@ -22,7 +22,19 @@ export const guide: Guide = {
         ],
         [
           "Cierren la partida",
-          "Verifiquen los reclamos en la mesa. Al completar la jugada final, confirmen el cierre. Los premios pendientes pueden acumularse y pasan a la última partida.",
+          "Toquen la jugada, elijan los ganadores, sus cartones ganadores y la carta. Guardar los ganadores de Juego o Cartón lleno cierra la partida. Si nadie reclamó el premio, elijan Premio no reclamado. También pueden finalizar manualmente. Los acumulados se resuelven en la mesa.",
+        ],
+        [
+          "Consulten las estadísticas",
+          "Juego o Cartón lleno determina la victoria. Cada ganador suma un premio por jugada. En el historial pueden corregir los ganadores y registrar montos opcionales. En Estadísticas de campaña pueden desactivar el Modo Vacilón Tico.",
+        ],
+        [
+          "Reinicien si hace falta",
+          "Reiniciar partida devuelve la partida actual a preparación. Borra las cartas cantadas y las jugadas ganadas y deja todos los cartones pendientes de casar. Las partidas anteriores se conservan.",
+        ],
+        [
+          "Administren las campañas",
+          "Desde el menú de Pokeno, Reiniciar campaña conserva la configuración y los jugadores actuales y borra todo el progreso. Borrar campaña elimina también su configuración. Ambas acciones requieren confirmación.",
         ],
       ],
     },

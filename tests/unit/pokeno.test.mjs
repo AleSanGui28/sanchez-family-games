@@ -16,8 +16,108 @@ import {
   prepare,
   start,
   finish,
+  toggleWin,
+  toggleLast,
+  restart,
+  restartCampaign,
   preset,
 } from "../../src/features/pokeno/domain/campaign";
+
+it("resets fixed campaigns in place and keeps custom rules and the current roster", () => {
+  const p = player("Test", "profile");
+  const c = prepare({
+    ...campaign(),
+    name: "Mesa",
+    players: [p],
+    dealer: p.id,
+  });
+  c.rounds[1].rules.center = false;
+  c.players[0].boards = [true, true];
+  const running = start(finish(toggleWin(start(c), "line")));
+  running.players[0].boards = [true, false, true];
+  const reset = restartCampaign({ ...running, status: "paused" });
+  expect(reset).toMatchObject({
+    id: c.id,
+    name: c.name,
+    status: "setup",
+    index: 0,
+    dealer: p.id,
+    players: [{ ...p, boards: [false, false, false] }],
+  });
+  expect(reset.rounds).toEqual(
+    c.rounds.map(({ rules }) => ({
+      rules,
+      status: "pending",
+      players: [],
+      dealer: "",
+    })),
+  );
+  expect(running.rounds[0].won).toEqual(["line"]);
+});
+
+it("keeps an open campaign open without carrying its last round forward", () => {
+  const p = player("Test");
+  const c = prepare({
+    ...campaign(),
+    openEnded: true,
+    name: "Mesa",
+    players: [p],
+    dealer: p.id,
+  });
+  const finished = finish(start(toggleLast(finish(start(c)))));
+  const reset = restartCampaign(finished);
+  expect(reset.openEnded).toBe(true);
+  expect(reset.rounds).toHaveLength(1);
+  expect(reset.rounds[0].rules).toEqual(c.rounds[0].rules);
+  expect(finish(start(prepare(reset))).index).toBe(1);
+});
+
+it("extends an open campaign until a prepared round is marked last", () => {
+  const p = player("Test");
+  let c = prepare({
+    ...campaign(),
+    openEnded: true,
+    name: "Open",
+    players: [p],
+    dealer: p.id,
+  });
+  for (let i = 0; i < 5; i++) {
+    expect(c.rounds).toHaveLength(i + 1);
+    expect(c.rounds[i].rules.end).toBe("line");
+    expect(restart(c)).toBe(c);
+    expect(toggleWin(c, "line")).toBe(c);
+    const playing = start(c);
+    expect(toggleLast(playing)).toBe(playing);
+    expect(toggleWin(playing, "full")).toBe(playing);
+    c = finish(toggleWin(playing, "center"));
+  }
+  expect(toggleLast(toggleLast(c)).rounds[5].rules.end).toBe("line");
+  const last = toggleLast(c);
+  const marked = toggleWin(start(last), "full");
+  expect(toggleWin(marked, "full").rounds[5].won).toEqual([]);
+  const reset = restart(marked);
+  expect(reset.rounds[5]).toMatchObject({
+    last: true,
+    won: [],
+    status: "preparing",
+    rules: { end: "full" },
+  });
+  expect(reset.rounds[5].deck).toBeUndefined();
+  expect(reset.rounds[4].won).toEqual(["center"]);
+  expect(finish(start(reset)).status).toBe("finished");
+});
+
+it("restarts older fixed campaigns without changing their schedule", () => {
+  const p = player("Test");
+  const c = start(
+    prepare({ ...campaign(), name: "Fixed", players: [p], dealer: p.id }),
+  );
+  delete c.rounds[0].won;
+  const marked = toggleWin(c, "line");
+  expect(marked.rounds[0].won).toEqual(["line"]);
+  expect(toggleLast(restart(marked)).rounds).toHaveLength(3);
+  expect(finish(marked).index).toBe(1);
+});
 it("names 52 unique standard cards without jokers", () => {
   expect(new Set(cards.map((c) => c.name)).size).toBe(52);
   expect(cards).toHaveLength(52);

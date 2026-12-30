@@ -2,8 +2,25 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Avisos y confirmaciones en desarrollo local
+
+- Los juegos, perfiles y el panel familiar usan diálogos con el tema de la aplicación. Las acciones destructivas se distinguen en rosa y «Cancelar» recibe el foco inicial.
+- Los avisos de validación devuelven el foco al campo que requiere corrección. Los atajos de juego quedan inactivos durante la confirmación.
+
+## Estadísticas de Pokeno en desarrollo local
+
+- Al cerrar una partida con ganador aparece una felicitación para quienes ganaron, con dichos ticos opcionales.
+
+- Guardar ganadores de Juego o Cartón lleno finaliza la partida sin pedir un segundo cierre.
+
+- Registro de ganadores, empates, cartones y carta de cada premio, con correcciones desde el historial y aviso de pendientes.
+- Clasificación, fichas, evolución, estadísticas de baraja, balance manual opcional y podio con exportación de la clasificación como imagen.
+- Modo Vacilón Tico opcional con 15 reconocimientos, 150 frases y comentarios entre partidas.
+
 ## Pokeno, fase 1 en desarrollo local
 
+- Permitir reiniciar campañas con su configuración o borrarlas desde el menú, siempre con confirmación.
+- Añadir campañas sin límite, selección de la última partida, registro de jugadas ganadas y reinicio de la partida actual.
 - Ampliar la mesa y las cartas según el espacio de pantalla en baraja libre y campañas. Mantener los controles debajo en vertical y al lado en horizontal.
 - Integrar el logo aprobado de Pokeno en la cabecera, la tarjeta y el menú del juego.
 - Incorporar el quinto módulo, la guía familiar, la baraja libre y campañas con perfiles, repartidor, modalidades y registro manual de casar.

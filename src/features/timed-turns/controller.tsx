@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import { renderGameScreen } from "../../shared/mount-game-screen";
 import {
   TimedGameScreen,
@@ -72,12 +73,18 @@ export function createTimedGameController(deps: Dependencies) {
       <TimedGameScreen
         id={deps.id}
         view={view}
-        quit={() => {
-          if (
-            game === match &&
-            confirm("¿Terminar la partida y ver el marcador?")
-          )
-            end(match);
+        quit={async () => {
+          if (game !== match) return;
+          const running = match.phase === "playing";
+          if (running) togglePause(match);
+          const accepted = await confirmAction(
+            "Terminar partida",
+            "Se cerrará la partida y verás el marcador.",
+            "Terminar",
+          );
+          if (game !== match) return;
+          if (accepted) end(match);
+          else if (running && match.phase === "paused") togglePause(match);
         }}
       />,
     );

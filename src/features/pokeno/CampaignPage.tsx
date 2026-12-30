@@ -1,5 +1,11 @@
+import { confirmAction } from "../../shared/dialogs";
 import {
   boards,
+  enabledPlays,
+  isLast,
+  restart,
+  toggleLast,
+  labels,
   finish,
   participation,
   player,
@@ -15,21 +21,16 @@ import {
   type Rules,
 } from "./domain/campaign";
 import { DeckHistory, DeckTable } from "./DeckTable";
+import { Results, Ledger, type CampaignProps } from "./Results";
+import { Stats, Humor } from "./Stats";
+import { pendingMessage } from "./domain/statistics";
 import s from "./Pokeno.module.css";
 
-type Props = {
-  campaign: Campaign;
-  save: (c: Campaign) => void;
+type Props = CampaignProps & {
   profiles: Profile[];
 };
 const extras = { center: "Centro", four: "4 cartas", corners: "4 esquinas" };
 const keys = Object.keys(extras) as (keyof typeof extras)[];
-function summary(r: Rules) {
-  return [
-    ...keys.filter((k) => r[k]).map((k) => extras[k]),
-    r.end === "line" ? "Juego" : "Cartón lleno",
-  ].join(" · ");
-}
 function RulesEditor({
   rules,
   index,
@@ -253,14 +254,29 @@ function Players({ campaign: c, save, profiles }: Props) {
   );
 }
 
-function RecordSummary({ round: r, index }: { round: Round; index: number }) {
+function RecordSummary({
+  round: r,
+  index,
+  ...props
+}: CampaignProps & { round: Round; index: number }) {
   return (
     <details className={s.box}>
       <summary>
         Partida {index + 1} ·{" "}
         {r.status === "finished" ? "Finalizada" : "En curso"}
       </summary>
-      <p>{summary(r.rules)}</p>
+      <p>
+        Jugadas habilitadas ·{" "}
+        {enabledPlays(r.rules)
+          .map((key) => labels[key])
+          .join(" · ")}
+      </p>
+      <p>
+        Ganadas ·{" "}
+        {r.won === undefined
+          ? "Sin registro"
+          : r.won.map((key) => labels[key]).join(" · ") || "Ninguna"}
+      </p>
       {r.players.map((p) =>
         !p.active ? (
           <p key={p.id}>{p.name} (solo reparte)</p>
@@ -275,6 +291,12 @@ function RecordSummary({ round: r, index }: { round: Round; index: number }) {
           </p>
         ),
       )}
+      {r.status === "finished" && (
+        <>
+          <Results {...props} index={index} />
+          <Ledger {...props} index={index} />
+        </>
+      )}
       {r.status === "finished" && r.deck && <DeckHistory deck={r.deck} />}
     </details>
   );
@@ -283,13 +305,21 @@ function RecordSummary({ round: r, index }: { round: Round; index: number }) {
 export function CampaignPage(props: Props) {
   const { campaign: c, save } = props;
   const r = c.rounds[c.index];
-  const title = "Partida " + (c.index + 1) + " de " + c.rounds.length;
+  const title =
+    "Partida " +
+    (c.index + 1) +
+    (c.openEnded
+      ? r.last
+        ? " · Última partida"
+        : ""
+      : " de " + c.rounds.length);
   const pending = c.players.some((p) => p.active && p.boards.includes(false));
   if (c.status === "paused")
     return (
       <>
         <h1>{c.name}</h1>
         <p>{title} · Pausada</p>
+        <Stats {...props} />
         <button
           className={s.primary}
           onClick={() => save({ ...c, status: "active" })}
@@ -302,6 +332,7 @@ export function CampaignPage(props: Props) {
     return (
       <>
         <h1>Nueva campaña</h1>
+        <Humor {...props} />
         <label>
           Nombre de la campaña
           <input
@@ -310,17 +341,37 @@ export function CampaignPage(props: Props) {
             onChange={(e) => save({ ...c, name: e.target.value })}
           />
         </label>
-        <Quantity
-          label="Cantidad de partidas"
-          value={c.rounds.length}
-          change={(n) => {
-            if (n !== c.rounds.length) save({ ...c, rounds: schedule(n) });
-          }}
-        />
-        <small>Al cambiar la cantidad se restablecen las modalidades.</small>
+        <div className={s.row}>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!c.openEnded}
+              onChange={(e) => save({ ...c, openEnded: e.target.checked })}
+            />
+            Partidas sin límite
+          </label>
+        </div>
+        {c.openEnded ? (
+          <small>
+            Antes de iniciar cada partida podrás marcar si será la última.
+          </small>
+        ) : (
+          <>
+            <Quantity
+              label="Cantidad de partidas"
+              value={c.rounds.length}
+              change={(n) => {
+                if (n !== c.rounds.length) save({ ...c, rounds: schedule(n) });
+              }}
+            />
+            <small>
+              Al cambiar la cantidad se restablecen las modalidades.
+            </small>
+          </>
+        )}
         <Players {...props} />
-        <h2>Modalidades</h2>
-        {c.rounds.map((round, i) => (
+        <h2>{c.openEnded ? "Modalidad inicial" : "Modalidades"}</h2>
+        {(c.openEnded ? c.rounds.slice(0, 1) : c.rounds).map((round, i) => (
           <RulesEditor
             key={i}
             rules={round.rules}
@@ -343,6 +394,26 @@ export function CampaignPage(props: Props) {
         <>
           <h1>{c.name}</h1>
           <strong>{title} · Preparación</strong>
+          <Stats {...props} />
+          {c.openEnded && (
+            <div className={s.box}>
+              <div className={s.row}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={!!r.last}
+                    onChange={() => save(toggleLast(c))}
+                  />
+                  Última partida
+                </label>
+              </div>
+              <small>
+                {r.last
+                  ? "Al finalizar se cerrará la campaña. Puedes ajustar la modalidad."
+                  : "Márcala antes de empezar si quieren cerrar la campaña con esta partida."}
+              </small>
+            </div>
+          )}
           <RulesEditor
             rules={r.rules}
             index={c.index}
@@ -352,12 +423,14 @@ export function CampaignPage(props: Props) {
           <button
             disabled={!ready(c)}
             className={s.primary}
-            onClick={() => {
+            onClick={async () => {
               if (
                 !pending ||
-                confirm(
+                (await confirmAction(
+                  "Cartones pendientes",
                   "Hay cartones pendientes de casar. ¿Iniciar la partida de todas formas?",
-                )
+                  "Iniciar",
+                ))
               )
                 save(start(c));
             }}
@@ -372,17 +445,22 @@ export function CampaignPage(props: Props) {
             title={title + " · " + c.name}
             deck={r.deck}
             onChange={(deck) => save(updateRound(c, { deck }))}
-          />
-          <p>{summary(r.rules)}</p>
-          <RecordSummary round={r} index={c.index} />
+          >
+            <Results {...props} index={c.index} />
+          </DeckTable>
+          <Stats {...props} />
+          <RecordSummary {...props} round={r} index={c.index} />
           <button
             className={s.secondary}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm(
-                  c.index === c.rounds.length - 1
-                    ? "¿Finalizar la partida y cerrar la campaña?"
-                    : "¿Finalizar esta partida y preparar la siguiente?",
+                await confirmAction(
+                  "Finalizar partida",
+                  pendingMessage(r) +
+                    (isLast(c)
+                      ? "¿Finalizar la partida y cerrar la campaña?"
+                      : "¿Finalizar esta partida y preparar la siguiente?"),
+                  "Finalizar",
                 )
               )
                 save(finish(c));
@@ -390,12 +468,29 @@ export function CampaignPage(props: Props) {
           >
             Finalizar partida
           </button>
+          <button
+            className={s.link}
+            onClick={async () => {
+              if (
+                await confirmAction(
+                  "Reiniciar partida",
+                  "Se borrarán las cartas cantadas y las jugadas ganadas. Todos los cartones quedarán pendientes de casar. Al empezar de nuevo se mezclará otra baraja. Las partidas anteriores se conservarán.",
+                  "Reiniciar",
+                  true,
+                )
+              )
+                save(restart(c));
+            }}
+          >
+            Reiniciar partida
+          </button>
         </>
       )}
       {c.status === "finished" ? (
         <>
           <h1>{c.name}</h1>
           <strong>Campaña finalizada</strong>
+          <Stats {...props} />
         </>
       ) : (
         <button
@@ -411,7 +506,7 @@ export function CampaignPage(props: Props) {
       {c.rounds.map(
         (round, i) =>
           round.status === "finished" && (
-            <RecordSummary key={i} round={round} index={i} />
+            <RecordSummary {...props} key={i} round={round} index={i} />
           ),
       )}
     </>

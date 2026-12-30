@@ -39,6 +39,8 @@ El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público 
 
 ## Estado actual y límites
 
+En desarrollo local, Pokeno permite registrar ganadores por jugada y consultar estadísticas acumuladas. Las campañas anteriores admiten completar ganadores desde el historial. El modo Vacilón Tico se configura por campaña.
+
 La fase 1 de Pokeno se desarrolla en React y TypeScript en una rama independiente. Usa almacenamiento local por navegador y contexto familiar. Su incorporación no implica publicar cambios ni modificar el esquema de Supabase. Consulta [REQUIREMENTS.md](REQUIREMENTS.md) para los flujos de juego.
 
 Consulta [ROADMAP.md](ROADMAP.md) antes de empezar mejoras.
