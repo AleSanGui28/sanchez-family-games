@@ -22,7 +22,7 @@ export const guide: Guide = {
         ],
         [
           "Cierren la partida",
-          "Toquen la jugada, elijan los ganadores, sus cartones ganadores y la carta. Si nadie reclamó el premio, elijan Premio no reclamado. Confirmen el cierre manualmente. Los acumulados se resuelven en la mesa.",
+          "Toquen la jugada, elijan los ganadores, sus cartones ganadores y la carta. Guardar los ganadores de Juego o Cartón lleno cierra la partida. Si nadie reclamó el premio, elijan Premio no reclamado. También pueden finalizar manualmente. Los acumulados se resuelven en la mesa.",
         ],
         [
           "Consulten las estadísticas",

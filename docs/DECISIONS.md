@@ -5,7 +5,7 @@
 | Nombre final Sánchez Family Games | Sustituye SanGui Family Games; mantener en títulos e interfaz. |
 | Una app con cinco juegos | ¿Quién soy?, Impostor, Mímica, Tabú y Pokeno comparten la portada. |
 | Estadísticas de Pokeno | Juego o Cartón lleno determina la victoria. Cada ganador recibe un punto por jugada compartida, independientemente de cuántos cartones ganaron. Los cartones se cuentan por separado en la efectividad. La mesa resuelve los desempates. |
-| Pokeno presencial | Cartones físicos, cierre manual y control de casar por cartón. El historial se conserva en el navegador. Se reutilizan perfiles sin alterar la biblioteca familiar. |
+| Pokeno presencial | Cartones físicos, cierre al guardar el ganador o por decisión manual y control de casar por cartón. El historial se conserva en el navegador. Se reutilizan perfiles sin alterar la biblioteca familiar. |
 | Campañas sin límite | Se agrega una partida por vez. La última se elige en preparación. Registrar jugadas es reversible y el cierre sigue siendo manual. |
 | Identidad aprobada de Pokeno | Ka Roja con As Rojo sobre fondo transparente. El logo aparece en «Que empiece la fiesta», la tarjeta esmeralda y el menú de Pokeno. |
 | Reuniones con pantalla compartida | Diseñar para jugar presencialmente; laptop compatible, teléfono horizontal prioritario para En la frente. |

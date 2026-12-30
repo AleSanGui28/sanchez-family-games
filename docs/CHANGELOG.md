@@ -9,6 +9,8 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 
 ## Estadísticas de Pokeno en desarrollo local
 
+- Guardar ganadores de Juego o Cartón lleno finaliza la partida sin pedir un segundo cierre.
+
 - Registro de ganadores, empates, cartones y carta de cada premio, con correcciones desde el historial y aviso de pendientes.
 - Clasificación, fichas, evolución, estadísticas de baraja, balance manual opcional y podio con exportación de la clasificación como imagen.
 - Modo Vacilón Tico opcional con 15 reconocimientos, 150 frases y comentarios entre partidas.

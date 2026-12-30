@@ -53,7 +53,10 @@ it("counts each tied winner once, measures boards separately and corrects past o
     winners: [{ ...one, count: 2 }, two],
     drawn: 2,
   });
+  expect(standings(restart(c)).ranked).toEqual([]);
   c = recordResult(c, 0, "line", { winners: [one, two], drawn: 3 });
+  expect(c.index).toBe(1);
+  expect(c.rounds[1].status).toBe("preparing");
   expect(standings(c).ranked[0]).toMatchObject({
     prizes: 2,
     wins: 1,
@@ -61,8 +64,6 @@ it("counts each tied winner once, measures boards separately and corrects past o
     rate: 75,
     shared: 2,
   });
-  expect(standings(restart(c)).ranked).toEqual([]);
-  c = finish(c);
   c.rounds[0].balance = { cost: 100, payments: [{ id: a.id, amount: 300 }] };
   expect(cardStats(c.rounds).average).toBe("3.0");
   c = recordResult(c, 0, "line", { winners: [one] });
@@ -98,7 +99,9 @@ it("preserves unknown historical winners and validates stored results", () => {
 });
 it("shares the lowest award and respects participation and streaks", () => {
   const { game, a } = fixture();
-  const c = finish(recordResult(game, 0, "line", { winners: [] }));
+  const unclaimed = recordResult(game, 0, "line", { winners: [] });
+  expect(unclaimed.rounds[0].status).toBe("playing");
+  const c = finish(unclaimed);
   expect(
     awards(standings(c).ranked, 4).find((b) => b.key === "salt").names,
   ).toBe("A, B");

@@ -240,7 +240,15 @@ export function recordResult(
   else delete results[key];
   const won = (r.won ?? []).filter((k) => k !== key);
   if (result?.winners.length) won.push(key);
-  return updateRound(c, { results, won }, index);
+  const updated = updateRound(c, { results, won }, index);
+  if (
+    index === c.index &&
+    r.status === "playing" &&
+    key === r.rules.end &&
+    result?.winners.length
+  )
+    return finish(updated);
+  return updated;
 }
 export function restart(c: Campaign): Campaign {
   if (c.status !== "active" || c.rounds[c.index].status !== "playing") return c;

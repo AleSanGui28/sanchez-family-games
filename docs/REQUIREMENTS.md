@@ -56,6 +56,8 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Pokeno
 
+- Cerrar la partida al guardar ganadores de la jugada de cierre. Conservar la finalización manual y permitir corregir el historial sin avanzar de partida.
+
 - Registrar uno o varios ganadores por jugada y sus cartones ganadores. Permitir corregir el historial y marcar premios sin reclamar. Distinguir las marcas antiguas sin ganador conocido.
 - Mostrar clasificación por campaña, premios por jugada, fichas, rachas, reconocimientos y resumen final. Permitir desactivar los dichos ticos, registrar montos opcionales y compartir la clasificación como imagen.
 

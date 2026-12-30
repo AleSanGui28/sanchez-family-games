@@ -30,6 +30,10 @@ function ResultEditor({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const previous = r.results?.[play];
+  const endsRound = r.status === "playing" && play === r.rules.end;
+  const pending = enabledPlays(r.rules)
+    .filter((k) => k !== play && !r.results?.[k])
+    .map((k) => labels[k]);
   const [selected, set] = useState(previous?.winners ?? []);
   const cards = r.deck ? called(r.deck) : [];
   const [drawn, setDrawn] = useState(
@@ -65,6 +69,15 @@ function ResultEditor({
             ? "En empate, marcá a todos los ganadores."
             : "Si hubo empate, resolvé Carta Más Alta en la mesa antes de registrar."}
         </small>
+        {endsRound && (
+          <small>
+            Al guardar, la partida terminará automáticamente.{" "}
+            {pending.length > 0 &&
+              "Falta registrar " +
+                pending.join(", ") +
+                ". Podés completar el historial después."}
+          </small>
+        )}
         {r.players.map((p, i) => {
           if (!p.active) return null;
           const w = selected.find((w) => w.id === p.id);
@@ -128,7 +141,7 @@ function ResultEditor({
           </label>
         )}
         <button className={s.primary} disabled={!selected.length}>
-          Guardar ganadores
+          {endsRound ? "Guardar y finalizar partida" : "Guardar ganadores"}
         </button>
         <div className={s.row}>
           <button type="button" className={s.link} onClick={() => submit([])}>
