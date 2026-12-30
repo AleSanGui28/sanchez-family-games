@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+import { showNotice } from "../../shared/dialogs";
+import { victoryMessage } from "./domain/sayings";
 import {
   enabledPlays,
   labels,
@@ -193,17 +195,30 @@ export function Results({ campaign: c, index, save }: Props) {
           play={play}
           close={() => edit(undefined)}
           submit={(winners, drawn) => {
+            const next = recordResult(
+              c,
+              index,
+              play,
+              winners ? { winners, drawn } : undefined,
+            );
+            if (!save(next)) return;
+            edit(undefined);
             if (
-              save(
-                recordResult(
-                  c,
-                  index,
-                  play,
-                  winners ? { winners, drawn } : undefined,
-                ),
-              )
-            )
-              edit(undefined);
+              r.status === "playing" &&
+              next.rounds[index].status === "finished" &&
+              winners?.length
+            ) {
+              const names = winners.map(
+                (w) => r.players.find((p) => p.id === w.id)!.name,
+              );
+              const { title, message } = victoryMessage(
+                names,
+                index + 1,
+                labels[play],
+                c.jokes !== false,
+              );
+              void showNotice(title, message);
+            }
           }}
         />
       )}

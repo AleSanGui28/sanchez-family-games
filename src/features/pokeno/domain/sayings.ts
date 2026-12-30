@@ -1,5 +1,40 @@
 import type { Standing } from "./statistics";
 
+const congratulations = [
+  "¡Qué nivel, mae! ¡Esa jugada estuvo a cachete!",
+  "¡Diay, qué manera de jugar! ¡Un aplauso de toda la mesa!",
+  "¡Eso es ponerle bonito! ¡Pura vida!",
+  "¡Qué jugadón, compa! ¡Hasta el café sabe más rico!",
+  "¡A cachete, mae! ¡Hoy sí salió la jugada!",
+  "¡Qué bárbaro, hasta la baraja se puso de pie!",
+  "¡Así se hace, compa! ¡Qué toque más tuanis!",
+  "¡Juepucha, qué cierre! ¡Eso sí es jugar con clase!",
+  "¡Qué buena esa, mae! ¡Se lució la estrella de la mesa!",
+  "¡Qué manera de pulsearla! ¡Ahora sí, a celebrar con un gallito!",
+];
+const sharedCongratulations = [
+  "¡Diay, qué paridad! ¡Un aplauso para toda esa barra!",
+  "¡Qué nivel, gente! ¡Así da gusto compartir la victoria!",
+  "¡Qué cierre más tuanis! ¡A celebrar en pelota!",
+  "¡Pura vida, gente! ¡Hoy la suerte alcanzó para repartir!",
+];
+export function victoryMessage(
+  names: string[],
+  round: number,
+  play: string,
+  jokes: boolean,
+) {
+  const winners = new Intl.ListFormat("es-CR").format(names);
+  const tied = names.length > 1;
+  const lines = tied ? sharedCongratulations : congratulations;
+  const result =
+    (tied ? "Ganaron" : "Ganó") + " la partida " + round + " con " + play + ".";
+  return {
+    title: "🏆 ¡Felicidades, " + winners + "!",
+    message: jokes ? result + " " + lines[(round - 1) % lines.length] : result,
+  };
+}
+
 // Ten lines per award. The campaign selects a starting point and a coprime
 // step so that every line appears before the cycle starts over.
 export const sayings = {

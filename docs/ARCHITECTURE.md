@@ -20,6 +20,8 @@
 
 ## Pokeno
 
+`Results` llama a `showNotice` solo después de guardar la transición de partida en curso a finalizada con ganadores. `victoryMessage` selecciona la felicitación según el número de partida, los ganadores y la preferencia de humor.
+
 `recordResult` aplica `finish` al registrar ganadores de la jugada de cierre en la partida actual en curso. El resultado y el avance de la campaña se guardan juntos.
 
 `Round.results` guarda cada jugada por clave, con identificador y cantidad de cartones de cada ganador. `drawn` identifica la carta en el orden inmutable de la baraja. Una lista vacía indica premio no reclamado. `won` mantiene las marcas antiguas. `balance` y `Campaign.jokes` son opcionales. El repositorio comprueba la elegibilidad de cada ganador y los límites de cartones y cartas. `domain/statistics.ts` calcula la clasificación desde las participaciones guardadas. `domain/sayings.ts` selecciona frases por campaña, reconocimiento y partida para conservar la misma frase al recargar.

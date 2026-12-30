@@ -13,9 +13,44 @@ async function award(page, name) {
     page,
     name === "Centro" ? "Guardar ganadores" : "Guardar y finalizar partida",
   );
+  const popup = page.getByRole("alertdialog");
+  if (name === "Centro") await expect(popup).toHaveCount(0);
+  else {
+    await expect(popup).toHaveAccessibleName("🏆 ¡Felicidades, Demo!");
+    await expect(popup).toContainText("con " + name);
+    await click(popup, "Entendido");
+  }
 }
 const read = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("pokeno-v1:local")));
+test("a shared closing win celebrates everyone once and respects the humor setting", async ({
+  page,
+}) => {
+  await openGame(page, /Pokeno/u);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Mesa");
+  await page.getByLabel(/Modo Vacilón/).uncheck();
+  for (const [i, name] of ["Sol", "Mar"].entries()) {
+    await click(page, "Agregar jugador");
+    await page.getByRole("textbox", { name: "Jugador " + (i + 1) }).fill(name);
+  }
+  await click(page, "Preparar partida");
+  await click(page, "Iniciar partida");
+  await click(page, "Iniciar");
+  await click(page, "Juego");
+  for (const name of ["Sol", "Mar"])
+    await page.getByRole("dialog").getByLabel(name, { exact: true }).check();
+  await click(page, "Guardar y finalizar partida");
+  const popup = page.getByRole("alertdialog");
+  await expect(popup).toHaveAccessibleName("🏆 ¡Felicidades, Sol y Mar!");
+  await expect(popup).toHaveAccessibleDescription(
+    "Ganaron la partida 1 con Juego.",
+  );
+  await click(popup, "Entendido");
+  await page.reload();
+  await expect(page.getByText("Partida 2 de 3 · Preparación")).toBeVisible();
+  await expect(popup).toHaveCount(0);
+});
 test("ties, history corrections, ledger, image and humor survive a finished campaign", async ({
   page,
 }) => {
@@ -44,6 +79,10 @@ test("ties, history corrections, ledger, image and humor survive a finished camp
   await modal.getByLabel("Sol", { exact: true }).check();
   await expect(modal).toContainText("4 cartas");
   await click(page, "Guardar y finalizar partida");
+  const popup = page.getByRole("alertdialog");
+  await expect(popup).toHaveAccessibleName("🏆 ¡Felicidades, Sol!");
+  await expect(popup).toContainText("¡Qué nivel, mae!");
+  await page.keyboard.press("Escape");
   await expect(page.getByText("🏆 Podio final")).toBeVisible();
   const salt = page.getByRole("article").filter({ hasText: "El más salado" });
   await expect(salt).toContainText("Luna");
@@ -52,6 +91,9 @@ test("ties, history corrections, ledger, image and humor survive a finished camp
   await page.reload();
   await expect(salt.locator("em")).toHaveCount(0);
   await page.getByText("Partida 1 · Finalizada").click();
+  await click(page, "Cartón lleno");
+  await click(page, "Guardar ganadores");
+  await expect(popup).toHaveCount(0);
   await click(page, "Centro");
   await modal.getByLabel("Mar", { exact: true }).uncheck();
   await click(page, "Guardar ganadores");
