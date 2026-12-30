@@ -16,8 +16,58 @@ import {
   prepare,
   start,
   finish,
+  toggleWin,
+  toggleLast,
+  restart,
   preset,
 } from "../../src/features/pokeno/domain/campaign";
+
+it("extends an open campaign until a prepared round is marked last", () => {
+  const p = player("Test");
+  let c = prepare({
+    ...campaign(),
+    openEnded: true,
+    name: "Open",
+    players: [p],
+    dealer: p.id,
+  });
+  for (let i = 0; i < 5; i++) {
+    expect(c.rounds).toHaveLength(i + 1);
+    expect(c.rounds[i].rules.end).toBe("line");
+    expect(restart(c)).toBe(c);
+    expect(toggleWin(c, "line")).toBe(c);
+    const playing = start(c);
+    expect(toggleLast(playing)).toBe(playing);
+    expect(toggleWin(playing, "full")).toBe(playing);
+    c = finish(toggleWin(playing, "center"));
+  }
+  expect(toggleLast(toggleLast(c)).rounds[5].rules.end).toBe("line");
+  const last = toggleLast(c);
+  const marked = toggleWin(start(last), "full");
+  expect(toggleWin(marked, "full").rounds[5].won).toEqual([]);
+  const reset = restart(marked);
+  expect(reset.rounds[5]).toMatchObject({
+    last: true,
+    won: [],
+    status: "preparing",
+    rules: { end: "full" },
+  });
+  expect(reset.rounds[5].deck).toBeUndefined();
+  expect(reset.rounds[4].won).toEqual(["center"]);
+  expect(finish(start(reset)).status).toBe("finished");
+});
+
+it("restarts older fixed campaigns without changing their schedule", () => {
+  const p = player("Test");
+  const c = start(
+    prepare({ ...campaign(), name: "Fixed", players: [p], dealer: p.id }),
+  );
+  delete c.rounds[0].won;
+  const marked = toggleWin(c, "line");
+  expect(marked.rounds[0].won).toEqual(["line"]);
+  expect(toggleLast(restart(marked)).rounds).toHaveLength(3);
+  expect(finish(marked).index).toBe(1);
+});
 it("names 52 unique standard cards without jokers", () => {
   expect(new Set(cards.map((c) => c.name)).size).toBe(52);
   expect(cards).toHaveLength(52);

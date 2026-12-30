@@ -15,6 +15,60 @@ const fits = async (page) =>
     ),
   ).toBe(true);
 
+test("open campaign saves wins and resets only its last round", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGame(page, /Pokeno/u);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Mesa");
+  await page.getByLabel("Partidas sin límite").check();
+  await expect(page.getByLabel("Cantidad de partidas")).toHaveCount(0);
+  await click(page, "Agregar jugador");
+  await page.getByRole("textbox", { name: "Jugador 1" }).fill("Demo");
+  await click(page, "Preparar partida");
+  const board = page.getByLabel("Demo · Casar cartón 1");
+  await board.check();
+  await click(page, "Iniciar partida");
+  await click(page, "Siguiente carta");
+  const wins = page.getByRole("group", { name: "Jugadas ganadas" });
+  await wins.getByLabel("Centro").check();
+  await wins.getByLabel("Juego").check();
+  await page.reload();
+  await expect(wins.getByLabel("Centro")).toBeChecked();
+  await wins.getByLabel("Centro").uncheck();
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Finalizar partida");
+  const last = page.getByLabel("Última partida", { exact: true });
+  await last.check();
+  await board.check();
+  await click(page, "Iniciar partida");
+  await expect(last).toHaveCount(0);
+  await click(page, "Siguiente carta");
+  await wins.getByLabel("Cartón lleno").check();
+  await fits(page);
+  const saved = await read(page);
+  page.once("dialog", (d) => d.dismiss());
+  await click(page, "Reiniciar partida");
+  expect(await read(page)).toEqual(saved);
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Reiniciar partida");
+  await page.reload();
+  await expect(last).toBeChecked();
+  await expect(board).not.toBeChecked();
+  await board.check();
+  await click(page, "Iniciar partida");
+  await expect(wins.getByLabel("Cartón lleno")).not.toBeChecked();
+  const [first, second] = (await read(page)).campaigns[0].rounds;
+  expect(first).toEqual(saved.campaigns[0].rounds[0]);
+  expect(first.won).toEqual(["line"]);
+  expect(second.deck.drawn).toBe(0);
+  expect(second.won).toEqual([]);
+  page.once("dialog", (d) => d.accept());
+  await click(page, "Finalizar partida");
+  await expect(page.getByText("Campaña finalizada")).toBeVisible();
+});
+
 test("the deck fills the viewport and keeps the draw button in reach", async ({
   page,
 }) => {

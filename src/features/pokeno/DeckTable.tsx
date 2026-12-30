@@ -26,7 +26,9 @@ export function DeckTable({
   deck,
   onChange,
   title,
+  children,
 }: {
+  children?: React.ReactNode;
   deck: Deck;
   onChange: (deck: Deck) => void;
   title: string;
@@ -77,6 +79,7 @@ export function DeckTable({
           </button>
         </div>
       </section>
+      {children}
       <DeckHistory deck={deck} />
     </>
   );

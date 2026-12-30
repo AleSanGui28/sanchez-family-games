@@ -314,3 +314,42 @@
 .shell input:invalid {
   border-color: var(--pink);
 }
+.plays {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shell .plays label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0 12px;
+  min-height: 44px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  font-weight: 700;
+}
+.plays input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.shell .plays label:has(:checked) {
+  border-color: var(--green);
+  background: #093837;
+  color: var(--green);
+}
+@media (max-width: 740px) {
+  .plays {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plays strong {
+    grid-column: 1 / -1;
+  }
+}

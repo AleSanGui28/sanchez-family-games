@@ -32,7 +32,7 @@ La vista previa de `npm run build:sites` cargó los logos desde la raíz y abri�
 
 ## Pokeno
 
-Ejecutar Vitest y, con el build de Pages generado y `PLAYWRIGHT_CANDIDATE=1`, ejecutar `npx playwright test tests/e2e/pokeno.spec.mjs`. Los escenarios cubren acceso, guía, recuperación, pausa, perfiles, dos partidas, estados de casar, confirmaciones y las 52 extracciones. La comparación histórica de portada oculta la tarjeta y el logo de Pokeno para cotejar el contenido común. El recorrido de Pokeno comprueba por separado la carga y visibilidad del logo en la cabecera, la tarjeta y el menú del juego.
+Ejecutar Vitest y, con el build de Pages generado y `PLAYWRIGHT_CANDIDATE=1`, ejecutar `npx playwright test tests/e2e/pokeno.spec.mjs`. Los escenarios cubren acceso, guía, recuperación, pausa, perfiles, campañas fijas y sin límite, selección de la última partida, jugadas ganadas, reinicio, estados de casar, confirmaciones y las 52 extracciones. La comparación histórica de portada oculta la tarjeta y el logo de Pokeno para cotejar el contenido común. El recorrido de Pokeno comprueba por separado la carga y visibilidad del logo en la cabecera, la tarjeta y el menú del juego.
 
 En la validación local pasaron 50 pruebas Vitest, 66 casos E2E en Chromium, Firefox y WebKit y 17 comparaciones visuales en Chromium. Playwright MCP comprobó una extracción sin conexión con la aplicación cargada y la recuperación al recargar tras reconectar. Las pruebas usan perfiles ficticios y vistas móviles simuladas.
 

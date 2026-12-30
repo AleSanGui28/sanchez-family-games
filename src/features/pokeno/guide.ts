@@ -10,7 +10,7 @@ export const guide: Guide = {
       steps: [
         [
           "Elijan cómo jugar",
-          "Baraja libre solo requiere el mazo. En campaña, elijan jugadores, repartidor, cartones y reglas de cada partida.",
+          "Baraja libre solo requiere el mazo. En campaña, elijan una cantidad fija o Partidas sin límite. En ese caso, marquen Última partida durante la preparación para cerrar la campaña al terminarla.",
         ],
         [
           "Casen los cartones",
@@ -22,7 +22,11 @@ export const guide: Guide = {
         ],
         [
           "Cierren la partida",
-          "Verifiquen los reclamos en la mesa. Al completar la jugada final, confirmen el cierre. Los premios pendientes pueden acumularse y pasan a la última partida.",
+          "Marquen las jugadas ganadas tras verificarlas en la mesa. Pueden desmarcarlas para corregir errores. Confirmen el cierre manualmente. Los premios pendientes pueden acumularse y pasan a la última partida.",
+        ],
+        [
+          "Reinicien si hace falta",
+          "Reiniciar partida devuelve la partida actual a preparación. Borra las cartas cantadas y las jugadas ganadas y deja todos los cartones pendientes de casar. Las partidas anteriores se conservan.",
         ],
       ],
     },

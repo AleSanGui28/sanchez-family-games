@@ -4,6 +4,7 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 
 ## Pokeno, fase 1 en desarrollo local
 
+- Añadir campañas sin límite, selección de la última partida, registro de jugadas ganadas y reinicio de la partida actual.
 - Ampliar la mesa y las cartas según el espacio de pantalla en baraja libre y campañas. Mantener los controles debajo en vertical y al lado en horizontal.
 - Integrar el logo aprobado de Pokeno en la cabecera, la tarjeta y el menú del juego.
 - Incorporar el quinto módulo, la guía familiar, la baraja libre y campañas con perfiles, repartidor, modalidades y registro manual de casar.

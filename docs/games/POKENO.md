@@ -35,6 +35,14 @@ Las tres primeras jugadas se ajustan individualmente y nunca cierran la partida.
 
 Una carta puede completar varias jugadas. Una persona puede ganar varias veces en la misma partida. Los premios pendientes pueden acumularse entre partidas y se incorporan a la última.
 
+## Campañas y registro de jugadas
+
+Con una cantidad fija se mantiene el calendario configurado. Con «Partidas sin límite» se prepara una partida nueva al cerrar la anterior. Durante la preparación, incluso en la primera partida, se puede marcar «Última partida». Esto propone Cartón lleno y conserva las secundarias elegidas. Se puede ajustar la modalidad antes de iniciar. Al confirmar el cierre de la última partida se finaliza la campaña.
+
+En «Jugadas ganadas» se puede marcar o desmarcar cada jugada habilitada. El historial conserva las marcas. Marcar la jugada de cierre no finaliza la partida automáticamente. La mesa sigue decidiendo quién ganó y cómo se reparten los premios.
+
+«Reiniciar partida» requiere confirmación. Devuelve la misma partida a preparación, borra las cartas y las jugadas ganadas y deja todos los cartones pendientes de casar. Se mantienen los participantes, el repartidor, los cartones asignados, la modalidad y la selección de última partida. Se mezcla otra baraja al volver a iniciar. El historial anterior y la baraja libre quedan intactos.
+
 ## Resolución manual en la mesa
 
 - En Centro y Juego se divide el premio entre quienes empatan.

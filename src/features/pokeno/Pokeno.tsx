@@ -95,7 +95,10 @@ export function Pokeno({
                     finished: "Finalizada",
                   }[c.status]
                 }{" "}
-                · {c.index + 1}/{c.rounds.length}
+                ·{" "}
+                {c.openEnded
+                  ? "Partida " + (c.index + 1)
+                  : c.index + 1 + "/" + c.rounds.length}
               </small>
             </button>
           ))}

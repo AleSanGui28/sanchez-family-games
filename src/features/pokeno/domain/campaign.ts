@@ -13,7 +13,14 @@ export type Rules = {
   four: boolean;
   corners: boolean;
 };
+export type Play = Exclude<keyof Rules, "end"> | Rules["end"];
+export function enabledPlays(rules: Rules): Play[] {
+  const extras = ["center", "four", "corners"] as const;
+  return [...extras.filter((key) => rules[key]), rules.end];
+}
 export type Round = {
+  last?: boolean;
+  won?: Play[];
   rules: Rules;
   status: "pending" | "preparing" | "playing" | "finished";
   deck?: Deck;
@@ -21,6 +28,7 @@ export type Round = {
   dealer: string;
 };
 export type Campaign = {
+  openEnded?: boolean;
   id: string;
   name: string;
   status: "setup" | "active" | "paused" | "finished";
@@ -109,6 +117,8 @@ export function prepare(c: Campaign): Campaign {
   return updateRound(
     {
       ...c,
+      rounds:
+        c.openEnded && c.status === "setup" ? c.rounds.slice(0, 1) : c.rounds,
       status: "active",
       players: c.players.map((p) => ({
         ...p,
@@ -127,15 +137,67 @@ export function start(c: Campaign): Campaign {
     return c;
   return updateRound(c, {
     status: "playing",
+    won: [],
     players: c.players.filter((p) => p.active || p.id === c.dealer),
     dealer: c.dealer,
     deck: newDeck(),
   });
 }
+export function isLast(c: Campaign) {
+  return c.openEnded
+    ? !!c.rounds[c.index].last
+    : c.index === c.rounds.length - 1;
+}
+export function toggleLast(c: Campaign): Campaign {
+  const r = c.rounds[c.index];
+  if (!c.openEnded || c.status !== "active" || r.status !== "preparing")
+    return c;
+  return updateRound(c, {
+    last: !r.last,
+    rules: { ...r.rules, end: r.last ? "line" : "full" },
+  });
+}
+export function toggleWin(c: Campaign, key: Play): Campaign {
+  const r = c.rounds[c.index];
+  if (
+    c.status !== "active" ||
+    r.status !== "playing" ||
+    !enabledPlays(r.rules).includes(key)
+  )
+    return c;
+  const won = r.won ?? [];
+  return updateRound(c, {
+    won: won.includes(key) ? won.filter((item) => item !== key) : [...won, key],
+  });
+}
+export function restart(c: Campaign): Campaign {
+  if (c.status !== "active" || c.rounds[c.index].status !== "playing") return c;
+  return prepare(
+    updateRound(c, {
+      status: "pending",
+      deck: undefined,
+      won: [],
+      players: [],
+      dealer: "",
+    }),
+  );
+}
 export function finish(c: Campaign): Campaign {
   if (c.status !== "active" || c.rounds[c.index].status !== "playing") return c;
   const done = updateRound(c, { status: "finished" });
-  return c.index + 1 === c.rounds.length
-    ? { ...done, status: "finished" }
-    : prepare({ ...done, index: c.index + 1 });
+  if (isLast(c)) return { ...done, status: "finished" };
+  if (c.openEnded) {
+    const next: Round = {
+      status: "pending",
+      rules: preset("classic"),
+      players: [],
+      dealer: "",
+    };
+    return prepare({
+      ...done,
+      index: c.index + 1,
+      rounds: [...done.rounds, next],
+    });
+  }
+  return prepare({ ...done, index: c.index + 1 });
 }

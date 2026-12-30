@@ -1,5 +1,5 @@
 import type { StorageAccess } from "../family/repository";
-import type { Campaign, Player } from "./domain/campaign";
+import { enabledPlays, type Campaign, type Player } from "./domain/campaign";
 import { validDeck, type Deck } from "./domain/deck";
 
 function validPlayers(players: Player[]) {
@@ -20,6 +20,7 @@ function validCampaign(c: Campaign) {
   return (
     typeof c.name === "string" &&
     typeof c.id === "string" &&
+    (c.openEnded === undefined || typeof c.openEnded === "boolean") &&
     ["setup", "active", "paused", "finished"].includes(c.status) &&
     validPlayers(c.players) &&
     Array.isArray(c.rounds) &&
@@ -28,6 +29,10 @@ function validCampaign(c: Campaign) {
     c.rounds.every((r) => {
       if (
         !validPlayers(r.players) ||
+        (r.last !== undefined && typeof r.last !== "boolean") ||
+        (r.won !== undefined &&
+          (!Array.isArray(r.won) ||
+            !r.won.every((key) => enabledPlays(r.rules).includes(key)))) ||
         !["line", "full"].includes(r.rules.end) ||
         ![r.rules.center, r.rules.four, r.rules.corners].every(
           (v) => typeof v === "boolean",
