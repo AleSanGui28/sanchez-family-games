@@ -9,10 +9,20 @@ for (const [name, width, height] of [
 ]) {
   test(`home at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    // Hide later games before the first layout so the browser decodes the
+    // original logos at the same display size on both mobile home screens.
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.head) return;
+        observer.disconnect();
+        const style = document.createElement("style");
+        style.textContent = 'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none}';
+        document.head.append(style);
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    });
     await page.goto("./");
     await expect(page.getByRole("heading", { name: /Que empiece/u })).toBeVisible();
-    // Compare the original four tiles and header without the newer games.
-    await page.addStyleTag({content:'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none}'});
     await expect(page).toHaveScreenshot(`home-${name}.png`, { fullPage: true });
   });
 }
