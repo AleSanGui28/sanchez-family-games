@@ -32,3 +32,8 @@
 ## Flujo de trabajo compartido
 
 Comenzar cada tarea leyendo AGENTS.md y la documentación relevante; inspeccionar el código actual. Actualizar la documentación con las decisiones nuevas antes del commit; hacer pull de GitHub antes de iniciar trabajo local. No registrar datos privados. Un cambio de documentación no debe cambiar las reglas de juego ni la configuración de Supabase.
+
+## ¡Justo a tiempo!
+
+- [ ] Probar el control táctil en teléfonos físicos.
+- [x] Integrar el logo de ¡Justo a tiempo! en la cabecera, la tarjeta y el cronómetro.

@@ -3,7 +3,8 @@
 | Decisión | Motivo / alcance |
 | --- | --- |
 | Nombre final Sánchez Family Games | Sustituye SanGui Family Games; mantener en títulos e interfaz. |
-| Una app con cinco juegos | ¿Quién soy?, Impostor, Mímica, Tabú y Pokeno comparten la portada. |
+| Una app con seis juegos | ¿Quién soy?, Impostor, Mímica, Tabú, Pokeno y ¡Justo a tiempo! comparten la portada. |
+| ¡Justo a tiempo! | En juego libre los intentos se identifican por número para pasar el dispositivo sin registrar perfiles. En equipos se acumulan hasta 100 puntos por intento y se rota por la lista opcional de integrantes. La meta aleatoria se comparte durante la ronda para que todos afronten el mismo reto. Se comparan las centésimas completas que muestra el reloj. |
 | Estadísticas de Pokeno | Juego o Cartón lleno determina la victoria. Cada ganador recibe un punto por jugada compartida, independientemente de cuántos cartones ganaron. Los cartones se cuentan por separado en la efectividad. La mesa resuelve los desempates. |
 | Pokeno presencial | Cartones físicos, cierre al guardar el ganador o por decisión manual y control de casar por cartón. El historial se conserva en el navegador. Se reutilizan perfiles sin alterar la biblioteca familiar. |
 | Campañas sin límite | Se agrega una partida por vez. La última se elige en preparación. Registrar jugadas es reversible y el cierre sigue siendo manual. |

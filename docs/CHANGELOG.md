@@ -2,6 +2,14 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## ¡Justo a tiempo!
+
+- Se integró el logo del cronómetro en la portada y el juego.
+
+- Se agregó puntuación por precisión y competición por equipos con rotación, marcador acumulado, empates y revancha.
+
+- Se agregó el reto del cronómetro con cuatro metas fijas, tiempo personalizable, sorteo de meta por ronda, modo a ciegas y clasificación por intento.
+
 ## Avisos y confirmaciones en desarrollo local
 
 - Los juegos, perfiles y el panel familiar usan diálogos con el tema de la aplicación. Las acciones destructivas se distinguen en rosa y «Cancelar» recibe el foco inicial.

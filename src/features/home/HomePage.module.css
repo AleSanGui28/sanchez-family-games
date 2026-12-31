@@ -70,7 +70,7 @@
   transform: rotate(7deg);
 }
 
-@media (max-width: 440px) {
+@media (max-width: 480px) {
   .decor img {
     min-width: 0;
     height: auto;
@@ -152,12 +152,17 @@
     width: 90px;
     height: 90px;
   }
-  .decor img:nth-child(5) {
+  .decor img:nth-child(n+5) {
     position: absolute;
     right: 100%;
     margin-right: 10px;
-    top: 50%;
-    transform: translateY(-50%) rotate(-6deg);
+    top: 0;
+    transform: rotate(-6deg);
+  }
+  .decor img:nth-child(6) {
+    top: auto;
+    bottom: 0;
+    transform: rotate(4deg);
   }
 }
 .pokeno{grid-column:1/-1}
@@ -167,3 +172,9 @@
 .actions>button:first-child{background:#70f4c1;color:#17132e}
 .actions>button small,.actions>button span:first-child,.actions>button span:last-child{display:none}
 @media(max-width:480px){.pokeno .cards{grid-row:span 1}.actions{grid-column:1/-1}}
+
+.stopwatch { grid-column: 1/-1 }
+.stopwatch :global(.menu-art) {
+  background: linear-gradient(145deg,#ffdf83,#ff9559);
+}
+.stopwatch :global(.menu-meta), .stopwatch :global(.menu-play) { color: #ffca79 }

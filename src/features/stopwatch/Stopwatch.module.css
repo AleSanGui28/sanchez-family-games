@@ -1,0 +1,87 @@
+.game {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 32px;
+}
+.game h1 { font-size: clamp(17px, 4.5vw, 26px); letter-spacing: -.04em; margin: 0 }
+.game h2 { margin: 10px 0 }
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.options legend { color: var(--muted); margin-bottom: 8px; font-weight: 700 }
+.options button, .options label {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 11px 6px;
+  border-radius: 14px;
+  font-weight: 750;
+  flex: 1;
+  white-space: nowrap;
+  text-align: center;
+}
+.options button[aria-pressed=true] { color: #ffca79; border-color: currentColor }
+.options label { flex-basis: 120px; cursor: pointer }
+.options input[type=checkbox] { accent-color: #ffca79; vertical-align: middle; margin: 0 5px; width: 18px; height: 18px }
+.custom {
+  flex: 1 1 122px;
+  min-width: 0;
+  width: 122px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  text-align: center;
+  color: #ffca79;
+  font-weight: 750;
+}
+.custom::placeholder { color: var(--muted) }
+.custom:not(:placeholder-shown) { border-color: currentColor }
+.custom[aria-invalid=true] { border-color: var(--pink) }
+.play:disabled { opacity: .5; cursor: default }
+.face {
+  text-align: center;
+  background: linear-gradient(135deg,#ffe28d,#ffa567);
+  border-radius: 28px;
+  color: var(--bg);
+  padding: 32px 8px;
+}
+.digits {
+  font-size: clamp(48px, 18vw, 126px);
+  font-weight: 950;
+  line-height: 1.4;
+  letter-spacing: -.06em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.play { font-size: 24px; min-height: 76px; user-select: none }
+.game :global(.score-row) { flex-wrap: wrap; gap: 6px; font-size: 14px }
+.game :global(.score-row) strong { font-size: 18px }
+@media (max-height: 500px) and (orientation: landscape) {
+  .game { gap: 8px; padding: 8px 12px }
+  .options legend { float: left; align-self: center; margin: 0 }
+  .options label { flex-basis: 106px }
+  .options button, .options label { padding: 7px 4px }
+  .face { padding: 8px }
+  .digits { font-size: 16vh; line-height: 1.2 }
+  .play { min-height: 50px; padding: 10px }
+}
+
+.setup { display: grid; gap: 14px }
+.setup select { margin-top: 6px }
+.setup button:disabled { opacity: .5 }
+.entry { display: grid; grid-template-columns: 2fr 3fr; gap: 8px }
+.entry input { min-width: 0; color: var(--text); background: var(--bg); padding: 12px; border: 1px solid var(--line); border-radius: 12px }
+.turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--muted) }
+.turn strong, .board h2 { color: var(--lime) }
+.game { overflow-wrap: anywhere; grid-template-columns: minmax(0,1fr) }
+.earned { margin-top: 6px; font-weight: 900 }
+@media (max-width: 480px) { .entry { grid-template-columns: 1fr } }
+
+.game h1 { display: flex; align-items: center; gap: 8px }
+.game h1 img { width: clamp(40px,10vw,76px); aspect-ratio: 1; object-fit: contain }
+@media (max-height: 500px) { .game h1 img { width: 36px } }
