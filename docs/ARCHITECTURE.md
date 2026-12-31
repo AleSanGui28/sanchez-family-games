@@ -73,3 +73,7 @@ En la rama de migración, abrir http://127.0.0.1:5173/sanchez-family-games/. El 
 La rama de migración añade un servidor de pruebas que lee el HTML y los logos del commit original desde Git. Vitest carga el JavaScript original en un entorno aislado con almacenamiento en memoria. Playwright Test prueba la página con solicitudes externas bloqueadas.
 
 El modo Vite `local-supabase` apunta a Auth y REST en loopback desde un origen separado. La prueba con Supabase real requiere una instancia local activa.
+
+## ¡Justo a tiempo!
+
+La ruta React `#/cronometro` monta `src/features/stopwatch/Stopwatch.tsx`. El reloj mide con `performance.now()` al iniciar y detener. Solo la vista del reloj visible usa `requestAnimationFrame`. Las metas fijas, escritas y aleatorias se expresan en centésimas enteras. `Teams.tsx` gestiona la configuración y presenta el marcador. El total combina puntos de rondas cerradas con las marcas de la ronda en curso. Los equipos y los intentos viven en memoria sin escribir en el almacenamiento familiar.

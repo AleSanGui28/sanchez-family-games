@@ -8,6 +8,7 @@ import styles from "./HomePage.module.css";
 interface HomePageProps {
   familyStatus: string;
   onOpenFamily: () => void;
+  onOpenStopwatch: () => void;
   onOpenPokeno: () => void;
   onOpenGame: (game: GameCardInfo) => void;
 }
@@ -50,6 +51,7 @@ export function HomePage({
   familyStatus,
   onOpenFamily,
   onOpenGame,
+  onOpenStopwatch,
   onOpenPokeno,
 }: HomePageProps) {
   return (
@@ -79,6 +81,7 @@ export function HomePage({
             <GameLogo key={id} id={id} />
           ))}
           <GameLogo id="pokeno" />
+          <GameLogo id="stopwatch" />
         </div>
       </section>
       <section className="cloud-card">
@@ -127,6 +130,24 @@ export function HomePage({
             <GameGuide guide={guide} />
           </div>
         </section>
+        <button
+          id="open-stopwatch"
+          className={"game-menu-card " + styles.stopwatch}
+          onClick={onOpenStopwatch}
+        >
+          <div className="menu-art logo-art" aria-hidden="true">
+            <GameLogo id="stopwatch" />
+          </div>
+          <div className="menu-info">
+            <h3>¡Justo a tiempo!</h3>
+            <p>
+              Detén el cronómetro en el segundo exacto. ¿Te atreves a hacerlo a
+              ciegas?
+            </p>
+            <span className="menu-meta">1 o más jugadores</span>
+          </div>
+          <span className="menu-play">Jugar</span>
+        </button>
       </div>
     </main>
   );

@@ -4,7 +4,7 @@ Este documento resume las decisiones relevantes de la conversación donde se cre
 
 ## Objetivo
 
-Crear una aplicación web de juegos familiares para reuniones presenciales, usando una pantalla compartida (celular o laptop). El proyecto empezó como ¿Quién soy? y evolucionó a una colección de juegos. El nombre actual es **Sánchez Family Games**; antes se llamaba SanGui Family Games. La colección incluye ¿Quién soy?, Impostor, Mímica, Tabú y, en la rama de desarrollo, [Pokeno](games/POKENO.md) para cartones físicos.
+Crear una aplicación web de juegos familiares para reuniones presenciales, usando una pantalla compartida (celular o laptop). El proyecto empezó como ¿Quién soy? y evolucionó a una colección de juegos. El nombre actual es **Sánchez Family Games**; antes se llamaba SanGui Family Games. La colección incluye ¿Quién soy?, Impostor, Mímica, Tabú y, en la rama de desarrollo, [Pokeno](games/POKENO.md) para cartones físicos y ¡Justo a tiempo! para jugar con el cronómetro en modo libre o por equipos.
 
 El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público gratuito, mantener su código en GitHub y continuar el desarrollo en VS Code con GitHub Desktop/Codex. La intención es que las distintas publicaciones compartan los datos de una misma familia, en vez de mantener bases independientes. Esto no implica que una partida en curso se sincronice en tiempo real entre dispositivos.
 

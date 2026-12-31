@@ -12,6 +12,9 @@ import {
   setHomeNavigation,
 } from "../legacy/app.js";
 
+import { Stopwatch } from "../features/stopwatch/Stopwatch";
+
+const stopwatchPath = "/cronometro";
 const familyPath = "/familia";
 
 export function App({ authReady }: { authReady: Promise<void> }) {
@@ -41,7 +44,7 @@ export function App({ authReady }: { authReady: Promise<void> }) {
         setShowHome(true);
         return;
       }
-      if (pathname === familyPath || isPokeno) {
+      if (pathname === familyPath || pathname === stopwatchPath || isPokeno) {
         setShowHome(false);
         return;
       }
@@ -62,6 +65,8 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     };
   }, [authReady, navigate, pathname, isPokeno]);
 
+  if (pathname === stopwatchPath)
+    return <Stopwatch onHome={() => void navigate("/")} />;
   if (isPokeno) {
     if (!initialized) return <main>Preparando Pokeno…</main>;
     const scope = account
@@ -80,6 +85,7 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     <HomePage
       familyStatus={familyStatus}
       onOpenFamily={() => void navigate(familyPath)}
+      onOpenStopwatch={() => void navigate(stopwatchPath)}
       onOpenPokeno={() => void navigate("/pokeno")}
       onOpenGame={(game) => void navigate(game.path)}
     />

@@ -49,3 +49,7 @@ La prueba regular requiere referencias existentes. Para generar referencias en o
 ## Límites
 
 Las pruebas automatizadas de navegador bloquean solicitudes externas y simulan el retorno de Supabase. Para validar Auth y RLS reales, arranca [Supabase local](../supabase/README.md) y ejecuta `npm run test:supabase`. Falta comprobar la recuperación de la cola en un navegador conectado a esa base. Usa teléfonos físicos con HTTPS para comprobar permisos, calibración y gestos de En la frente.
+
+## ¡Justo a tiempo!
+
+`tests/e2e/stopwatch.spec.mjs` comprueba la puntuación con un reloj simulado, empates, acierto exacto, cambio de reto, validación de metas escritas, sorteo por ronda y modo a ciegas. Cubre puntuación, rotación, empate de cuatro equipos y revancha. También prueba los controles táctiles en horizontal y la salida durante un intento.
