@@ -8,6 +8,7 @@ import styles from "./HomePage.module.css";
 interface HomePageProps {
   familyStatus: string;
   onOpenFamily: () => void;
+  onOpenDice: () => void;
   onOpenStopwatch: () => void;
   onOpenPokeno: () => void;
   onOpenGame: (game: GameCardInfo) => void;
@@ -51,6 +52,7 @@ export function HomePage({
   familyStatus,
   onOpenFamily,
   onOpenGame,
+  onOpenDice,
   onOpenStopwatch,
   onOpenPokeno,
 }: HomePageProps) {
@@ -82,6 +84,7 @@ export function HomePage({
           ))}
           <GameLogo id="pokeno" />
           <GameLogo id="stopwatch" />
+          <GameLogo id="dice" />
         </div>
       </section>
       <section className="cloud-card">
@@ -143,6 +146,24 @@ export function HomePage({
             <p>
               Detén el cronómetro en el segundo exacto. ¿Te atreves a hacerlo a
               ciegas?
+            </p>
+            <span className="menu-meta">1 o más jugadores</span>
+          </div>
+          <span className="menu-play">Jugar</span>
+        </button>
+        <button
+          id="open-dice"
+          className={"game-menu-card " + styles.dice}
+          onClick={onOpenDice}
+        >
+          <div className="menu-art logo-art" aria-hidden="true">
+            <GameLogo id="dice" />
+          </div>
+          <div className="menu-info">
+            <h3>Dado Mágico</h3>
+            <p>
+              Tira uno o dos dados. Para sumar puntos, adivina el número o si
+              será par o impar.
             </p>
             <span className="menu-meta">1 o más jugadores</span>
           </div>

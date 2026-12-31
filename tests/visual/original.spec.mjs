@@ -12,7 +12,7 @@ for (const [name, width, height] of [
     await page.goto("./");
     await expect(page.getByRole("heading", { name: /Que empiece/u })).toBeVisible();
     // Compare the original four tiles and header without the newer games.
-    await page.addStyleTag({content:'img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none}'});
+    await page.addStyleTag({content:'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none}'});
     await expect(page).toHaveScreenshot(`home-${name}.png`, { fullPage: true });
   });
 }

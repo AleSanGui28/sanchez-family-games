@@ -53,3 +53,7 @@ Las pruebas automatizadas de navegador bloquean solicitudes externas y simulan e
 ## ¡Justo a tiempo!
 
 `tests/e2e/stopwatch.spec.mjs` comprueba la puntuación con un reloj simulado, empates, acierto exacto, cambio de reto, validación de metas escritas, sorteo por ronda y modo a ciegas. Cubre puntuación, rotación, empate de cuatro equipos y revancha. También prueba los controles táctiles en horizontal y la salida durante un intento.
+
+## Dado Mágico
+
+`tests/e2e/dice.spec.mjs` cubre la guía, las tiradas de uno y dos dados, el bloqueo de controles, las predicciones, el marcador por reto y su reinicio en vistas móviles simuladas.

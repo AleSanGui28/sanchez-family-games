@@ -4,7 +4,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Comunes a los juegos
 
-- Menú principal con los seis juegos, descripción e identidad visual de cada uno. Usar las identidades aprobadas en la portada y dentro de los módulos.
+- Menú principal con los siete juegos, descripción e identidad visual de cada uno. Usar las identidades aprobadas en la portada y dentro de los módulos.
 - Interfaz en español, responsive para teléfono y laptop, con modo de pantalla completa cuando el navegador lo soporte.
 - Botón «Cómo jugar» en cada módulo, con explicación detallada y pasos cuando corresponda.
 - Perfiles guardados reutilizables; añadir y quitar jugadores de la lista de la partida sin borrar perfiles guardados. Validar participantes y nombres según el juego.
@@ -80,3 +80,9 @@ Confirmar inicio, finalización, navegación, pausa/resume, cambios de participa
 Elige 5, 10, 15 o 30 segundos (10 por defecto), escribe de 0,01 a 999,99 segundos con punto o coma, o pulsa Al azar para sortear entre 5 y 30 segundos con centésimas. El sorteo se mantiene al reintentar y cambia al pulsar Nueva ronda o Al azar. Pulsa Iniciar y Detener con el reloj visible o a ciegas. La meta y el modo quedan bloqueados durante el intento. Gana la menor diferencia absoluta en centésimas. Las mejores marcas empatadas comparten la estrella. En juego libre, Nueva ronda, cambiar de meta o de modo y salir borran los intentos.
 
 Cada intento suma 100 puntos menos la diferencia absoluta en centésimas, con mínimo cero. En juego libre la clasificación sigue ordenada por precisión. En competición se eligen de 2 a 4 equipos con nombres distintos y 1, 3, 5 o 10 rondas. Los integrantes son opcionales y rotan en orden por ronda. Cada equipo juega una vez por ronda con la misma meta. Solo se vuelve a sortear al avanzar de ronda o pedir revancha. Gana el mayor total y se admiten empates. Revancha conserva la configuración y reinicia los turnos y puntos. Volver a juego libre o salir descarta la partida.
+
+## Dado Mágico
+
+- En Solo dado se lanzan uno o dos dados de seis caras sin puntuar. Con dos se muestran ambos resultados y la suma.
+- En Número exacto y Par o impar se anuncia y selecciona una predicción antes de lanzar un solo dado. Cada acierto suma un punto y los fallos no restan.
+- Cada reto conserva sus puntos y tiradas al cambiar de modo. Reiniciar borra el marcador del reto actual. Salir o recargar borra ambos.
