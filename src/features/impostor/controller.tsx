@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import { renderGameScreen } from "../../shared/mount-game-screen";
 import {
   ImpostorScreen,
@@ -79,14 +80,24 @@ export function createImpostorController(deps: Dependencies) {
       deps.container,
       <ImpostorScreen
         view={view}
-        quit={() => {
-          if (
-            game === current &&
-            confirm("¿Salir de esta partida de Impostor?")
-          ) {
+        quit={async () => {
+          if (game !== current) return;
+          const running =
+            view.phase === "discussion" &&
+            !current.paused &&
+            current.settings.seconds > 0;
+          if (running) togglePause(current);
+          const accepted = await confirmAction(
+            "Salir de Impostor",
+            "Se perderá el progreso de esta partida.",
+            "Salir",
+            true,
+          );
+          if (game !== current) return;
+          if (accepted) {
             deps.setup();
             window.scrollTo(0, 0);
-          }
+          } else if (running && current.paused) togglePause(current);
         }}
       />,
     );

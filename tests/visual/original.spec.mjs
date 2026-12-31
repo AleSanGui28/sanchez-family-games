@@ -11,6 +11,8 @@ for (const [name, width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("./");
     await expect(page.getByRole("heading", { name: /Que empiece/u })).toBeVisible();
+    // Compare the original four tiles and header without the Pokeno additions.
+    await page.addStyleTag({content:'#pokeno-card, img[src*="pokeno-logo"] {display:none}'});
     await expect(page).toHaveScreenshot(`home-${name}.png`, { fullPage: true });
   });
 }

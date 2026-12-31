@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import {
   useEffect,
   useState,
@@ -147,9 +148,12 @@ export function FamilyPage({
   async function showInvite(rotate: boolean) {
     if (
       rotate &&
-      !confirm(
-        "¿Invalidar el código anterior? Los miembros actuales conservarán el acceso.",
-      )
+      !(await confirmAction(
+        "Renovar código",
+        "El código anterior dejará de funcionar. Los miembros actuales conservarán el acceso.",
+        "Renovar",
+        true,
+      ))
     )
       return;
     const result = await service.invitation(rotate);
@@ -218,7 +222,7 @@ export function FamilyPage({
               disabled={busy}
               onClick={(event) => {
                 const form = event.currentTarget.form;
-                if (form) authenticate(form, true);
+                if (form?.reportValidity()) authenticate(form, true);
               }}
             >
               Crear cuenta
@@ -315,10 +319,12 @@ export function FamilyPage({
                 className="secondary"
                 id="cloud-import"
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
-                      "¿Añadir a esta familia los perfiles, categorías y palabras guardados en ESTE navegador? No se eliminarán los datos locales ni se sobrescribirán duplicados.",
+                    await confirmAction(
+                      "Importar datos locales",
+                      "Se añadirán a esta familia los perfiles, categorías y palabras de este navegador. Se conservarán los datos locales y se omitirán los duplicados.",
+                      "Importar",
                     )
                   )
                     void service.importLocal();

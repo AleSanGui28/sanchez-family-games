@@ -1,3 +1,4 @@
+import { confirmAction } from "../../shared/dialogs";
 import { cleanWord } from "../../shared/words/normalization";
 import type { CustomWordView } from "./components/CustomWordScreen";
 import type { SetupSettings } from "./components/SetupScreen";
@@ -276,12 +277,18 @@ export function createWhoController(deps: Dependencies) {
     match.attempts = match.settings.attemptLimit;
   }
 
-  function quit(match: Match) {
-    if (
-      game === match &&
-      confirm("¿Quieres terminar la partida y ver el marcador?")
-    )
-      end(match);
+  async function quit(match: Match) {
+    if (game !== match) return;
+    const running = match.phase === "playing";
+    if (running) pause(match);
+    const accepted = await confirmAction(
+      "Terminar partida",
+      "Se cerrará la partida y verás el marcador.",
+      "Terminar",
+    );
+    if (game !== match) return;
+    if (accepted) end(match);
+    else if (running) resume(match);
   }
 
   function ready(match: Match) {

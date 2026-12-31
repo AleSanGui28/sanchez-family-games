@@ -4,7 +4,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Comunes a los juegos
 
-- Menú principal con los cuatro juegos, logo y descripción de cada uno; usar las identidades aprobadas en la portada y dentro de los módulos.
+- Menú principal con los cinco juegos, logo y descripción de cada uno; usar las identidades aprobadas en la portada y dentro de los módulos.
 - Interfaz en español, responsive para teléfono y laptop, con modo de pantalla completa cuando el navegador lo soporte.
 - Botón «Cómo jugar» en cada módulo, con explicación detallada y pasos cuando corresponda.
 - Perfiles guardados reutilizables; añadir y quitar jugadores de la lista de la partida sin borrar perfiles guardados. Validar participantes y nombres según el juego.
@@ -53,6 +53,23 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 - Modalidad individual o equipos, rondas, duración o sin límite, acierto, pasar e infracción con penalización configurable; pausa y tiempo adicional donde corresponda.
 - Mantener términos prohibidos visibles solo para quienes deben supervisar la pista; incluir marcador y resultado final.
 - Logo propio y guía de juego.
+
+## Pokeno
+
+- Cantar Q y K como Cuina Roja y Ka Roja en corazones y Cuina Negra y Ka Negra en espadas.
+
+- Felicitar a todos los ganadores al cerrar por victoria, con una frase tica si el Modo Vacilón Tico está activo. No repetir el aviso al recargar ni al editar el historial.
+
+- Cerrar la partida al guardar ganadores de la jugada de cierre. Conservar la finalización manual y permitir corregir el historial sin avanzar de partida.
+
+- Registrar uno o varios ganadores por jugada y sus cartones ganadores. Permitir corregir el historial y marcar premios sin reclamar. Distinguir las marcas antiguas sin ganador conocido.
+- Mostrar clasificación por campaña, premios por jugada, fichas, rachas, reconocimientos y resumen final. Permitir desactivar los dichos ticos, registrar montos opcionales y compartir la clasificación como imagen.
+
+- [Reglas familiares y alcance de la fase 1](games/POKENO.md). Asistente para cartones físicos con baraja libre sin registro y campañas locales de varias partidas.
+- Configurar participantes, repartidor, cartones y modalidades. Registrar manualmente cada cartón casado, confirmar pendientes, pausar y recuperar campañas, cerrar partidas y revisar el historial.
+- Permitir campañas sin límite, marcar la última partida antes de iniciarla y registrar manualmente las jugadas ganadas. Confirmar el reinicio de la partida actual y restablecer cartas, jugadas y estados de casar sin alterar las anteriores.
+- Permitir reiniciar campañas iniciadas con su configuración y eliminar cualquier campaña, previa confirmación. Preservar las otras campañas, los perfiles guardados y la baraja libre.
+- Guardar el orden y el avance después de cada extracción. Confirmar el reinicio de la baraja libre.
 
 ## Pruebas mínimas al cambiar funciones
 

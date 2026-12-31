@@ -1,3 +1,4 @@
+import { confirmAction, showNotice } from "../shared/dialogs";
 import { createFamilyService } from "../features/family/service";
 import { consumeAuthFragment } from "../features/family/supabase-client";
 import { readLocalList } from "../features/family/repository";
@@ -134,6 +135,9 @@ function readProfiles(){
   }catch(error){return []}
 }
 let profiles=readProfiles();
+export function getPokenoProfiles(){
+  return profiles.map(({id,name})=>({id,name}));
+}
 function writeProfiles(next){
   try{
     familyService.persist("profiles",next,profiles);
@@ -171,9 +175,9 @@ function renameProfile(id,name){
   }
   renderSetup();
 }
-function removeProfile(id){
+async function removeProfile(id){
   const profile=profiles.find(item=>item.id===id);if(!profile)return;
-  if(!confirm("¿Eliminar el perfil de "+profile.name+"?"))return;
+  if(!(await confirmAction("Eliminar perfil", "¿Eliminar el perfil de "+profile.name+"? Los jugadores de esta partida se conservarán.", "Eliminar", true)))return;
   if(writeProfiles(profiles.filter(item=>item.id!==id))){editingProfileId=null;profileMessage="Perfil eliminado. Los jugadores de esta partida no cambian."}
   renderSetup();
 }
@@ -664,7 +668,7 @@ export async function openLegacyGame(game, isCurrent) {
   const ready = await familyService.refreshForGame();
   if (!isCurrent()) return false;
   if (!ready) {
-    alert("No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.");
+    await showNotice("Error de conexión", "No se pudieron actualizar los datos compartidos. Revisa tu conexión e intenta de nuevo.");
     return false;
   }
   activeGame = game;

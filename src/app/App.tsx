@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { Pokeno } from "../features/pokeno/Pokeno";
 import { FamilyPage } from "../features/family/FamilyPage";
 import { HomePage } from "../features/home/HomePage";
 import { games } from "../features/home/games";
 import {
+  getPokenoProfiles,
   familyService,
   openLegacyGame,
   resetLegacyScreen,
@@ -16,10 +18,16 @@ export function App({ authReady }: { authReady: Promise<void> }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [showHome, setShowHome] = useState(pathname === "/");
-  const { status: familyStatus } = useSyncExternalStore(
-    familyService.subscribe,
-    familyService.getSnapshot,
-  );
+  const [initialized, setInitialized] = useState(false);
+  useEffect(() => {
+    void authReady.then(() => setInitialized(true));
+  }, [authReady]);
+  const isPokeno = pathname === "/pokeno" || pathname.startsWith("/pokeno/");
+  const {
+    status: familyStatus,
+    account,
+    family,
+  } = useSyncExternalStore(familyService.subscribe, familyService.getSnapshot);
 
   useEffect(() => setHomeNavigation(() => navigate("/")), [navigate]);
 
@@ -33,7 +41,7 @@ export function App({ authReady }: { authReady: Promise<void> }) {
         setShowHome(true);
         return;
       }
-      if (pathname === familyPath) {
+      if (pathname === familyPath || isPokeno) {
         setShowHome(false);
         return;
       }
@@ -52,18 +60,27 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     return () => {
       current = false;
     };
-  }, [authReady, navigate, pathname]);
+  }, [authReady, navigate, pathname, isPokeno]);
+
+  if (isPokeno) {
+    if (!initialized) return <main>Preparando Pokeno…</main>;
+    const scope = account
+      ? account.id + ":" + (family?.id ?? "local")
+      : "local";
+    return <Pokeno key={scope} scope={scope} profiles={getPokenoProfiles()} />;
+  }
 
   if (pathname === familyPath) {
     return (
       <FamilyPage service={familyService} onHome={() => void navigate("/")} />
     );
   }
-  if (!showHome) return null;
+  if (!showHome || pathname !== "/") return null;
   return (
     <HomePage
       familyStatus={familyStatus}
       onOpenFamily={() => void navigate(familyPath)}
+      onOpenPokeno={() => void navigate("/pokeno")}
       onOpenGame={(game) => void navigate(game.path)}
     />
   );
