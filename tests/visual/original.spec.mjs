@@ -16,7 +16,7 @@ for (const [name, width, height] of [
         if (!document.head) return;
         observer.disconnect();
         const style = document.createElement("style");
-        style.textContent = 'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none}';
+        style.textContent = 'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none!important}';
         document.head.append(style);
       });
       observer.observe(document, { childList: true, subtree: true });
