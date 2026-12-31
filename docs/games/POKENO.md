@@ -17,9 +17,9 @@ Son 52 cartas inglesas sin comodines. Cada partida estrena un mazo mezclado. Las
 | ♥ | Rojo o Roja | Diez Rojo, Ka Roja |
 | ♦ | Oro u Oros | As Oros, 2 Oros |
 | ♣ | Flor | Cuina Flor, 5 Flor |
-| ♠ | Negro | As Negro, 3 Negro |
+| ♠ | Negro o Negra | As Negro, Cuina Negra, Ka Negra |
 
-A se llama As, J se llama Jota, Q se llama Cuina y K se llama Ka. En pantalla se usa Roja para J, Q y K, Rojo para el resto de corazones y Oros para todos los diamantes.
+A se llama As, J se llama Jota, Q se llama Cuina y K se llama Ka. En corazones se usa Roja para J, Q y K y Rojo para el resto. En espadas se usa Negra para Q y K y Negro para el resto. Los diamantes se cantan como Oros.
 
 ## Jugadas y modalidades
 

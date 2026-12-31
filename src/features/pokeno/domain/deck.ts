@@ -27,7 +27,7 @@ export const cards = suits.flatMap((suit, index) =>
       ["J", "Q", "K"].includes(rank) ? "Roja" : "Rojo",
       "Oros",
       "Flor",
-      "Negro",
+      rank === "Q" || rank === "K" ? "Negra" : "Negro",
     ][index];
     return {
       rank,

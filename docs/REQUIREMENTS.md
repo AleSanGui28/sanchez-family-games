@@ -56,6 +56,8 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Pokeno
 
+- Cantar Q y K como Cuina Roja y Ka Roja en corazones y Cuina Negra y Ka Negra en espadas.
+
 - Felicitar a todos los ganadores al cerrar por victoria, con una frase tica si el Modo Vacilón Tico está activo. No repetir el aviso al recargar ni al editar el historial.
 
 - Cerrar la partida al guardar ganadores de la jugada de cierre. Conservar la finalización manual y permitir corregir el historial sin avanzar de partida.

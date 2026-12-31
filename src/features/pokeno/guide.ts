@@ -60,7 +60,7 @@ export const guide: Guide = {
     },
     {
       title: "Cómo cantar",
-      text: "♥ Rojo o Roja, ♦ Oro u Oros, ♣ Flor y ♠ Negro. A es As, J es Jota, Q es Cuina y K es Ka. Digan As Oros, Cuina Flor o Ka Roja.",
+      text: "♥ Rojo o Roja, ♦ Oro u Oros, ♣ Flor y ♠ Negro o Negra. A es As, J es Jota, Q es Cuina y K es Ka. En corazones se dice Cuina Roja y Ka Roja. En espadas, Cuina Negra y Ka Negra.",
     },
     {
       title: "Empates en la mesa",
