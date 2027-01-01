@@ -10,6 +10,8 @@ export default defineConfig({
       include: [
         "src/features/**/domain/*.ts",
         "src/features/timed-turns/rules.ts",
+        "src/features/word-bomb/{game,timer,challenges,config}.ts",
+        "src/shared/random.ts",
         "src/shared/words/*.ts",
       ],
       reporter: ["text", "html", "lcov"],
