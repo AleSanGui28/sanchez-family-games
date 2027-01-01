@@ -426,7 +426,10 @@ test("the fifth tile opens instructions without starting a game", async ({
     await page.setViewportSize({ width, height });
     await logo.first().scrollIntoViewIfNeeded();
     await expect(logo.first()).toBeInViewport({ ratio: 1 });
-    await page.locator("#open-pokeno").scrollIntoViewIfNeeded();
+    const card = page.locator("#pokeno-card");
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator("#open-pokeno")).toBeInViewport({ ratio: 1 });
+    await expect(card.locator("#open-game-help")).toBeInViewport({ ratio: 1 });
     await expect(logo.last()).toBeInViewport({ ratio: 1 });
     await fits(page);
   }

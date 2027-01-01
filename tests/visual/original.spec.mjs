@@ -9,21 +9,30 @@ for (const [name, width, height] of [
 ]) {
   test(`home at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    // Hide later games before the first layout so the browser decodes the
-    // original logos at the same display size on both mobile home screens.
-    await page.addInitScript(() => {
-      const observer = new MutationObserver(() => {
-        if (!document.head) return;
-        observer.disconnect();
-        const style = document.createElement("style");
-        style.textContent = 'img[src*="dice-logo"], #open-dice, img[src*="stopwatch-logo"], #open-stopwatch, #pokeno-card, img[src*="pokeno-logo"] {display:none!important}';
-        document.head.append(style);
-      });
-      observer.observe(document, { childList: true, subtree: true });
-    });
+    const candidate = process.env.PLAYWRIGHT_CANDIDATE === "1" || !!process.env.PLAYWRIGHT_TARGET_URL;
     await page.goto("./");
     await expect(page.getByRole("heading", { name: /Que empiece/u })).toBeVisible();
-    await expect(page).toHaveScreenshot(`home-${name}.png`, { fullPage: true });
+    await expect(page.locator(".game-menu-card")).toHaveCount(candidate ? 7 : 4);
+    await page.locator("main img").evaluateAll((images) =>
+      Promise.all(images.map((image) => image.decode())),
+    );
+    if (candidate) {
+      const cards = await page.locator(".game-menu-card").evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()),
+      );
+      expect(cards.every((card) => card.left >= 0 && card.right <= width)).toBe(true);
+      expect(cards[0].top < height).toBe(true);
+      expect(cards[0].top === cards[1].top).toBe(width >= 760);
+      expect(cards[4].width).toBeCloseTo(cards[6].right - cards[0].left, 0);
+      // The redesigned home has its own Windows snapshots. Linux CI generates
+      // only the four-game original, so check the responsive layout there.
+      if (process.platform !== "win32") return;
+    }
+    const prefix = candidate ? "home-react" : "home";
+    await expect(page).toHaveScreenshot(`${prefix}-${name}.png`, {
+      fullPage: true,
+      timeout: 15000,
+    });
   });
 }
 

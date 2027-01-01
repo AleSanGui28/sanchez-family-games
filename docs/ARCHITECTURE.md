@@ -2,7 +2,7 @@
 
 ## Frontend actual
 
-- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el bloque principal y estilos compatibles en `src/app/styles/legacy.css`.
+- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el encabezado y el menú de siete juegos. Desde 760 px el menú usa dos columnas y Pokeno ocupa ambas. Los estilos compartidos se mantienen en `src/app/styles/legacy.css`.
 - Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base de cada compilación.
 - `src/features/who-am-i/` renderiza en React la configuración, la guía y todas las pantallas de turno de ¿Quién soy?. Un adaptador entrega modelos de vista y acciones al módulo. Al salir, el router desmonta la raíz y detiene los efectos de la partida.
 - Los cuatro juegos usan controladores TypeScript. ¿Quién soy? y el flujo de roles/votos de Impostor tienen controladores propios. Mímica y Tabú comparten el ciclo de reloj, pausa, turno y marcador, con diferencias explícitas para sus mazos y penalizaciones.
