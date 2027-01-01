@@ -149,6 +149,21 @@ function Players({ campaign: c, save, profiles }: Props) {
           </select>
         </label>
       )}
+      {preparing && (
+        <button
+          className={s.secondary}
+          disabled={pending.length === 0}
+          onClick={() =>
+            replace(
+              c.players.map((p) =>
+                p.active ? { ...p, boards: p.boards.map(() => true) } : p,
+              ),
+            )
+          }
+        >
+          Todos casaron
+        </button>
+      )}
       {c.players.map((p, i) => {
         const edit = (patch: Partial<typeof p>) =>
           replace(
