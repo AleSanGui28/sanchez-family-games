@@ -6,7 +6,7 @@ Pokeno acompaña una mesa presencial con cartones físicos. La baraja libre func
 
 Cada persona usa uno o más cartones predeterminados de 25 cartas en una cuadrícula de 5 × 5 sin casilla libre. La persona que reparte puede participar o solo repartir. Desmarcar «Participa» permite descansar una partida. Quitar de la campaña no elimina el perfil guardado.
 
-Casar es cubrir la cuota de participación por cartón. Antes de cada partida se marca cada cartón casado. El estado es Pendiente si ninguno está casado, Parcial si falta alguno y Completo si se casaron todos. La mesa puede confirmar el inicio con pendientes. El registro vuelve a cero al preparar la siguiente partida y se conserva el detalle anterior. La app no procesa pagos, calcula apuestas ni reparte premios.
+Casar es cubrir la cuota de participación por cartón. Antes de cada partida se marca cada cartón casado. «Todos casaron» marca de una vez todos los cartones de los participantes activos; se pueden corregir individualmente después. El estado es Pendiente si ninguno está casado, Parcial si falta alguno y Completo si se casaron todos. La mesa puede confirmar el inicio con pendientes. El registro vuelve a cero al preparar la siguiente partida y se conserva el detalle anterior. La app no procesa pagos, calcula apuestas ni reparte premios.
 
 ## Baraja y nombres
 
