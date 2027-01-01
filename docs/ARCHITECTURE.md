@@ -10,7 +10,7 @@
 - Los cuatro juegos se abren mediante rutas hash. Abrir directamente o recargar una ruta de juego muestra su configuración. El inicio lee el fragmento de Auth antes de montar el router.
 - El detector de inclinación y la normalización de palabras son funciones TypeScript utilizadas por los juegos migrados.
 - ¿Quién soy? mantiene rotación, desempates, recuperación y reloj en su controlador TypeScript. Sus listeners de orientación se retiran al abandonar la partida.
-- bank contiene categorías y palabras (fácil/difícil) reutilizadas por ¿Quién soy?, Impostor y Mímica. Tabú define tarjetas propias con términos prohibidos.
+- bank contiene categorías y palabras (fácil/difícil) reutilizadas por ¿Quién soy?, Impostor y Mímica. Tabú define tarjetas propias con términos prohibidos. Las ampliaciones de ambos catálogos se mantienen en `src/shared/words/expanded-catalog.ts` y se incorporan sin reemplazar las entradas existentes.
 - El detector de inclinación usa eventos deviceorientation y calibración; hay controles alternativos. Los temporizadores usan plazos de tiempo y se detienen/reanudan sin perder el tiempo restante.
 - LocalStorage mantiene perfiles, categorías/palabras personalizadas y datos de sesión/sincronización. No renombrar claves existentes sin un plan de migración. No almacenar secretos nuevos en el cliente.
 

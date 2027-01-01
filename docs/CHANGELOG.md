@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Banco de palabras y tarjetas
+
+- Ampliar las 24 categorías compartidas por ¿Quién soy?, Impostor y Mímica con 432 palabras (144 fáciles y 288 difíciles), priorizando referencias populares y retos reconocibles.
+- Agregar 200 tarjetas originales de Tabú, con cinco términos prohibidos por tarjeta y diez categorías nuevas de cultura popular.
+
 ## ¡Justo a tiempo!
 
 - Se integró el logo del cronómetro en la portada y el juego.
