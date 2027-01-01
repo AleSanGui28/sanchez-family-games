@@ -7,7 +7,7 @@ import { HomePage } from "../../src/features/home/HomePage";
 
 afterEach(cleanup);
 
-it("offers all seven games with the original names and opens the selected game", async () => {
+it("offers all eight games with the original names and opens the selected game", async () => {
   const onOpenGame = vi.fn();
   render(
     <HomePage
@@ -31,6 +31,7 @@ it("offers all seven games with the original names and opens the selected game",
     "Mímica",
     "Tabú",
     "Pokeno",
+    "Bomba de palabras",
     "¡Justo a tiempo!",
     "Dado Mágico",
   ]);

@@ -5,6 +5,14 @@ import { FullscreenButton } from "./FullscreenButton";
 import { games, type GameCardInfo } from "./games";
 import styles from "./HomePage.module.css";
 
+const bomb: GameCardInfo = {
+  id: "bomb",
+  title: "Bomba de palabras",
+  path: "/bomba-de-palabras",
+  description: "Di una respuesta y pasa la bomba antes de que explote.",
+  players: "2–12 jugadores · Individual o equipos",
+  cardClass: styles.bomb,
+};
 interface HomePageProps {
   familyStatus: string;
   onOpenFamily: () => void;
@@ -83,6 +91,7 @@ export function HomePage({
           <GameLogo id="pokeno" />
           <GameLogo id="stopwatch" />
           <GameLogo id="dice" />
+          <GameLogo id="bomb" />
         </div>
       </section>
       <section className="cloud-card">
@@ -131,6 +140,7 @@ export function HomePage({
             <GameGuide guide={guide} />
           </div>
         </section>
+        <GameCard game={bomb} onOpen={() => onOpenGame(bomb)} />
         <button
           id="open-stopwatch"
           className={"game-menu-card " + styles.stopwatch}

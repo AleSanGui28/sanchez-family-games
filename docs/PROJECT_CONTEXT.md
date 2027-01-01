@@ -37,6 +37,10 @@ El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público 
 - Actualizar los documentos relevantes al hacer cambios en cualquiera de las interfaces de desarrollo. Después, usar commit/push y pull para compartir tanto el código como el contexto.
 - El repo es público: no añadir datos personales, credenciales ni la conversación privada completa.
 
+## Bomba de palabras
+
+El octavo juego usa una única pantalla y validación oral de la mesa, salvo el registro de palabras encadenadas. Usa el selector común de jugadores, equipos, categorías familiares y el servicio de historial. Las rondas se juegan en memoria. La incorporación en la rama de desarrollo no implica publicación ni cambios de esquema.
+
 ## Estado actual y límites
 
 En desarrollo local, Pokeno permite registrar ganadores por jugada y consultar estadísticas acumuladas. Las campañas anteriores admiten completar ganadores desde el historial. El modo Vacilón Tico se configura por campaña.

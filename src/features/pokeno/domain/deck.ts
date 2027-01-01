@@ -1,3 +1,4 @@
+import { randomWord, randomIndex } from "../../../shared/random";
 const ranks = [
   "A",
   "2",
@@ -39,16 +40,10 @@ export const cards = suits.flatMap((suit, index) =>
 );
 
 export type Deck = { order: number[]; drawn: number };
-const randomWord = () => crypto.getRandomValues(new Uint32Array(1))[0];
-
 export function newDeck(random = randomWord): Deck {
   const order = cards.map((_, i) => i);
   for (let size = order.length; size > 1; size--) {
-    const range = 2 ** 32;
-    const limit = range - (range % size);
-    let value = random();
-    while (value >= limit) value = random();
-    const j = value % size;
+    const j = randomIndex(size, random);
     [order[size - 1], order[j]] = [order[j], order[size - 1]];
   }
   return { order, drawn: 0 };

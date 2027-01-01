@@ -10,3 +10,12 @@ export function openLegacyGame(
   game: GameId,
   isCurrent: () => boolean,
 ): Promise<boolean>;
+
+export function watchRoster(listener: () => void): () => void;
+export function getRoster(): import("../shared/components/PlayerRoster").RosterView &
+  import("../shared/components/TeamSetup").TeamView;
+export function getCategories(): string[];
+export function getBombSettings(): unknown;
+export function saveBombSettings(
+  settings: import("../features/word-bomb/config").Settings,
+): void;

@@ -2,7 +2,7 @@
 
 ## Frontend actual
 
-- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el encabezado y el menú de siete juegos. Desde 760 px el menú usa dos columnas y Pokeno ocupa ambas. Los estilos compartidos se mantienen en `src/app/styles/legacy.css`.
+- En la rama de migración, `src/main.tsx` arranca React. La portada vive en `src/features/home/`, con estilos modulares para el encabezado y el menú de ocho juegos. Desde 760 px el menú usa dos columnas con Pokeno y Bomba de palabras en la misma fila. Los estilos compartidos se mantienen en `src/app/styles/legacy.css`.
 - Vite resuelve los logos originales de `assets/` desde `src/shared/game-logos.ts` usando la base de cada compilación.
 - `src/features/who-am-i/` renderiza en React la configuración, la guía y todas las pantallas de turno de ¿Quién soy?. Un adaptador entrega modelos de vista y acciones al módulo. Al salir, el router desmonta la raíz y detiene los efectos de la partida.
 - Los cuatro juegos usan controladores TypeScript. ¿Quién soy? y el flujo de roles/votos de Impostor tienen controladores propios. Mímica y Tabú comparten el ciclo de reloj, pausa, turno y marcador, con diferencias explícitas para sus mazos y penalizaciones.
@@ -81,3 +81,11 @@ La ruta React `#/cronometro` monta `src/features/stopwatch/Stopwatch.tsx`. El re
 ## Dado Mágico
 
 La ruta React `#/dado-magico` monta `src/features/dice/MagicDice.tsx`. Cada dado usa una muestra independiente de `Math.random()` y seis caras en CSS 3D. La tirada bloquea los controles hasta mostrar el resultado y respeta la preferencia de movimiento reducido. Los dos marcadores viven en memoria.
+
+## Bomba de palabras
+
+La ruta React `#/bomba-de-palabras` monta `src/features/word-bomb/` tras inicializar Auth. `Setup` consume el adaptador de perfiles y equipos de `legacy/app.js`, los componentes compartidos PlayerRoster, TeamSetup y GameGuide y los nombres del banco. `config.ts` valida reglas. `challenges.ts` genera el conjunto elegible y mantiene los retos usados. Pokeno y la bomba comparten el muestreo uniforme de `shared/random.ts`.
+
+`game.ts` procesa acciones y conserva una instantánea al inicio de ronda. `timer.ts` usa un plazo monotónico o una duración restante. `WordBomb.tsx` serializa las acciones contra el último estado, cancela el aviso al pausar o desmontar y limita el repintado del reloj al indicador visible. `effects.ts` sintetiza el sonido con Web Audio y solicita vibración cuando existe.
+
+`repository.ts` guarda reglas y los últimos 100 resultados en `word-bomb-v1:<ámbito>` por navegador, cuenta y familia o local. Con familia activa, el servicio existente guarda las reglas en settings y los resultados en history con identificador bomb. Incluyen integrantes, aciertos, errores y explosiones. Las palabras introducidas y el plazo del reloj solo existen en memoria.

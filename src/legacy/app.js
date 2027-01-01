@@ -322,7 +322,36 @@ function updateWhoSettings(patch) {
   renderSetup();
 }
 
+function teamView() {
+  return {
+    teams: teamNames.map((name, index) => ({ name, displayName: displayTeamName(index), color: teamColors[index] })),
+    assignments: [...teamAssignments],
+    onTeamCount: count => {
+      teamNames = teamNames.slice(0, count);
+      while (teamNames.length < count) teamNames.push("Equipo " + (teamNames.length + 1));
+      balanceTeams();
+      renderSetup();
+    },
+    onTeamName: (index, name) => { teamNames[index] = name; renderSetup(); },
+    onAssign: (index, team) => { teamAssignments[index] = team; renderSetup(); },
+    onBalance: () => { balanceTeams(); renderSetup(); },
+
+  };
+}
+
+let rosterListener;
+export function watchRoster(listener) {
+  rosterListener = listener;
+  return () => { if (rosterListener === listener) rosterListener = undefined; };
+}
+export function getRoster() {
+  syncTeamAssignments();
+  return { ...rosterView(), ...teamView() };
+}
+export function getCategories() { return Object.keys(bank); }
+
 function renderSetup() {
+  if (rosterListener && !activeGame) { rosterListener(); return; }
   if (activeGame === "taboo") { renderTabooSetup(); return; }
   if (activeGame === "mime") { renderMimeSetup(); return; }
   if (activeGame === "impostor") { renderImpostorSetup(); return; }
@@ -338,8 +367,7 @@ function renderSetup() {
       name, icon: group.icon, count: group.easy.length + group.hard.length, selected: categories.has(name),
     })),
     names: [...names],
-    teams: teamNames.map((name, index) => ({ name, displayName: displayTeamName(index), color: teamColors[index] })),
-    assignments: [...teamAssignments],
+    ...teamView(),
     profiles: profiles.map(profile => ({ ...profile, initials: initials(profile.name) })),
     profileNotice: profileMessage,
     editingProfileId,
@@ -353,15 +381,6 @@ function renderSetup() {
     onAdd: addRosterPlayer,
     onRemove: removePlayer,
     onName: (index, name) => { names[index] = name; renderSetup(); },
-    onTeamCount: count => {
-      teamNames = teamNames.slice(0, count);
-      while (teamNames.length < count) teamNames.push("Equipo " + (teamNames.length + 1));
-      balanceTeams();
-      renderSetup();
-    },
-    onTeamName: (index, name) => { teamNames[index] = name; renderSetup(); },
-    onAssign: (index, team) => { teamAssignments[index] = team; renderSetup(); },
-    onBalance: () => { balanceTeams(); renderSetup(); },
     onSaveProfile: savePlayerProfile,
     onUseProfile: useProfile,
     onEditProfile: id => { editingProfileId = id; if (id) profileMessage = ""; renderSetup(); },
@@ -628,13 +647,21 @@ function applyLibraryData(data){
   if(!categories.size)categories=new Set(Object.keys(bank).filter(categoryHasWords).slice(0,4));
   if(impostorSettings.category&&!categoryHasWords(impostorSettings.category))impostorSettings.category="";
 }
+let bombSettings;
+export function getBombSettings(){ return bombSettings; }
+export function saveBombSettings(settings){
+  bombSettings = settings;
+  familyService.saveSettings("bomb");
+}
 function cloudGetSettings(game){
+  if(game==="bomb")return {...bombSettings,id:"bomb"};
   if(game==="taboo")return {id:"taboo",...tabooSettings};
   if(game==="mime")return {id:"mime",...mimeSettings};
   if(game==="impostor")return {id:"impostor",...impostorSettings};
   return {id:"who",mode,wordSource,competition,teamNames,teamAssignments,categories:[...categories],duration,rounds,difficulty,timeLimited,attemptLimit,bonusSeconds,passPenalty,recoverEnabled,tieEnabled,winTarget};
 }
 function cloudApplySettings(settings){
+  bombSettings=settings.find(item=>item?.id==="bomb");
   const taboo=settings.find(x=>x?.id==="taboo");
   if(taboo){
     for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15],violationPenalty:[0,1,2,3]}))if(allowed.includes(taboo[key]))tabooSettings[key]=taboo[key];

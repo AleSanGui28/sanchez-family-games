@@ -14,7 +14,9 @@ import {
 
 import { Stopwatch } from "../features/stopwatch/Stopwatch";
 
+import { WordBomb } from "../features/word-bomb/WordBomb";
 import { MagicDice } from "../features/dice/MagicDice";
+const bombPath = "/bomba-de-palabras";
 const dicePath = "/dado-magico";
 const stopwatchPath = "/cronometro";
 const familyPath = "/familia";
@@ -47,6 +49,7 @@ export function App({ authReady }: { authReady: Promise<void> }) {
         return;
       }
       if (
+        pathname === bombPath ||
         pathname === dicePath ||
         pathname === familyPath ||
         pathname === stopwatchPath ||
@@ -76,11 +79,15 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     return <MagicDice onHome={() => void navigate("/")} />;
   if (pathname === stopwatchPath)
     return <Stopwatch onHome={() => void navigate("/")} />;
-  if (isPokeno) {
-    if (!initialized) return <main>Preparando Pokeno…</main>;
+  if (isPokeno || pathname === bombPath) {
+    if (!initialized) return <main>Preparando el juego…</main>;
     const scope = account
       ? account.id + ":" + (family?.id ?? "local")
       : "local";
+    if (pathname === bombPath)
+      return (
+        <WordBomb key={scope} scope={scope} onHome={() => void navigate("/")} />
+      );
     return <Pokeno key={scope} scope={scope} profiles={getPokenoProfiles()} />;
   }
 
