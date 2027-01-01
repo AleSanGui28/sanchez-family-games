@@ -73,9 +73,7 @@ export function HomePage({
         </div>
         <div className={styles.kicker}>JUEGUEN JUNTOS</div>
         <h1>
-          Que empiece
-          <br />
-          la fiesta.
+          Que empiece <span>la fiesta.</span>
         </h1>
         <p>Una pantalla. Muchas risas.</p>
         <div className={styles.decor} aria-hidden="true">

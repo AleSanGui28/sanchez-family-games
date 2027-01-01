@@ -2,6 +2,11 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Portada de siete juegos
+
+- Compactar el encabezado y el panel familiar, ordenar los logos y distribuir las tarjetas en una o dos columnas según el ancho disponible.
+- Conservar capturas independientes para la portada original y la de React.
+
 ## Retos graciosos de Mímica
 
 - Agregar 72 retos propios, con categorías individual, pareja y grupo de tres, repartidos entre fácil y difícil.
