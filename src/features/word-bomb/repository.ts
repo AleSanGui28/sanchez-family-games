@@ -1,4 +1,4 @@
-import { defaults, validSettings } from "./config";
+import { defaults, readSettings } from "./config";
 import type { Game } from "./game";
 import type { FamilyService } from "../family/service";
 
@@ -32,7 +32,7 @@ export function repository(
     try {
       const data = JSON.parse(localStorage.getItem(key) ?? "{}");
       return {
-        rules: validSettings(data.rules) ? data.rules : defaults,
+        rules: readSettings(data.rules) ?? defaults,
         history: Array.isArray(data.history)
           ? (data.history.filter(
               (item: Result) =>

@@ -8,7 +8,8 @@ import { confirmAction } from "../../shared/dialogs";
 import { gameLogos } from "../../shared/game-logos";
 import { repository } from "./repository";
 import { effects } from "./effects";
-import { validSettings, labels } from "./config";
+import { ProgressiveBomb } from "./ProgressiveBomb";
+import { readSettings, labels } from "./config";
 import { timeLeft } from "./timer";
 import {
   transition,
@@ -171,7 +172,7 @@ export function WordBomb({
     return (
       <main className={styles.root}>
         <Setup
-          initial={validSettings(cloud) ? cloud : local.rules}
+          initial={readSettings(cloud) ?? local.rules}
           history={local.history}
           onHome={onHome}
           onStart={(next) => {
@@ -195,7 +196,7 @@ export function WordBomb({
           Ronda {g.round}
           {g.finalists.length > 0 ? " · Desempate" : ""}
         </strong>
-        {playing && g.rules.visible && <Clock game={g} />}
+        {playing && g.rules.timerStyle === "countdown" && <Clock game={g} />}
         {playing ? (
           <button className="secondary" onClick={() => send("pause")}>
             Pausar
@@ -219,6 +220,11 @@ export function WordBomb({
             <div role="img" aria-label="Explosión" className={styles.blast}>
               ¡PUM!
             </div>
+          ) : deadline !== undefined && g.rules.timerStyle === "progressive" ? (
+            <ProgressiveBomb
+              deadline={deadline}
+              tick={g.rules.sound ? fx.tick : undefined}
+            />
           ) : (
             <img
               src={gameLogos.bomb}

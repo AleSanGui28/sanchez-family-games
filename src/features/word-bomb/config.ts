@@ -10,6 +10,11 @@ export const labels = {
 export type Mode = keyof typeof labels;
 export const modes = Object.keys(labels) as Mode[];
 export const presets = { fast: [10, 30], normal: [20, 60], long: [40, 90] };
+export const timerStyles = {
+  progressive: "Tensión progresiva",
+  hidden: "Impredecible",
+  countdown: "Cuenta regresiva",
+};
 export type Settings = {
   teams: boolean;
   victory: "survival" | "points" | "free";
@@ -23,7 +28,7 @@ export type Settings = {
   preset: keyof typeof presets | "custom";
   min: number;
   max: number;
-  visible: boolean;
+  timerStyle: keyof typeof timerStyles;
   sound: boolean;
   vibration: boolean;
   autoSkip: boolean;
@@ -46,7 +51,7 @@ export const defaults: Settings = {
   preset: "normal",
   min: 20,
   max: 60,
-  visible: false,
+  timerStyle: "progressive",
   sound: true,
   vibration: true,
   autoSkip: true,
@@ -65,6 +70,7 @@ export function validSettings(value: unknown): value is Settings {
     Object.entries(defaults).every(
       ([key, v]) => typeof s[key as keyof Settings] === typeof v,
     ) &&
+    Object.hasOwn(timerStyles, s.timerStyle) &&
     ["survival", "points", "free"].includes(s.victory) &&
     between(s.lives, 1, 10) &&
     between(s.rounds, 1, 99) &&
@@ -83,4 +89,19 @@ export function validSettings(value: unknown): value is Settings {
 export function duration(s: Settings, random?: () => number) {
   const [min, max] = s.preset === "custom" ? [s.min, s.max] : presets[s.preset];
   return min * 1000 + randomIndex((max - min) * 1000 + 1, random);
+}
+
+export function readSettings(value: unknown): Settings | undefined {
+  if (validSettings(value)) return value;
+  if (
+    value &&
+    typeof value === "object" &&
+    !("timerStyle" in value) &&
+    "visible" in value &&
+    typeof value.visible === "boolean"
+  ) {
+    const { visible, ...rest } = value;
+    const migrated = { ...rest, timerStyle: visible ? "countdown" : "hidden" };
+    if (validSettings(migrated)) return migrated;
+  }
 }

@@ -12,6 +12,24 @@ export function effects() {
         /* Audio is optional. */
       }
     },
+    tick(high: boolean) {
+      if (!audio || audio.state !== "running") return;
+      const now = audio.currentTime;
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      tone.type = "triangle";
+      tone.frequency.setValueAtTime(high ? 1450 : 960, now);
+      tone.frequency.exponentialRampToValueAtTime(
+        high ? 720 : 480,
+        now + 0.035,
+      );
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + 0.055);
+    },
     blast(s: Settings) {
       if (s.vibration) navigator.vibrate?.([100, 40, 160]);
       if (!audio || !s.sound) return;

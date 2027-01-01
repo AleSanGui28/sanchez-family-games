@@ -2,6 +2,10 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Estilos del reloj de Bomba de palabras
+
+- Agregar Tensión progresiva, Impredecible y Cuenta regresiva. El nuevo tic-tac, la mecha y los avisos de urgencia acompañan el plazo de la ronda. Conservar el estilo de los ajustes anteriores.
+
 ## Bomba de palabras
 
 - Añadir el octavo juego con logo SVG, guía, siete modalidades, supervivencia, puntos y juego libre, rotación por equipos y reloj aleatorio.
