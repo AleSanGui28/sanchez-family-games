@@ -44,5 +44,5 @@ Comenzar cada tarea leyendo AGENTS.md y la documentación relevante; inspecciona
 
 ## Bomba de palabras
 
-- [ ] Probar sonido, vibración, teclado de encadenadas y cambios de aplicación en teléfonos físicos iOS y Android.
+- [ ] Probar la claridad del tic-tac en ambientes ruidosos, vibración, teclado de encadenadas y cambios de aplicación en teléfonos físicos iOS y Android.
 - [ ] Contrastar los tiempos y la dificultad de los desafíos en partidas familiares.

@@ -39,7 +39,7 @@ El usuario quiere poder abrir la aplicación desde ChatGPT o un enlace público 
 
 ## Bomba de palabras
 
-El octavo juego usa una única pantalla y validación oral de la mesa, salvo el registro de palabras encadenadas. Usa el selector común de jugadores, equipos, categorías familiares y el servicio de historial. Las rondas se juegan en memoria. La incorporación en la rama de desarrollo no implica publicación ni cambios de esquema.
+El reloj ofrece Tensión progresiva, Impredecible y Cuenta regresiva. El octavo juego usa una única pantalla y validación oral de la mesa, salvo el registro de palabras encadenadas. Usa el selector común de jugadores, equipos, categorías familiares y el servicio de historial. Las rondas se juegan en memoria. La incorporación en la rama de desarrollo no implica publicación ni cambios de esquema.
 
 ## Estado actual y límites
 

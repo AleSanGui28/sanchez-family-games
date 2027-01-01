@@ -45,3 +45,23 @@ it("persists team details, settings and family history only within scope", () =>
   );
   expect(repository("local", service).read().history).toEqual([]);
 });
+
+it.each([
+  [true, "countdown"],
+  [false, "hidden"],
+])(
+  "migrates visible=%s without dropping other preferences",
+  (visible, timerStyle) => {
+    const old = { ...rules, visible, sound: false };
+    delete old.timerStyle;
+    localStorage.setItem(
+      "word-bomb-v1:migration",
+      JSON.stringify({ rules: old }),
+    );
+    expect(repository("migration", {}).read().rules).toEqual({
+      ...rules,
+      timerStyle,
+      sound: false,
+    });
+  },
+);

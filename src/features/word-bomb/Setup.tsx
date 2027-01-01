@@ -7,7 +7,13 @@ import { gameLogos } from "../../shared/game-logos";
 import { normalizeWord } from "../../shared/words/normalization";
 import { guide } from "./guide";
 import { catalog } from "./challenges";
-import { labels, modes, validSettings, type Settings } from "./config";
+import {
+  timerStyles,
+  labels,
+  modes,
+  validSettings,
+  type Settings,
+} from "./config";
 import { newGame, prepare, type Game } from "./game";
 import type { Result } from "./repository";
 import styles from "./WordBomb.module.css";
@@ -92,7 +98,8 @@ export function Setup({
     ...(s.victory !== "points" ? { rounds: 5, penalty: 1 } : {}),
   };
   function choice(
-    key: "mode" | "victory" | "preset" | "difficulty" | "category",
+    key:
+      "timerStyle" | "mode" | "victory" | "preset" | "difficulty" | "category",
     title: string,
     options: Record<string, string>,
   ) {
@@ -137,7 +144,6 @@ export function Setup({
   }
   function toggle(
     key:
-      | "visible"
       | "sound"
       | "vibration"
       | "autoSkip"
@@ -278,10 +284,21 @@ export function Setup({
                 {number("max", "Máximo (s)", 600)}
               </div>
             )}
-            {toggle("visible", "Mostrar temporizador")}
+            {choice("timerStyle", "Estilo del reloj", timerStyles)}
+            <span className="small">
+              {
+                {
+                  progressive:
+                    "El tic-tac se acelera y la mecha brilla. Cuando la bomba se pone roja, ¡pásala ya!",
+                  hidden:
+                    "Sin pistas de tiempo. Solo se oye la explosión si activas el sonido.",
+                  countdown: "Muestra los segundos restantes.",
+                }[s.timerStyle]
+              }
+            </span>
+            {toggle("sound", "Sonido")}
             <details>
-              <summary>Sonido y otras reglas</summary>
-              {toggle("sound", "Sonido")}
+              <summary>Vibración y otras reglas</summary>
               {toggle("vibration", "Vibración")}
               {s.victory === "survival" &&
                 toggle("autoSkip", "Saltar automáticamente a los eliminados")}

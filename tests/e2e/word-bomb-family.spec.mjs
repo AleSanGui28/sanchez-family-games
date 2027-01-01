@@ -55,7 +55,7 @@ test("family categories, settings and match history use the active family", asyn
     .getByRole("combobox", { name: "Categoría", exact: true })
     .selectOption("Reto de prueba");
   await page.getByLabel("Vidas").fill("1");
-  await page.getByText("Sonido y otras reglas").click();
+  await page.getByText("Vibración y otras reglas").click();
   await page.getByLabel("Penalizar respuestas incorrectas").check();
   await page.getByText("Empezar partida").click();
   await expect(

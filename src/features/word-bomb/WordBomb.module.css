@@ -126,6 +126,65 @@
 .live {
   animation: wobble 0.68s ease-in-out infinite alternate;
 }
+.signal {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: 4px;
+}
+.cue {
+  font-size: clamp(12px, 2vw, 15px);
+  color: #ffdf88;
+  font-weight: 850;
+  line-height: 1.2;
+  text-align: center;
+}
+.signal:not([data-stage="slow"]) .live {
+  filter: drop-shadow(0 0 8px #ffad32);
+  animation-duration: 0.42s;
+}
+.signal:not([data-stage="slow"])::before {
+  content: "";
+  position: absolute;
+  top: 15%;
+  left: 70%;
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(#fffbb5, #ffac32aa 38%, transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+}
+.signal:is([data-stage="fast"], [data-stage="critical"]) .live {
+  animation: shake 0.18s ease-in-out infinite alternate;
+}
+.signal[data-stage="critical"] .live {
+  animation:
+    shake 0.09s ease-in-out infinite alternate,
+    glow 0.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 14px #ff392b);
+}
+.signal[data-stage="critical"] .cue {
+  color: #ffab9a;
+}
+@keyframes shake {
+  from {
+    transform: translateX(-2%) rotate(-3deg);
+  }
+  to {
+    transform: translateX(2%) rotate(3deg);
+  }
+}
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 6px #ff392b);
+  }
+  to {
+    filter: drop-shadow(0 0 18px #ff392b) brightness(1.16);
+  }
+}
 .blast {
   display: grid;
   place-items: center;
@@ -187,6 +246,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .signal[data-stage] .live,
   .live,
   .blast {
     animation: none;

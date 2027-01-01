@@ -29,7 +29,7 @@ test("individual elimination, deadline across passes and pause, rematch and othe
   await setup(page);
   await page.getByLabel("Vidas").fill("1");
   await click(page, "+ Añadir jugador");
-  await page.getByLabel("Mostrar temporizador").check();
+  await page.getByLabel("Estilo del reloj").selectOption("countdown");
   await start(page);
   await page.clock.fastForward(6000);
   await click(page, "Pasar bomba");
@@ -152,4 +152,45 @@ test("custom interval, chained words and duplicate prevention", async ({
   await expect(page.getByRole("alert")).toContainText("Ya se usó");
   await page.clock.fastForward(5000);
   await expect(page.getByText("¡Le explotó a Jugador 1!")).toBeVisible();
+});
+
+test("progressive cues follow the original deadline and pause without revealing seconds", async ({
+  page,
+}) => {
+  await setup(page);
+  await expect(page.getByLabel("Estilo del reloj")).toHaveValue("progressive");
+  await page.getByLabel("Duración").selectOption("normal");
+  await start(page);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText("Tic… tac…");
+  await page.clock.fastForward(5000);
+  await expect(page.getByRole("status")).toHaveText("Se acelera");
+  await click(page, "Pasar bomba");
+  await page.clock.fastForward(5000);
+  await expect(page.getByRole("status")).toHaveText("¡Rápido!");
+  await click(page, "Pausar");
+  await page.clock.fastForward(25000);
+  await click(page, "Reanudar");
+  await page.clock.fastForward(5000);
+  await expect(page.getByRole("status")).toHaveText("¡A punto de explotar!");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.getByAltText("Bomba de palabras")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await page.clock.fastForward(5000);
+  await expect(page.getByText("¡Le explotó a Jugador 2!")).toBeVisible();
+});
+test("unpredictable mode gives no warnings, even in the final second", async ({
+  page,
+}) => {
+  await setup(page);
+  await page.getByLabel("Estilo del reloj").selectOption("hidden");
+  await start(page);
+  await page.clock.fastForward(9500);
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect(page.locator("[data-stage]")).toHaveCount(0);
+  await page.clock.fastForward(500);
+  await expect(page.getByRole("img", { name: "Explosión" })).toBeVisible();
 });

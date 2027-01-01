@@ -13,7 +13,7 @@ export const guide: Guide = {
         ],
         [
           "Reloj",
-          "Configuren un intervalo. Cada ronda dura un tiempo al azar. Oculten el reloj para aumentar la sorpresa. Al cambiar de aplicación se pausa.",
+          "Configuren un intervalo. Cada ronda dura un tiempo al azar. En Tensión progresiva el tic-tac y la animación se aceleran al quedar 15, 10 y 5 segundos. El brillo rojo señala los últimos 5 segundos. Impredecible no da pistas y Cuenta regresiva muestra los segundos. Al cambiar de aplicación se pausa.",
         ],
       ],
     },
