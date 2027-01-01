@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../mime/actions.css";
 import { GameGuide, type Guide } from "../../shared/components/GameGuide";
 import {
   PlayerRoster,
@@ -22,6 +23,7 @@ export type TimedCard = {
   category: string;
   icon: string;
   forbidden?: string[];
+  actors?: 1 | 2 | 3;
 };
 export type Answer = "correct" | "pass" | "violation";
 type Score = { name: string; score: number };
@@ -400,7 +402,9 @@ export function TimedGameScreen({
           </div>
           <div className="tag">★ {view.score} pts</div>
         </div>
-        <div className={`game-card ${id}-word-card`}>
+        <div
+          className={`game-card ${id}-word-card${card?.actors ? " mime-action-card" : ""}`}
+        >
           <div className="category">
             {card ? `${card.icon} ${card.category}` : "Temporizador detenido"}
           </div>
@@ -414,6 +418,19 @@ export function TimedGameScreen({
                 {card.forbidden?.map((term) => (
                   <span key={term}>{term}</span>
                 ))}
+              </div>
+            </div>
+          ) : card.actors ? (
+            <div className="mime-actors">
+              <strong className="tag" data-testid="mime-actor-count">
+                {card.actors === 1
+                  ? "👤 1 persona"
+                  : `👥 ${card.actors} personas`}
+              </strong>
+              <div className="small">
+                {card.actors === 1
+                  ? "Actúa tú solo · ¡sin hablar!"
+                  : `Invita a ${card.actors - 1} ${card.actors === 2 ? "persona más" : "personas más"}${view.team ? " de tu equipo" : ""}. Solo los actores pueden ver la acción. ¡Sin hablar!`}
               </div>
             </div>
           ) : (

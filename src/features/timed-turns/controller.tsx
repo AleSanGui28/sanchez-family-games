@@ -11,6 +11,7 @@ import {
   type TimedView,
 } from "./TimedGameScreen";
 import { advanceTurn, makeScoreEntries, scoreAnswer } from "./rules";
+import { eligibleMimeCards } from "../mime/actions";
 
 type Match = {
   names: string[];
@@ -122,9 +123,16 @@ export function createTimedGameController(deps: Dependencies) {
     window.scrollTo(0, 0);
   }
 
+  function availableDeck(names: string[], settings: TimedSettings) {
+    const cards = deps.makeDeck();
+    return deps.id === "mime"
+      ? eligibleMimeCards(cards, names.length, settings.style)
+      : cards;
+  }
+
   function nextCard(match: Match) {
     if (!match.deck.length) {
-      const deck = deps.makeDeck();
+      const deck = availableDeck(match.names, match.settings);
       if (deck.length > 1 && deck[0].word === match.lastWord) {
         const first = deck.shift();
         if (first) deck.push(first);
@@ -274,10 +282,10 @@ export function createTimedGameController(deps: Dependencies) {
   }
 
   function start(names: string[]): boolean {
-    const deck = deps.makeDeck();
+    const settings = { ...deps.getSettings() };
+    const deck = availableDeck(names, settings);
     if (!deck.length) return false;
     reset();
-    const settings = { ...deps.getSettings() };
     deps.saveSettings();
     game = {
       names: [...names],
