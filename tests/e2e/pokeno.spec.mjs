@@ -302,6 +302,53 @@ test("free deck survives reload, deals every card once and confirms reset", asyn
   await expect(page.getByText("Historial de cartas (0)")).toBeVisible();
   expect((await read(page)).free.drawn).toBe(0);
 });
+test("mark all participating boards as paid for the current round only", async ({
+  page,
+}) => {
+  await openGame(page, /Pokeno/u);
+  await click(page, "Nueva campaña");
+  await page.getByLabel("Nombre de la campaña").fill("Mesa");
+  await page.getByLabel("Cantidad de partidas").fill("2");
+  for (const [i, name] of ["Sol", "Mar", "Luna"].entries()) {
+    await click(page, "Agregar jugador");
+    await page.getByRole("textbox", { name: "Jugador " + (i + 1) }).fill(name);
+  }
+  await page.getByLabel("Cartones", { exact: true }).first().fill("2");
+  await page.getByLabel("Participa", { exact: true }).nth(2).uncheck();
+  await page.getByLabel("Repartidor").selectOption({
+    label: "Luna (solo reparte)",
+  });
+  await expect(button(page, "Todos casaron")).toHaveCount(0);
+  await click(page, "Preparar partida");
+  await page.getByLabel("Sol · Casar cartón 1").check();
+  await click(page, "Todos casaron");
+  await expect(button(page, "Todos casaron")).toBeDisabled();
+  await expect(page.getByText("Sol · 2/2 · Completo")).toBeVisible();
+  await expect(page.getByText("Mar · 1/1 · Completo")).toBeVisible();
+  await expect(page.getByText("Pendientes de casar (0)")).toBeVisible();
+  expect((await read(page)).campaigns[0].players.map((p) => p.boards)).toEqual([
+    [true, true],
+    [true],
+    [false],
+  ]);
+  await page.reload();
+  await expect(button(page, "Todos casaron")).toBeDisabled();
+  await page.getByLabel("Sol · Casar cartón 2").uncheck();
+  await expect(button(page, "Todos casaron")).toBeEnabled();
+  await click(page, "Todos casaron");
+  await click(page, "Iniciar partida");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await click(page, "Finalizar partida");
+  await click(page.getByRole("alertdialog"), "Finalizar");
+  await expect(page.getByText("Sol · 0/2 · Pendiente")).toBeVisible();
+  await expect(button(page, "Todos casaron")).toBeEnabled();
+  const [first] = (await read(page)).campaigns[0].rounds;
+  expect(first.players.map((p) => p.boards)).toEqual([
+    [true, true],
+    [true],
+    [false],
+  ]);
+});
 test("two rounds keep independent boards, profiles and decks", async ({
   page,
 }) => {

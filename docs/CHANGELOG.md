@@ -17,6 +17,8 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 
 ## Estadísticas de Pokeno en desarrollo local
 
+- Añadir «Todos casaron» a la preparación de cada partida para marcar todos los cartones de los participantes activos sin cambiar los de quienes no participan.
+
 - Usar Cuina Negra y Ka Negra para Q y K de espadas en la baraja y el historial.
 
 - Al cerrar una partida con ganador aparece una felicitación para quienes ganaron, con dichos ticos opcionales.
