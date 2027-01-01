@@ -45,6 +45,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 - Seleccionar categoría/dificultad, rondas, duración o sin límite y reglas de penalización/tiempo adicional disponibles.
 - Marcar acierto o pasar, pausar y continuar, presentar marcador y resultado.
 - Reutiliza el banco de palabras por categorías; cuenta con logo propio y guía de juego.
+- Mímica incluye 72 acciones graciosas propias (24 individuales, 24 de pareja y 24 de grupo de tres), incluidas en Acciones y Todas las categorías, y seleccionables por tipo. Cada tarjeta indica los actores necesarios. Solo entran retos que dejen al menos un jugador adivinando; en equipos los actores son del mismo equipo, y se usa el tamaño del equipo menor para garantizar igualdad. Los ayudantes no ganan puntos individuales; el acierto conserva la puntuación del turno.
 
 ## Tabú (2–12 jugadores; equipos requieren al menos 4)
 

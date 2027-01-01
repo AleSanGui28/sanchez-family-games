@@ -33,3 +33,38 @@ for (const [id, game] of [["mime", /^Mímica/u], ["taboo", /^Tabú/u]]) {
     await expect(page.getByRole("heading", { name: "Turno de Jugador 1" })).toBeVisible();
   });
 }
+
+test("mime pair and group challenges require enough players and reveal the actor count privately", async ({ page }) => {
+  await openGame(page, /^Mímica/u);
+  await page.locator("#mime-category").selectOption("mime:pair");
+  await page.locator("#mime-start").click();
+  await expect(page.locator("#mime-error")).toContainText("3 jugadores");
+  await page.locator("#add").click();
+  await page.locator("#mime-start").click();
+  await page.locator("#mime-go").click();
+  await expect(page.getByTestId("mime-actor-count")).toContainText("2 personas");
+  await expect(page.getByText(/Invita a 1 persona más/u)).toBeVisible();
+  await page.locator("#mime-pause").click();
+  await expect(page.getByTestId("mime-actor-count")).toHaveCount(0);
+  await page.locator("#mime-pause").click();
+  await expect(page.getByTestId("mime-actor-count")).toContainText("2 personas");
+  await page.locator("#mime-correct").click();
+  await expect(page.locator(".game-head .tag")).toContainText("1 pts");
+
+});
+
+test("mime group challenges keep a guesser in both teams", async ({ page }) => {
+  await openGame(page, /^Mímica/u);
+  await page.locator('[data-mime-style="teams"]').click();
+  await page.locator("#mime-category").selectOption("mime:group");
+  while (await page.locator("input[data-name]").count() < 7) {
+    await page.locator("#add").click();
+  }
+  await page.locator("#mime-start").click();
+  await expect(page.locator("#mime-error")).toContainText("8 jugadores");
+  await page.locator("#add").click();
+  await page.locator("#mime-start").click();
+  await page.locator("#mime-go").click();
+  await expect(page.getByTestId("mime-actor-count")).toContainText("3 personas");
+  await expect(page.getByText(/Invita a 2 personas más de tu equipo/u)).toBeVisible();
+});

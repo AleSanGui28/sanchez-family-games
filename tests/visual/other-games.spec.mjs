@@ -22,6 +22,8 @@ for (const [id, game] of [["mime", /^Mímica/u], ["taboo", /^Tabú/u]]) {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.clock.setFixedTime(new Date("2026-12-26T12:00:00Z"));
     await openGame(page, game);
+    // Keep the same existing sample card after deck expansion.
+    await page.evaluate(() => { Math.random = () => 0; });
     await page.locator(`#${id}-start`).click();
     await page.locator(`#${id}-go`).click();
     await expect(page.locator(`#${id}-correct`)).toBeVisible();

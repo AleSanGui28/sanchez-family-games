@@ -2,6 +2,7 @@
 
 | Decisión | Motivo / alcance |
 | --- | --- |
+| Acciones colaborativas de Mímica | Los ayudantes comparten la actuación, no la puntuación individual; en equipos participan solo los compañeros del actor y el tamaño del equipo menor limita los retos para todos. |
 | Nombre final Sánchez Family Games | Sustituye SanGui Family Games; mantener en títulos e interfaz. |
 | Una app con siete juegos | ¿Quién soy?, Impostor, Mímica, Tabú, Pokeno, ¡Justo a tiempo! y Dado Mágico comparten la portada. |
 | Dado Mágico | Cada reto lleva un marcador compartido para pasar el dispositivo sin registrar jugadores. Los retos tienen distintas probabilidades de acierto y se puntúan por separado. |

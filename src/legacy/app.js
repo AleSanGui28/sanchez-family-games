@@ -10,6 +10,8 @@ import { renderWhoSetup } from "../features/who-am-i/mount-who-screen";
 import { createWhoController } from "../features/who-am-i/controller";
 import { createTimedGameController, renderTimedSetup } from "../features/timed-turns/controller";
 import { cleanWord, normalizeWord, validCategoryName } from "../shared/words/normalization";
+import { expandedWords, expandedTabooCards } from "../shared/words/expanded-catalog";
+import { mimeActionCategories, isMimeActionCategory, mimeActionCards, mimeActionPlayerError } from "../features/mime/actions";
 
 "use strict";
 const bank={
@@ -35,6 +37,15 @@ for(const category of Object.values(bank)){
     if(seen.has(normalized))return false;
     seen.add(normalized);return true;
   });
+}
+for(const [category,extra] of Object.entries(expandedWords)){
+  const group=bank[category];
+  const seen=new Set([...group.easy,...group.hard].map(normalizeWord));
+  for(const level of ["easy","hard"])for(const word of extra[level]){
+    const key=normalizeWord(word);
+    if(seen.has(key))continue;
+    seen.add(key);group[level].push(word);
+  }
 }
 const baseBank=JSON.parse(JSON.stringify(bank));
 function existingWordCategories(value){
@@ -394,7 +405,7 @@ gameGuides.mime={
   title:"Cómo jugar Mímica",intro:"Representa palabras sin hablar, escribir ni hacer sonidos. Los demás intentan adivinar lo que estás actuando.",
   sections:[
     {title:"1. Prepara la partida",steps:[["Elige jugadores","Agrega entre 2 y 12 personas o usa sus perfiles guardados."],["Selecciona la modalidad","En individual cada actor acumula sus puntos. En equipos se forman dos grupos alternando la lista de jugadores; coloca los nombres en el orden deseado."],["Personaliza las reglas","Elige categoría, dificultad, duración, rondas y, si quieres, penalización por pasar o segundos extra por acierto."]]},
-    {title:"2. Actúa y adivina",steps:[["Entrega el dispositivo al actor","Solo el actor debe mirar la pantalla. Pulsa Iniciar turno para revelar la palabra y arrancar el reloj."],["Haz mímica","Usa únicamente gestos y movimientos. En equipos solo adivinan tus compañeros; en individual los demás pueden adivinar."],["Marca el resultado","Pulsa Acierto cuando alguien adivine o Pasar si quieres saltar una palabra. Puedes pausar y reanudar."]]},
+    {title:"2. Actúa y adivina",steps:[["Entrega el dispositivo al actor","El actor mira la pantalla y pulsa Iniciar turno. Si la tarjeta indica 2 o 3 personas, invita a los ayudantes a ver la acción en privado."],["Haz mímica","Usa únicamente gestos y movimientos. Las acciones en pareja o grupo requieren 2 o 3 actores en total; en equipos todos deben ser del mismo equipo. Siempre queda al menos una persona adivinando. Los ayudantes no reciben puntos individuales."],["Marca el resultado","Pulsa Acierto cuando alguien adivine o Pasar si quieres saltar una palabra. Puedes pausar y reanudar."]]},
     {title:"3. Gana la partida",text:"Cada acierto vale un punto. Al acabar el turno se muestran los resultados y pasa el siguiente actor. En equipos el actor rota entre sus integrantes. Al completar las rondas, gana quien tenga más puntos; si hay empate, se declaran ganadores compartidos."},
     {title:"Controles",items:[["Celular","Usa los botones de la pantalla."],["Laptop","Flecha arriba: acierto. Flecha abajo: pasar. P: pausa o reanudación."]]}
   ]
@@ -405,11 +416,24 @@ function makeMimeDeck(){
   for(const key of keys){const group=bank[key];if(!group)continue;
     const words=mimeSettings.difficulty==="mixed"?[...group.easy,...group.hard]:group[mimeSettings.difficulty];
     for(const word of words){const normalized=normalizeWord(word);if(seen.has(normalized))continue;seen.add(normalized);cards.push({word,category:key,icon:group.icon})}
-  }return shuffle(cards);
+  }
+  for(const card of mimeActionCards(mimeSettings.category,mimeSettings.difficulty)){
+    const key=normalizeWord(card.word);if(seen.has(key))continue;seen.add(key);cards.push(card);
+  }
+  return shuffle(cards);
 }
 const tabooDefaults={style:"individual",seconds:60,rounds:3,category:"",difficulty:"mixed",penalty:0,bonus:0,violationPenalty:1};
 let tabooSettings={...tabooDefaults};
 const tabooCards={"Animales":[["Perro","ladrido","mascota","hueso","gato","cola"],["Elefante","trompa","grande","colmillos","gris","África"],["Jirafa","cuello","alta","manchas","sabana","árbol"],["Pingüino","hielo","ave","Antártida","negro","nadar"],["Tortuga","caparazón","lenta","reptil","mar","concha"],["Mono","plátano","árbol","selva","primate","trepar"],["Delfín","mar","inteligente","mamífero","salto","aleta"],["Abeja","miel","flor","picadura","colmena","amarillo"],["Pulpo","tentáculos","ocho","mar","tinta","ventosas"],["Camaleón","color","reptil","camuflaje","lengua","ojos"],["Murciélago","noche","alas","cueva","vampiro","volar"],["Perezoso","lento","árbol","dormir","Costa Rica","garras"]],"Comidas":[["Pizza","queso","masa","horno","tomate","Italia"],["Hamburguesa","carne","pan","papas","rápida","lechuga"],["Helado","frío","postre","cono","sabores","derretir"],["Gallo pinto","arroz","frijoles","desayuno","Costa Rica","salsa"],["Tamal","hoja","masa","Navidad","maíz","vapor"],["Sushi","arroz","pescado","Japón","alga","rollo"],["Espagueti","pasta","fideos","Italia","salsa","tenedor"],["Ensalada","verduras","lechuga","tomate","saludable","aderezo"],["Palomitas","maíz","cine","mantequilla","explotar","sal"],["Ceviche","pescado","limón","cebolla","mariscos","crudo"],["Panqueque","desayuno","masa","miel","sartén","redondo"],["Croqueta","frito","empanizado","relleno","bolita","crujiente"]],"Objetos":[["Paraguas","lluvia","agua","mojar","abrir","techo"],["Cepillo de dientes","boca","pasta","limpiar","dental","baño"],["Reloj","hora","tiempo","muñeca","minuto","segundo"],["Tijeras","cortar","papel","dos","filo","manualidades"],["Espejo","reflejo","cara","vidrio","mirar","baño"],["Maleta","viaje","ropa","ruedas","equipaje","avión"],["Linterna","luz","oscuridad","pilas","encender","mano"],["Almohada","cama","cabeza","dormir","suave","funda"],["Brújula","norte","dirección","aguja","mapa","orientar"],["Cerradura","llave","puerta","seguridad","abrir","metal"],["Termómetro","temperatura","fiebre","grados","calor","medir"],["Colador","agujeros","cocina","escurrir","pasta","agua"]],"Profesiones":[["Bombero","fuego","manguera","incendio","camión","rescate"],["Veterinario","animal","mascota","perro","médico","clínica"],["Cocinero","comida","cocina","receta","restaurante","chef"],["Piloto","avión","volar","cabina","aeropuerto","viajar"],["Docente","escuela","alumno","clase","enseñar","pizarra"],["Dentista","dientes","boca","caries","consulta","cepillo"],["Carpintero","madera","muebles","martillo","serrucho","taller"],["Fotógrafo","cámara","foto","imagen","lente","flash"],["Jardinero","plantas","flores","césped","riego","podar"],["Arquitecto","edificio","planos","diseño","construcción","casa"],["Astronauta","espacio","cohete","Luna","traje","planeta"],["Traductor","idioma","palabras","texto","inglés","lenguaje"]],"Acciones":[["Bostezar","sueño","boca","cansancio","dormir","abrir"],["Nadar","agua","piscina","brazos","mar","flotar"],["Estornudar","nariz","salud","polvo","pañuelo","gripe"],["Bailar","música","ritmo","mover","fiesta","pasos"],["Barrer","escoba","suelo","polvo","limpiar","basura"],["Silbar","boca","sonido","labios","aire","melodía"],["Aplaudir","manos","palmas","público","celebrar","sonido"],["Regatear","precio","dinero","negociar","comprar","descuento"],["Hornear","horno","calor","cocinar","pan","pastel"],["Remar","bote","remo","agua","brazo","lago"],["Malabarear","pelotas","circo","lanzar","manos","atrapar"],["Meditar","respirar","calma","mente","silencio","relajar"]],"Deportes":[["Fútbol","balón","gol","cancha","portero","equipo"],["Baloncesto","canasta","pelota","aro","bote","NBA"],["Tenis","raqueta","pelota","red","saque","cancha"],["Natación","piscina","agua","estilo","nadar","carril"],["Ciclismo","bicicleta","pedal","ruedas","casco","carretera"],["Voleibol","red","pelota","manos","saque","arena"],["Boxeo","guantes","golpe","ring","round","puño"],["Béisbol","bate","pelota","base","guante","carrera"],["Gimnasia","equilibrio","salto","flexibilidad","acrobacia","colchoneta"],["Esgrima","espada","máscara","duelo","toque","arma"],["Surf","tabla","olas","mar","equilibrio","playa"],["Boliche","bola","pinos","pista","derribar","zapatos"]],"Naturaleza":[["Volcán","lava","erupción","montaña","cráter","ceniza"],["Arcoíris","colores","lluvia","sol","cielo","siete"],["Cascada","agua","caída","río","altura","roca"],["Desierto","arena","calor","cactus","seco","dunas"],["Huracán","viento","tormenta","lluvia","ciclón","ojo"],["Bosque","árboles","naturaleza","verde","madera","sendero"],["Isla","agua","mar","tierra","rodeada","playa"],["Glaciar","hielo","frío","montaña","derretir","nieve"],["Geiser","agua","caliente","vapor","erupción","tierra"],["Constelación","estrellas","cielo","noche","figura","astronomía"],["Eclipse","Sol","Luna","sombra","ocultar","cielo"],["Coral","arrecife","mar","colores","océano","organismo"]],"Costa Rica":[["Guaria morada","flor","nacional","orquídea","morado","símbolo"],["Saprissa","morado","fútbol","estadio","equipo","monstruo"],["Pura vida","saludo","frase","tico","bien","Costa Rica"],["Volcán Poás","cráter","Alajuela","laguna","parque","volcán"],["Carreta típica","bueyes","ruedas","pintura","tradición","madera"],["Marimba","música","madera","instrumento","baquetas","teclas"],["Guanacaste","provincia","playa","calor","sabana","Liberia"],["Montezuma","playa","Puntarenas","cascada","pueblo","península"],["Romería","Cartago","peregrinación","Virgen","caminar","agosto"],["Teatro Nacional","San José","escenario","edificio","arte","espectáculo"],["Cimarrona","música","comparsa","fiesta","instrumentos","desfile"],["Puntarenas","provincia","puerto","mar","ferry","Churchill"]],"Tecnología":[["Teléfono","llamar","pantalla","mensaje","celular","móvil"],["Computadora","teclado","pantalla","mouse","programa","internet"],["Contraseña","clave","seguridad","cuenta","secreta","acceso"],["Robot","máquina","automático","metal","inteligencia","programar"],["Dron","volar","hélice","cámara","control","aire"],["Wi-Fi","internet","red","conexión","inalámbrico","router"],["Código QR","cuadrado","escanear","cámara","enlace","barras"],["Impresora","papel","tinta","documento","hoja","imprimir"],["Batería","energía","carga","electricidad","porcentaje","pila"],["Videollamada","cámara","pantalla","llamada","internet","video"],["GPS","mapa","ubicación","satélite","ruta","navegación"],["Proyector","imagen","pantalla","luz","presentación","pared"]],"Fiestas y celebraciones":[["Cumpleaños","pastel","velas","regalos","edad","fiesta"],["Navidad","árbol","regalos","diciembre","Santa","luces"],["Boda","novios","anillo","vestido","matrimonio","ceremonia"],["Graduación","diploma","birrete","estudios","título","universidad"],["Karaoke","cantar","micrófono","canción","letra","música"],["Piñata","dulces","golpear","papel","fiesta","venda"],["Carnaval","disfraz","desfile","música","comparsa","fiesta"],["Brindis","vaso","celebrar","salud","bebida","copas"],["Fotocabina","foto","cámara","accesorios","fiesta","retrato"],["Confeti","papel","colores","lanzar","fiesta","pedacitos"],["Disfraz","ropa","personaje","máscara","Halloween","vestir"],["Sorpresa","secreto","inesperado","regalo","emoción","ocultar"]]};
+for(const [category,rows] of Object.entries(expandedTabooCards)){
+  const cards=tabooCards[category]??(tabooCards[category]=[]);
+  const seen=new Set(cards.map(([word])=>normalizeWord(word)));
+  for(const row of rows){
+    const key=normalizeWord(row[0]);
+    if(seen.has(key))continue;
+    seen.add(key);cards.push(row);
+  }
+}
 gameGuides.taboo={
   title:"Cómo jugar Tabú · Palabras prohibidas",
   intro:"Describe una palabra para que los demás la adivinen, sin decir la palabra objetivo ni los términos prohibidos en la tarjeta. Las tarjetas de Sánchez son originales.",
@@ -452,11 +476,11 @@ function renderTimedGameSetup(id) {
   const controller = mime ? mimeController : tabooController;
   activeGame = id;
   controller.reset();
-  if (settings.category && (mime ? !categoryHasWords(settings.category) : !Object.hasOwn(tabooCards, settings.category))) {
+  if (settings.category && (mime ? !categoryHasWords(settings.category) && !isMimeActionCategory(settings.category) : !Object.hasOwn(tabooCards, settings.category))) {
     settings.category = "";
   }
   const categoryOptions = mime
-    ? Object.entries(bank).filter(([name]) => categoryHasWords(name)).map(([name, group]) => ({ name, label: group.icon + " " + name }))
+    ? [...Object.entries(bank).filter(([name]) => categoryHasWords(name)).map(([name, group]) => ({ name, label: group.icon + " " + name })), ...mimeActionCategories.map(group => ({name: group.name,label: "🎭 " + group.label + " (" + group.actors + (group.actors === 1 ? " persona)" : " personas)")}))]
     : Object.entries(tabooCards).map(([name, rows]) => ({ name, label: (bank[name]?.icon || "🗣️") + " " + name + " (" + rows.length + " tarjetas)" }));
   renderTimedSetup(app, id, {
     settings: { ...settings }, categories: categoryOptions, guide: gameGuides[id], roster: rosterView(),
@@ -466,7 +490,7 @@ function renderTimedGameSetup(id) {
       const minimum = settings.style === "teams" ? 4 : 2;
       if (cleaned.length < minimum) return { field: "players", message: "Se necesitan al menos " + minimum + " jugadores." };
       if (new Set(cleaned.map(normalizeProfileName)).size !== cleaned.length) return { field: "players", message: "Usa nombres diferentes para cada jugador." };
-      if (!controller.start(cleaned)) return { field: "deck", message: "No hay palabras en esa categoría y dificultad." };
+      if (!controller.start(cleaned)) return { field: "deck", message: (mime && mimeActionPlayerError(settings.category,settings.style)) || "No hay palabras en esa categoría y dificultad." };
       names = cleaned;
       return null;
     },
@@ -619,7 +643,7 @@ function cloudApplySettings(settings){
   const mime=settings.find(x=>x?.id==="mime");
   if(mime){
     for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15]}))if(allowed.includes(mime[key]))mimeSettings[key]=mime[key];
-    if(typeof mime.category==="string"&&(!mime.category||categoryHasWords(mime.category)))mimeSettings.category=mime.category;
+    if(typeof mime.category==="string"&&(!mime.category||categoryHasWords(mime.category)||isMimeActionCategory(mime.category)))mimeSettings.category=mime.category;
   }
   const who=settings.find(x=>x?.id==="who"),imp=settings.find(x=>x?.id==="impostor");
   if(who){

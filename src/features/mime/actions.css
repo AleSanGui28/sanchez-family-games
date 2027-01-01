@@ -1,0 +1,22 @@
+/* Longer mime challenges need less headline scaling than one-word cards. */
+.mime-action-card .word {
+  font-size: clamp(24px, 4.2vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.mime-actors {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.mime-actors .tag {
+  color: #153b42;
+  background: #e1f8f3;
+  border-color: #397b78;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .mime-action-card .word {
+    font-size: clamp(20px, 5.5vh, 32px);
+  }
+}

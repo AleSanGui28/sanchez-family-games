@@ -2,6 +2,16 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Retos graciosos de Mímica
+
+- Agregar 72 retos propios, con categorías individual, pareja y grupo de tres, repartidos entre fácil y difícil.
+- Indicar la cantidad de actores y excluir los retos que no dejan alguien adivinando.
+
+## Banco de palabras y tarjetas
+
+- Ampliar las 24 categorías compartidas por ¿Quién soy?, Impostor y Mímica con 432 palabras (144 fáciles y 288 difíciles), priorizando referencias populares y retos reconocibles.
+- Agregar 200 tarjetas originales de Tabú, con cinco términos prohibidos por tarjeta y diez categorías nuevas de cultura popular.
+
 ## ¡Justo a tiempo!
 
 - Se integró el logo del cronómetro en la portada y el juego.
