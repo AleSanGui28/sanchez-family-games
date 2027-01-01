@@ -37,3 +37,7 @@ Comenzar cada tarea leyendo AGENTS.md y la documentación relevante; inspecciona
 
 - [ ] Probar el control táctil en teléfonos físicos.
 - [x] Integrar el logo de ¡Justo a tiempo! en la cabecera, la tarjeta y el cronómetro.
+
+## Dado Mágico
+
+- [ ] Comprobar la fluidez del giro en 3D en teléfonos físicos.

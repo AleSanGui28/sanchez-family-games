@@ -178,3 +178,10 @@
   background: linear-gradient(145deg,#ffdf83,#ff9559);
 }
 .stopwatch :global(.menu-meta), .stopwatch :global(.menu-play) { color: #ffca79 }
+
+.dice { grid-column: 1/-1 }
+.dice :global(.menu-art) { background: linear-gradient(145deg,#9defff,#5795ff) }
+.dice :global(.menu-meta), .dice :global(.menu-play) { color: #87eaff }
+@media (min-width:900px) and (pointer:fine) {
+  .decor img:nth-child(7) { margin-right: 110px; top: 76px; transform: rotate(8deg) }
+}

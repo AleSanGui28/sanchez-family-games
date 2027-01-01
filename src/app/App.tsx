@@ -14,6 +14,8 @@ import {
 
 import { Stopwatch } from "../features/stopwatch/Stopwatch";
 
+import { MagicDice } from "../features/dice/MagicDice";
+const dicePath = "/dado-magico";
 const stopwatchPath = "/cronometro";
 const familyPath = "/familia";
 
@@ -44,7 +46,12 @@ export function App({ authReady }: { authReady: Promise<void> }) {
         setShowHome(true);
         return;
       }
-      if (pathname === familyPath || pathname === stopwatchPath || isPokeno) {
+      if (
+        pathname === dicePath ||
+        pathname === familyPath ||
+        pathname === stopwatchPath ||
+        isPokeno
+      ) {
         setShowHome(false);
         return;
       }
@@ -65,6 +72,8 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     };
   }, [authReady, navigate, pathname, isPokeno]);
 
+  if (pathname === dicePath)
+    return <MagicDice onHome={() => void navigate("/")} />;
   if (pathname === stopwatchPath)
     return <Stopwatch onHome={() => void navigate("/")} />;
   if (isPokeno) {
@@ -85,6 +94,7 @@ export function App({ authReady }: { authReady: Promise<void> }) {
     <HomePage
       familyStatus={familyStatus}
       onOpenFamily={() => void navigate(familyPath)}
+      onOpenDice={() => void navigate(dicePath)}
       onOpenStopwatch={() => void navigate(stopwatchPath)}
       onOpenPokeno={() => void navigate("/pokeno")}
       onOpenGame={(game) => void navigate(game.path)}

@@ -7,12 +7,13 @@ import { HomePage } from "../../src/features/home/HomePage";
 
 afterEach(cleanup);
 
-it("offers all six games with the original names and opens the selected game", async () => {
+it("offers all seven games with the original names and opens the selected game", async () => {
   const onOpenGame = vi.fn();
   render(
     <HomePage
       familyStatus="Datos locales"
       onOpenGame={onOpenGame}
+      onOpenDice={vi.fn()}
       onOpenStopwatch={vi.fn()}
       onOpenPokeno={vi.fn()}
       onOpenFamily={vi.fn()}
@@ -31,6 +32,7 @@ it("offers all six games with the original names and opens the selected game", a
     "Tabú",
     "Pokeno",
     "¡Justo a tiempo!",
+    "Dado Mágico",
   ]);
   await userEvent.click(content.getByRole("button", { name: /^Tabú/u }));
   expect(onOpenGame).toHaveBeenCalledWith(
@@ -41,6 +43,7 @@ it("offers all six games with the original names and opens the selected game", a
 it("updates the family status and opens its management screen", async () => {
   const onOpenFamily = vi.fn();
   const props = {
+    onOpenDice: vi.fn(),
     onOpenStopwatch: vi.fn(),
     onOpenPokeno: vi.fn(),
     onOpenFamily,

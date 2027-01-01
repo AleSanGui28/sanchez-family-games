@@ -90,3 +90,7 @@ Resumen de hitos de la conversación y commits conocidos, no historial exhaustiv
 - Cambio de URL pública gratuita y enlaces (30a63670e3b29bc0bec4841bac02f8c312debc87).
 
 Consultar Git para diffs y fechas exactos. Los hitos no implican que se hayan vuelto a ejecutar todas las pruebas.
+
+## Dado Mágico
+
+- Añadir Dado Mágico a la portada con guía, tiradas en 3D, suma de dos dados y retos de número exacto y paridad.

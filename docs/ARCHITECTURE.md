@@ -77,3 +77,7 @@ El modo Vite `local-supabase` apunta a Auth y REST en loopback desde un origen s
 ## ¡Justo a tiempo!
 
 La ruta React `#/cronometro` monta `src/features/stopwatch/Stopwatch.tsx`. El reloj mide con `performance.now()` al iniciar y detener. Solo la vista del reloj visible usa `requestAnimationFrame`. Las metas fijas, escritas y aleatorias se expresan en centésimas enteras. `Teams.tsx` gestiona la configuración y presenta el marcador. El total combina puntos de rondas cerradas con las marcas de la ronda en curso. Los equipos y los intentos viven en memoria sin escribir en el almacenamiento familiar.
+
+## Dado Mágico
+
+La ruta React `#/dado-magico` monta `src/features/dice/MagicDice.tsx`. Cada dado usa una muestra independiente de `Math.random()` y seis caras en CSS 3D. La tirada bloquea los controles hasta mostrar el resultado y respeta la preferencia de movimiento reducido. Los dos marcadores viven en memoria.
