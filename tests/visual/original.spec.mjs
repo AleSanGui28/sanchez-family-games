@@ -12,7 +12,7 @@ for (const [name, width, height] of [
     const candidate = process.env.PLAYWRIGHT_CANDIDATE === "1" || !!process.env.PLAYWRIGHT_TARGET_URL;
     await page.goto("./");
     await expect(page.getByRole("heading", { name: /Que empiece/u })).toBeVisible();
-    await expect(page.locator(".game-menu-card")).toHaveCount(candidate ? 7 : 4);
+    await expect(page.locator(".game-menu-card")).toHaveCount(candidate ? 8 : 4);
     await page.locator("main img").evaluateAll((images) =>
       Promise.all(images.map((image) => image.decode())),
     );
@@ -23,7 +23,8 @@ for (const [name, width, height] of [
       expect(cards.every((card) => card.left >= 0 && card.right <= width)).toBe(true);
       expect(cards[0].top < height).toBe(true);
       expect(cards[0].top === cards[1].top).toBe(width >= 760);
-      expect(cards[4].width).toBeCloseTo(cards[6].right - cards[0].left, 0);
+      expect(cards[4].width).toBeCloseTo(cards[0].width, 0);
+      expect(cards[4].top === cards[5].top).toBe(width >= 760);
       // The redesigned home has its own Windows snapshots. Linux CI generates
       // only the four-game original, so check the responsive layout there.
       if (process.platform !== "win32") return;

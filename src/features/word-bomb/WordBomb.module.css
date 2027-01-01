@@ -1,0 +1,254 @@
+.root {
+  max-width: 860px;
+  padding: 16px 16px 42px;
+  overflow-wrap: anywhere;
+}
+.title,
+.bar,
+.pair,
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.title img {
+  width: clamp(65px, 18vw, 108px);
+}
+.title h1,
+.turn h1 {
+  font-size: clamp(28px, 6vw, 46px);
+  line-height: 1.04;
+  margin: 8px 0;
+  letter-spacing: -0.04em;
+}
+.title,
+.root summary,
+.label,
+.bar strong {
+  color: #ffbd6b;
+}
+.root summary {
+  font-weight: 800;
+  cursor: pointer;
+  padding-block: 8px;
+}
+.root details {
+  margin-top: 12px;
+}
+.root label {
+  font-weight: 700;
+}
+.root select,
+.root input {
+  margin-top: 4px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.root input[type="number"],
+.turn input {
+  background: #17132e;
+  color: var(--text);
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.turn input::placeholder {
+  color: #c2bbd6;
+}
+.fields,
+.turn,
+.turn form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.fields details {
+  margin: 0;
+}
+.root .check {
+  padding: 8px 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.root .check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #ffb146;
+}
+.root .primary {
+  width: 100%;
+  background: linear-gradient(118deg, #ffe078, #ff9140);
+  color: #271535;
+  font-weight: 950;
+  font-size: 22px;
+  padding: 16px;
+  border-radius: 18px;
+  box-shadow: 0 5px #d75431;
+  margin: 4px 0 8px;
+}
+.root button:disabled {
+  opacity: 0.55;
+}
+.bar {
+  justify-content: space-between;
+  min-height: 46px;
+}
+.bar button {
+  width: auto;
+  padding: 10px 16px;
+}
+.bar [role="timer"] {
+  font-size: 22px;
+  font-weight: 900;
+}
+.stage {
+  margin: 14px 0;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #502540, #211b38 75%);
+  border: 1px solid #824451;
+  border-radius: 28px;
+  padding: clamp(14px, 3vw, 30px);
+  display: grid;
+  align-items: center;
+  gap: 14px;
+}
+.art {
+  display: grid;
+  place-items: center;
+}
+.art img,
+.blast {
+  width: min(46vw, 24dvh, 228px);
+  aspect-ratio: 1;
+}
+.live {
+  animation: wobble 0.68s ease-in-out infinite alternate;
+}
+.blast {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#fff87a, #ff8721, #ff3742);
+  clip-path: polygon(
+    50% 0,
+    61% 22%,
+    88% 5%,
+    81% 35%,
+    100% 45%,
+    86% 60%,
+    99% 85%,
+    65% 78%,
+    55% 100%,
+    38% 78%,
+    9% 93%,
+    18% 62%,
+    0 51%,
+    20% 35%,
+    8% 8%,
+    40% 21%
+  );
+  font-size: clamp(20px, 5vw, 36px);
+  font-weight: 1000;
+  color: #321739;
+  animation: pop 0.5s ease-out both;
+}
+.turn h2 {
+  font-size: clamp(24px, 5vw, 34px);
+  margin: 0 0 4px;
+  color: #ffce77;
+}
+.turn p {
+  margin: 0;
+}
+.label {
+  font-weight: 850;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+@keyframes wobble {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg) translateY(-4%);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.25) rotate(-25deg);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live,
+  .blast {
+    animation: none;
+  }
+}
+@media (min-width: 760px) {
+  .setup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .setup :global(.profile-list) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 600px) {
+  .stage {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .art img,
+  .blast {
+    width: 96%;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .root {
+    padding: 6px 14px;
+  }
+  .stage {
+    grid-template-columns: 26% minmax(0, 1fr);
+    margin: 4px 0;
+    padding: 8px;
+  }
+  .turn,
+  .turn form {
+    gap: 5px;
+  }
+  .turn h1,
+  .turn h2 {
+    font-size: 23px;
+    margin: 0;
+  }
+  .turn .primary {
+    padding: 10px;
+    font-size: 19px;
+  }
+  .turn form:has(input) {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .turn small {
+    grid-column: 1/-1;
+  }
+  .turn input {
+    padding: 10px;
+  }
+  .bar {
+    min-height: 38px;
+  }
+  .art img,
+  .blast {
+    max-height: 42dvh;
+    max-width: 100%;
+  }
+}

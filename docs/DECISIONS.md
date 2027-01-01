@@ -4,7 +4,9 @@
 | --- | --- |
 | Acciones colaborativas de Mímica | Los ayudantes comparten la actuación, no la puntuación individual; en equipos participan solo los compañeros del actor y el tamaño del equipo menor limita los retos para todos. |
 | Nombre final Sánchez Family Games | Sustituye SanGui Family Games; mantener en títulos e interfaz. |
-| Una app con siete juegos | ¿Quién soy?, Impostor, Mímica, Tabú, Pokeno, ¡Justo a tiempo! y Dado Mágico comparten la portada. |
+| Una app con ocho juegos | ¿Quién soy?, Impostor, Mímica, Tabú, Pokeno, ¡Justo a tiempo!, Dado Mágico y Bomba de palabras comparten la portada. |
+| Bomba de palabras | El plazo vence antes que cualquier acción simultánea. Ocultar la pestaña pausa la ronda. La animación tiene cadencia fija y el sonido solo se oye al explotar. Se reutiliza el muestreo de Pokeno con rechazo para evitar sesgo. |
+| Retos compartidos | La mesa acepta las respuestas. Se usan nombres de categorías familiares y pares de letra y categoría seleccionados para dejar suficientes respuestas. La escritura solo es necesaria en encadenadas. |
 | Dado Mágico | Cada reto lleva un marcador compartido para pasar el dispositivo sin registrar jugadores. Los retos tienen distintas probabilidades de acierto y se puntúan por separado. |
 | ¡Justo a tiempo! | En juego libre los intentos se identifican por número para pasar el dispositivo sin registrar perfiles. En equipos se acumulan hasta 100 puntos por intento y se rota por la lista opcional de integrantes. La meta aleatoria se comparte durante la ronda para que todos afronten el mismo reto. Se comparan las centésimas completas que muestra el reloj. |
 | Estadísticas de Pokeno | Juego o Cartón lleno determina la victoria. Cada ganador recibe un punto por jugada compartida, independientemente de cuántos cartones ganaron. Los cartones se cuentan por separado en la efectividad. La mesa resuelve los desempates. |

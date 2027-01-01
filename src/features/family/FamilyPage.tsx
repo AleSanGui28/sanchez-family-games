@@ -13,6 +13,7 @@ const gameNames: Record<string, string> = {
   impostor: "Impostor",
   mime: "Mímica",
   taboo: "Tabú",
+  bomb: "Bomba de palabras",
 };
 
 function HistoryView({ rows, back }: { rows: Payload[]; back: () => void }) {
@@ -24,6 +25,7 @@ function HistoryView({ rows, back }: { rows: Payload[]; back: () => void }) {
         ? [
             {
               game: row.game,
+              lives: row.game === "bomb" && row.victory === "survival",
               date: row.date,
               players: row.players as unknown[],
               winners: row.winners.filter(
@@ -55,6 +57,9 @@ function HistoryView({ rows, back }: { rows: Payload[]; back: () => void }) {
         <h2>Estadísticas</h2>
         <p>
           {Object.entries(gameNames)
+            .filter(
+              ([id]) => id !== "bomb" || matches.some((m) => m.game === id),
+            )
             .map(
               ([id, title]) =>
                 `${title}: ${matches.filter((match) => match.game === id).length} partidas`,
@@ -86,7 +91,11 @@ function HistoryView({ rows, back }: { rows: Payload[]; back: () => void }) {
             <span className="small">
               {new Date(match.date).toLocaleString("es-CR")}
             </span>
-            <p>Ganadores: {match.winners.join(", ")}</p>
+            <p>
+              {match.game === "bomb" && !match.winners.length
+                ? "Sin ganador"
+                : "Ganadores: " + match.winners.join(", ")}
+            </p>
             <p className="small">
               {match.players
                 .map((player) => {
@@ -95,7 +104,7 @@ function HistoryView({ rows, back }: { rows: Payload[]; back: () => void }) {
                     typeof player.name === "string" ? player.name : "";
                   return typeof player.score === "number" &&
                     Number.isFinite(player.score)
-                    ? `${name} · ${player.score} pts`
+                    ? `${name} · ${player.score} ${match.lives ? "♥" : "pts"}`
                     : name;
                 })
                 .join(", ")}

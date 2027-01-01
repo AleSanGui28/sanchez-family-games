@@ -1,3 +1,4 @@
+import { NumberSelect, TeamSetup } from "../../../shared/components/TeamSetup";
 import { useRef, useState } from "react";
 import { GameGuide, type Guide } from "../../../shared/components/GameGuide";
 import { SavedProfiles } from "../../../shared/components/SavedProfiles";
@@ -90,81 +91,6 @@ function Choice({
       <strong>{title}</strong>
       <span className="small">{subtitle}</span>
     </button>
-  );
-}
-
-function NumberSelect({
-  id,
-  value,
-  options,
-  label,
-  onChange,
-}: {
-  id?: string;
-  value: number;
-  options: readonly number[];
-  label: (n: number) => string;
-  onChange: (n: number) => void;
-}) {
-  return (
-    <select
-      id={id}
-      value={value}
-      onChange={(event) => onChange(Number(event.target.value))}
-    >
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {label(option)}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function TeamSetup({ view }: { view: SetupView }) {
-  return (
-    <section className="team-config">
-      <div className="team-config-header">
-        <h3>Equipos</h3>
-        <button
-          className="profile-link"
-          type="button"
-          id="balance-teams"
-          onClick={view.onBalance}
-        >
-          Repartir automáticamente
-        </button>
-      </div>
-      <label className="team-count-label">
-        Cantidad de equipos
-        <NumberSelect
-          id="team-count"
-          value={view.teams.length}
-          options={[2, 3, 4]}
-          label={(n) => `${n} equipos`}
-          onChange={view.onTeamCount}
-        />
-      </label>
-      <div className="team-name-grid">
-        {view.teams.map((team, index) => (
-          <label className="team-name-field" key={index}>
-            <span className="team-dot" style={{ background: team.color }} />
-            <input
-              type="text"
-              aria-label={`Nombre del equipo ${index + 1}`}
-              maxLength={24}
-              value={team.name}
-              data-team-name={index}
-              onChange={(event) => view.onTeamName(index, event.target.value)}
-            />
-          </label>
-        ))}
-      </div>
-      <p className="small">
-        Cada equipo tiene un turno por ronda. La persona que adivina va rotando
-        entre sus integrantes.
-      </p>
-    </section>
   );
 }
 

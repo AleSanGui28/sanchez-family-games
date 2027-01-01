@@ -41,3 +41,8 @@ Comenzar cada tarea leyendo AGENTS.md y la documentación relevante; inspecciona
 ## Dado Mágico
 
 - [ ] Comprobar la fluidez del giro en 3D en teléfonos físicos.
+
+## Bomba de palabras
+
+- [ ] Probar sonido, vibración, teclado de encadenadas y cambios de aplicación en teléfonos físicos iOS y Android.
+- [ ] Contrastar los tiempos y la dificultad de los desafíos en partidas familiares.

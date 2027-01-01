@@ -1,3 +1,4 @@
+import bomb from "../../assets/word-bomb-logo.svg?no-inline";
 import who from "../../assets/quien-soy-logo.png";
 import impostor from "../../assets/impostor-logo.png";
 import mime from "../../assets/mimica-logo.png";
@@ -15,5 +16,6 @@ export const gameLogos = {
   pokeno,
   stopwatch,
   dice,
+  bomb,
 } as const;
 export type GameId = keyof typeof gameLogos;

@@ -4,7 +4,7 @@ Los siguientes requisitos recogen las decisiones del usuario y se han contrastad
 
 ## Comunes a los juegos
 
-- Menú principal con los siete juegos, descripción e identidad visual de cada uno. Usar las identidades aprobadas en la portada y dentro de los módulos.
+- Menú principal con los ocho juegos, descripción e identidad visual de cada uno. Usar las identidades aprobadas en la portada y dentro de los módulos.
 - Interfaz en español, responsive para teléfono y laptop, con modo de pantalla completa cuando el navegador lo soporte.
 - Botón «Cómo jugar» en cada módulo, con explicación detallada y pasos cuando corresponda.
 - Perfiles guardados reutilizables; añadir y quitar jugadores de la lista de la partida sin borrar perfiles guardados. Validar participantes y nombres según el juego.
@@ -87,3 +87,13 @@ Cada intento suma 100 puntos menos la diferencia absoluta en centésimas, con m�
 - En Solo dado se lanzan uno o dos dados de seis caras sin puntuar. Con dos se muestran ambos resultados y la suma.
 - En Número exacto y Par o impar se anuncia y selecciona una predicción antes de lanzar un solo dado. Cada acierto suma un punto y los fallos no restan.
 - Cada reto conserva sus puntos y tiradas al cambiar de modo. Reiniciar borra el marcador del reto actual. Salir o recargar borra ambos.
+
+## Bomba de palabras
+
+- De 2 a 12 jugadores en una pantalla. En equipos (2–4), cada integrante se asigna a un equipo y todos los equipos deben tener participantes. Cada pase cambia de equipo y rota a la persona que acaba de jugar. Se pueden sortear el inicio y el sentido de cada ronda.
+- La mesa valida en voz alta y evita repeticiones por ronda. En palabras encadenadas se escribe la respuesta, se comprueban la inicial y las repeticiones sin distinguir tildes y se toma la última letra. Se distingue ñ de n.
+- Categorías (incluidas las personalizadas), letra inicial, letra y categoría, sílabas, palabras encadenadas, preguntas rápidas y mezcla de modos habilitados. Dificultad fácil, difícil o mixta. El sorteo agota el conjunto disponible antes de repetir. Se puede fijar una categoría o conservar el reto entre rondas.
+- Se presenta el reto antes de activar el reloj aleatorio. Rápido de 10 a 30 s, normal de 20 a 60 s, largo de 40 a 90 s o intervalo personalizado de segundos enteros entre 1 y 600, con mínimo inferior al máximo. Reloj oculto por defecto. Pausa manual o al ocultar la pestaña, reanudación explícita. El reinicio recupera el estado anterior al primer pase y sortea otra duración.
+- En supervivencia se pierde una vida por explosión (1–10 iniciales). Al llegar a cero se deja de participar, con salto automático o confirmación de la eliminación. Gana el último participante con vidas. Por puntos, cada pase suma uno y la explosión resta de 0 a 10. Se admiten negativos. Tras 1–99 rondas gana el máximo. Si se activa el desempate solo continúan los líderes, hasta que uno gane. En libre no hay vidas, puntos ni límite.
+- Una respuesta incorrecta se puede reintentar. Con penalización habilitada, marcarla resta una vida o un punto y pasa el turno. Si elimina al participante, cierra la ronda. La explosión muestra al afectado y el marcador. Sonido y vibración opcionales. Respetar movimiento reducido.
+- Finalizar anticipadamente registra un resultado sin ganador. Revancha conserva jugadores, equipos y reglas. La partida activa se pierde al recargar o salir de la ruta. Los perfiles guardados se gestionan aparte.

@@ -2,6 +2,12 @@
 
 Resumen de hitos de la conversación y commits conocidos, no historial exhaustivo de releases.
 
+## Bomba de palabras
+
+- Añadir el octavo juego con logo SVG, guía, siete modalidades, supervivencia, puntos y juego libre, rotación por equipos y reloj aleatorio.
+- Compartir el configurador de equipos y el muestreo de enteros. Integrar perfiles, categorías, estadísticas e historial familiar con el esquema existente.
+- Actualizar las cinco referencias visuales de la portada React y añadir pruebas de reglas, integración, componentes y navegador.
+
 ## Portada de siete juegos
 
 - Compactar el encabezado y el panel familiar, ordenar los logos y distribuir las tarjetas en una o dos columnas según el ancho disponible.
