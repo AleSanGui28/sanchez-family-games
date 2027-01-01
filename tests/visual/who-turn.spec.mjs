@@ -3,6 +3,9 @@ import { expect, openGame, test } from "../fixtures/browser.mjs";
 test("who-am-i guide matches the original in the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await openGame(page, /^¿Quién soy\?/u);
+  await page.locator(".category-name .small").evaluateAll((counts) =>
+    counts.forEach((count) => (count.textContent = "00 palabras")),
+  );
   await page.locator("#open-game-help").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page).toHaveScreenshot("who-guide-laptop.png");
@@ -36,6 +39,9 @@ test("forehead play and pause match the original in landscape", async ({ page })
   });
   await openGame(page, /^¿Quién soy\?/u);
   await page.locator('[data-mode="forehead"]').click();
+  // With a zero-valued shuffle source the first existing word is drawn
+  // regardless of how many words are appended to the deck.
+  await page.evaluate(() => { Math.random = () => 0; });
   await page.locator("#start").click();
   await page.locator("#ready").click();
   await expect(page.locator("#end-turn")).toBeVisible();

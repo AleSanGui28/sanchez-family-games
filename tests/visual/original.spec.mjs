@@ -37,6 +37,12 @@ for (const [name, id] of [
     await page.setViewportSize({ width: 1366, height: 768 });
     await openGame(page, name);
     await expect(page.getByRole("button", { name: /Cómo jugar/u })).toBeVisible();
+    // Counts change as content is added; compare the layout, not the catalog size.
+    if (id === "who-am-i") {
+      await page.locator(".category-name .small").evaluateAll((counts) =>
+        counts.forEach((count) => (count.textContent = "00 palabras")),
+      );
+    }
     await expect(page).toHaveScreenshot(`${id}-setup-laptop.png`, { fullPage: true });
   });
 }
