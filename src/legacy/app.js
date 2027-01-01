@@ -11,6 +11,7 @@ import { createWhoController } from "../features/who-am-i/controller";
 import { createTimedGameController, renderTimedSetup } from "../features/timed-turns/controller";
 import { cleanWord, normalizeWord, validCategoryName } from "../shared/words/normalization";
 import { expandedWords, expandedTabooCards } from "../shared/words/expanded-catalog";
+import { mimeActionCategories, isMimeActionCategory, mimeActionCards, mimeActionPlayerError } from "../features/mime/actions";
 
 "use strict";
 const bank={
@@ -404,7 +405,7 @@ gameGuides.mime={
   title:"Cómo jugar Mímica",intro:"Representa palabras sin hablar, escribir ni hacer sonidos. Los demás intentan adivinar lo que estás actuando.",
   sections:[
     {title:"1. Prepara la partida",steps:[["Elige jugadores","Agrega entre 2 y 12 personas o usa sus perfiles guardados."],["Selecciona la modalidad","En individual cada actor acumula sus puntos. En equipos se forman dos grupos alternando la lista de jugadores; coloca los nombres en el orden deseado."],["Personaliza las reglas","Elige categoría, dificultad, duración, rondas y, si quieres, penalización por pasar o segundos extra por acierto."]]},
-    {title:"2. Actúa y adivina",steps:[["Entrega el dispositivo al actor","Solo el actor debe mirar la pantalla. Pulsa Iniciar turno para revelar la palabra y arrancar el reloj."],["Haz mímica","Usa únicamente gestos y movimientos. En equipos solo adivinan tus compañeros; en individual los demás pueden adivinar."],["Marca el resultado","Pulsa Acierto cuando alguien adivine o Pasar si quieres saltar una palabra. Puedes pausar y reanudar."]]},
+    {title:"2. Actúa y adivina",steps:[["Entrega el dispositivo al actor","El actor mira la pantalla y pulsa Iniciar turno. Si la tarjeta indica 2 o 3 personas, invita a los ayudantes a ver la acción en privado."],["Haz mímica","Usa únicamente gestos y movimientos. Las acciones en pareja o grupo requieren 2 o 3 actores en total; en equipos todos deben ser del mismo equipo. Siempre queda al menos una persona adivinando. Los ayudantes no reciben puntos individuales."],["Marca el resultado","Pulsa Acierto cuando alguien adivine o Pasar si quieres saltar una palabra. Puedes pausar y reanudar."]]},
     {title:"3. Gana la partida",text:"Cada acierto vale un punto. Al acabar el turno se muestran los resultados y pasa el siguiente actor. En equipos el actor rota entre sus integrantes. Al completar las rondas, gana quien tenga más puntos; si hay empate, se declaran ganadores compartidos."},
     {title:"Controles",items:[["Celular","Usa los botones de la pantalla."],["Laptop","Flecha arriba: acierto. Flecha abajo: pasar. P: pausa o reanudación."]]}
   ]
@@ -415,7 +416,11 @@ function makeMimeDeck(){
   for(const key of keys){const group=bank[key];if(!group)continue;
     const words=mimeSettings.difficulty==="mixed"?[...group.easy,...group.hard]:group[mimeSettings.difficulty];
     for(const word of words){const normalized=normalizeWord(word);if(seen.has(normalized))continue;seen.add(normalized);cards.push({word,category:key,icon:group.icon})}
-  }return shuffle(cards);
+  }
+  for(const card of mimeActionCards(mimeSettings.category,mimeSettings.difficulty)){
+    const key=normalizeWord(card.word);if(seen.has(key))continue;seen.add(key);cards.push(card);
+  }
+  return shuffle(cards);
 }
 const tabooDefaults={style:"individual",seconds:60,rounds:3,category:"",difficulty:"mixed",penalty:0,bonus:0,violationPenalty:1};
 let tabooSettings={...tabooDefaults};
@@ -471,11 +476,11 @@ function renderTimedGameSetup(id) {
   const controller = mime ? mimeController : tabooController;
   activeGame = id;
   controller.reset();
-  if (settings.category && (mime ? !categoryHasWords(settings.category) : !Object.hasOwn(tabooCards, settings.category))) {
+  if (settings.category && (mime ? !categoryHasWords(settings.category) && !isMimeActionCategory(settings.category) : !Object.hasOwn(tabooCards, settings.category))) {
     settings.category = "";
   }
   const categoryOptions = mime
-    ? Object.entries(bank).filter(([name]) => categoryHasWords(name)).map(([name, group]) => ({ name, label: group.icon + " " + name }))
+    ? [...Object.entries(bank).filter(([name]) => categoryHasWords(name)).map(([name, group]) => ({ name, label: group.icon + " " + name })), ...mimeActionCategories.map(group => ({name: group.name,label: "🎭 " + group.label + " (" + group.actors + (group.actors === 1 ? " persona)" : " personas)")}))]
     : Object.entries(tabooCards).map(([name, rows]) => ({ name, label: (bank[name]?.icon || "🗣️") + " " + name + " (" + rows.length + " tarjetas)" }));
   renderTimedSetup(app, id, {
     settings: { ...settings }, categories: categoryOptions, guide: gameGuides[id], roster: rosterView(),
@@ -485,7 +490,7 @@ function renderTimedGameSetup(id) {
       const minimum = settings.style === "teams" ? 4 : 2;
       if (cleaned.length < minimum) return { field: "players", message: "Se necesitan al menos " + minimum + " jugadores." };
       if (new Set(cleaned.map(normalizeProfileName)).size !== cleaned.length) return { field: "players", message: "Usa nombres diferentes para cada jugador." };
-      if (!controller.start(cleaned)) return { field: "deck", message: "No hay palabras en esa categoría y dificultad." };
+      if (!controller.start(cleaned)) return { field: "deck", message: (mime && mimeActionPlayerError(settings.category,settings.style)) || "No hay palabras en esa categoría y dificultad." };
       names = cleaned;
       return null;
     },
@@ -638,7 +643,7 @@ function cloudApplySettings(settings){
   const mime=settings.find(x=>x?.id==="mime");
   if(mime){
     for(const [key,allowed] of Object.entries({style:["individual","teams"],seconds:[0,30,45,60,90,120],rounds:[1,2,3,5,10],difficulty:["mixed","easy","hard"],penalty:[0,1,2,3],bonus:[0,5,10,15]}))if(allowed.includes(mime[key]))mimeSettings[key]=mime[key];
-    if(typeof mime.category==="string"&&(!mime.category||categoryHasWords(mime.category)))mimeSettings.category=mime.category;
+    if(typeof mime.category==="string"&&(!mime.category||categoryHasWords(mime.category)||isMimeActionCategory(mime.category)))mimeSettings.category=mime.category;
   }
   const who=settings.find(x=>x?.id==="who"),imp=settings.find(x=>x?.id==="impostor");
   if(who){
